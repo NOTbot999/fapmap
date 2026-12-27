@@ -12,24 +12,24 @@
 //   around(P, id, {seed, round, level, later}) -> a key of KARTE | null      the real map that stands around the field of this round (null: the sheet is the whole country)
 //   aids(P, id, {seed, round, level, later: [id …]}) -> {hills: [points], rivers: [{name, line}], marks: [{kind, name, at}], box}      later = what is still to be asked in this game: it
 //        is not named on the sheet before its round
-//   tells(P, id, {level, later}, x) -> bool      x = {task, level} of the player's own map: would this earlier drawing give away what is asked now or later (then it is not shown for a while)
+//   tells(P, id, {later}, x) -> bool      x = {task, level} of the player's own map: would this earlier drawing give away what is asked now or later (then it is not shown for a while)
 //   geometry(key, strokes, at) -> GeoJSON geometry | null      strokes as they are kept; at([e, n]) -> [lon, lat]
 //   alike(a, b) -> bool      two names that say something about each other (Kočevje, the town and the municipality)
 //   worth(P, id, level, strokes, tips) -> {key, hit, cover, mark, off, points}      strokes: [[e, n, e, n …] …] as they are kept (small(…)), tips = how many hints were used
 //   small(points) -> [e, n …]      a stroke as it is kept and measured: whole metres, without the points a line does not need
 //   recount(P, game) -> {points, rounds: [{points}]}      a kept game counted anew from its strokes alone
-import { RIM } from "./karte.js?v=27f792428e";
-import { flat, grade, joined, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=27f792428e";
-import { FRAME } from "../map/paper.js?v=27f792428e";
+import { RIM } from "./karte.js?v=9203e9e807";
+import { flat, grade, joined, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=9203e9e807";
+import { FRAME } from "../map/paper.js?v=9203e9e807";
 
 export const TIPS = [0.15, 0.25];
-// Three different games. lahka: a real map lies under the sheet and is drawn over (under), so everybody can do it and the drawings are good for a map of their own. srednja: a white field with the border, the rivers
-// and some names on it. tezka: the outline of the country and one's own drawing, nothing else.
+// Three different games. lahka: a real map lies under the sheet and is drawn over (under), without names and without the border, so everybody can do it and the drawings are good for a map of their own. srednja: a white field with the border, the rivers
+// and some names on it. tezka: the outline of the country, a few towns anywhere in it and one's own drawing.
 // ease: how far off is still right; field: the sheet is only the part around the thing; rivers: how many have names; marks: how many places; names: from what zoom on the other rivers have names; tip: how much of its price a hint costs
 export const LEVELS = {
-  lahka: { times: 1, ease: 1.6, under: true, field: true, rivers: 0, marks: 7, names: Infinity, tip: 1 / 3, maps: [] },
+  lahka: { times: 1, ease: 1.6, under: ["nema", "satelit", "relief"], field: true, rivers: 0, marks: 7, names: Infinity, tip: 1 / 3, maps: [] },
   srednja: { times: 1.5, ease: 1.2, field: true, rivers: 3, marks: 5, names: 1.5, tip: 1, maps: ["satelit", "relief", "dtk"] },
-  tezka: { times: 2, ease: 1.2, field: false, rivers: 0, marks: 0, names: Infinity, tip: 1, maps: [] },
+  tezka: { times: 2, ease: 1.2, field: false, rivers: 0, marks: 5, names: Infinity, tip: 1, maps: [] },
 };
 export const tipCost = (level, i) => Math.round(TIPS[i] * LEVELS[level].tip * 100) / 100;
 // Every game draws one Slovenia: the whole border from afar, pieces of it from near (meja#; meja: a neighbour), then rivers, mountains and places. [kind of a thing, how hard 1–3]
@@ -39,6 +39,9 @@ export const GAMES = {
   srednja: [["meja", 3], ["meja:", 2], ["reka", 1], ["reka", 2], ["gore", 1], ["vrh", 1], ["vrh", 2], ["mesto", 1], ["mesto", 2], ["meja#", 1]],
   tezka: [["meja", 3], ["meja:", 3], ["reka", 2], ["reka", 3], ["reka", 3], ["gore", 2], ["vrh", 2], ["vrh", 3], ["mesto", 2], ["mesto", 3]],
 };
+// towns beyond the border (D96/TM), by their Slovenian names: they tell where the border cannot be
+const ABROAD = [["Trst", 404660, 57351], ["Gorica", 393153, 89943], ["Čedad", 378771, 107185], ["Trbiž", 390912, 152731], ["Beljak", 412355, 164045], ["Celovec", 446800, 165244], ["Velikovec", 471960, 169143], ["Pliberk", 484590, 161294], ["Volšperk", 488010, 189031], ["Lipnica", 541103, 182601], ["Čakovec", 610291, 139299], ["Varaždin", 603050, 130278], ["Krapina", 567878, 113823], ["Zagreb", 575967, 75258], ["Samobor", 555266, 73906], ["Karlovec", 543402, 39370], ["Delnice", 484389, 29004], ["Buje", 395001, 30816], ["Buzet", 419118, 30460], ["Lenti", 617803, 166070], ["Ozalj", 537132, 52866], ["Vrbovsko", 506243, 25876],
+  ["Hum na Sotli", 554033, 120476], ["Brod na Kolpi", 488564, 35655], ["Severin na Kolpi", 513477, 31142], ["Klanjec", 557482, 101429], ["Čabar", 472420, 50767], ["Klana", 451055, 34029], ["Pregrada", 558108, 113936], ["Ribnik", 527326, 48463], ["Umag", 384385, 33555], ["Mursko Središče", 610390, 153532], ["Štrigova", 598594, 152107], ["Lepoglava", 580573, 119170], ["Cestica", 586876, 137546], ["Labot", 495567, 166889], ["Ivnik", 518753, 171880], ["Lučane", 535829, 169856], ["Borovlje", 446343, 154333], ["Podklošter", 400857, 157375]];
 export const field = (P, id, level) => (LEVELS[level].field ? P.ask(id).box : null);
 
 // ------------------------------------------------------------------ numbers that look random and are the same for the same seed
@@ -101,7 +104,6 @@ export function plan(P, { seed, level, recent = [] }) {
 }
 
 export function base(P, id, { level = "srednja", later = [] } = {}) {
-  if (LEVELS[level].under) return { border: [[...P.border(), P.border()[0]]], rivers: [], lakes: [] };          // (seen only until the real map comes, which has it all)
   const may = P.may(id), names = later.map((x) => P.ask(x).name), t = P.truth(id), name = (n) => (names.some((x) => alike(x, n)) || alike(P.ask(id).name, n) ? "" : n);
   // a part of the border is asked, or a river that runs along it (all of the Kolpa and the Sotla): only the rest of it stands there
   const rest = (wide) => once(P, `rest ${id}`, () => {
@@ -113,7 +115,10 @@ export function base(P, id, { level = "srednja", later = [] } = {}) {
     if (out.length > 1 && !mine[0] && !mine.at(-1)) { const last = out.pop(); out[0] = [...last, ...out[0]]; }
     return out.filter((q) => q.length > 1 && (out.length === 1 || length(q) > 10000));          // (short pieces between two bends of the river would tell where it is)
   });
-  const border = key_(P, id) === "meja" ? [] : P.kind(id) === "meja" ? rest(300) : P.kind(id) === "reka" ? rest(1500) : [[...P.border(), P.border()[0]]];
+  // a piece of it that is asked later in the game is left out as well
+  const hidden = later.filter((x) => P.kind(x) === "meja" && key_(P, x) !== "meja").map((x) => once(P, `piece ${x}`, () => new Set(P.border().filter((p) => nearest(p, [P.truth(x).line]) < 300))));
+  const open_ = (lines) => (hidden.length ? lines.flatMap((l) => { const out = [[]]; for (const p of l) if (!hidden.some((s) => s.has(p))) out.at(-1).push(p); else if (out.at(-1).length) out.push([]); return out.filter((q) => q.length > 1); }) : lines);
+  const border = open_(key_(P, id) === "meja" ? [] : P.kind(id) === "meja" ? rest(300) : P.kind(id) === "reka" ? rest(1500) : [[...P.border(), P.border()[0]]]);
   if (!LEVELS[level].field) return { border, rivers: [], lakes: [] };
   return { border, rivers: may.reke.map(([i, cut]) => ({ line: cut ? line(cut) : P.river(i).line, name: name(P.river(i).name) })), lakes: may.jezera.map((i) => P.lakes()[i].line) };
 }
@@ -128,12 +133,19 @@ export function around(P, id, { seed, round, level, later = [] }) {
 }
 
 export function aids(P, id, { seed, round, level, later = [] }) {
-  const r = rng(`${seed}aid${round}`), may = P.may(id), box = field(P, id, level), view = box || FRAME, L = LEVELS[level], most = L.marks || (key_(P, id) === "meja" ? 5 : 0);          // (before the border is drawn there would be nothing at all)
+  const r = rng(`${seed}aid${round}`), may = P.may(id), box = field(P, id, level), view = box || FRAME, L = LEVELS[level], most = !L.field && P.kind(id) === "meja" && key_(P, id) !== "meja" ? 0 : L.marks + (L.under && key_(P, id) === "meja" ? 3 : 0);          // (the rest of the outline is enough for a part of it)
   const wide = view[2] - view[0], seen = ([e, n]) => e > view[0] && e < view[2] && n > view[1] && n < view[3];
   const names = later.map((x) => P.ask(x).name), open_ = (x) => !names.some((n) => alike(n, x.name)), ranges = later.filter((x) => P.kind(x) === "gore").map((x) => P.truth(x).line), told = (i, cut, l) => later.some((x) => once(P, `${i} ${cut ? id : ""} ${x}`, () => givesAway(l, outline(P, x))));
   let rivers = shuffled(may.reke, r).map(([i, cut]) => ({ i, name: P.river(i).name, cut, line: cut ? line(cut) : P.river(i).line })).filter((x) => open_(x) && x.line.some(seen) && !told(x.i, x.cut, x.line));
   if (!box) rivers = rivers.sort((a, b) => (a.i > 8) - (b.i > 8));              // over the whole country the big ones
-  const marks = [], pool = [...shuffled(may.tocke, r).map((i) => P.marks()[i]), ...(may.svoje || []).map(([kind, name, e, n]) => ({ kind, name, at: [e, n] }))].filter(open_);
+  let pool = [...shuffled(may.tocke, r).map((i) => P.marks()[i]), ...(may.svoje || []).map(([kind, name, e, n]) => ({ kind, name, at: [e, n] }))];
+  const t = P.truth(id);
+  if (!L.field) {                                                                // over the whole country: towns anywhere, none that is called like what is asked or stands on it
+    pool = shuffled(P.marks().filter((m) => m.kind === "mesto" && !alike(m.name, P.ask(id).name) && nearest(m.at, [t.line]) > (kindOf(t.key) === "point" ? 6000 : 3500)), r);
+  }
+  // the border: every second place lies on the other side of it
+  if (P.kind(id) === "meja" && most) { const over = shuffled(ABROAD, r).map(([name, e, n]) => ({ kind: "mesto", name, at: [e, n] })).filter((m) => seen(m.at) && Math.min(m.at[0] - view[0], view[2] - m.at[0], m.at[1] - view[1], view[3] - m.at[1]) > wide * 0.01 && nearest(m.at, [t.line]) > wide * 0.015); pool = pool.flatMap((m, i) => (over[i] ? [over[i], m] : [m])).concat(over.slice(pool.length)); }
+  pool = pool.filter(open_); const marks = [];
   const hills = may.gore && L.rivers && wide > 15000 ? P.hills().filter((p) => !ranges.some((t) => p.some((q) => inside(q, t)) || t.some((q) => inside(q, p)))) : [];
   for (const m of pool) if (marks.length < most && marks.every((x) => Math.hypot(x.at[0] - m.at[0], (x.at[1] - m.at[1]) * 1.6) > wide * 0.13)) marks.push(m);
   return { hills, rivers: rivers.slice(0, L.rivers).map(({ name, line: l }) => ({ name, line: l })), marks, box };
@@ -142,11 +154,12 @@ export function aids(P, id, { seed, round, level, later = [] }) {
 // ------------------------------------------------------------------ what a round is worth
 // what was drawn over a map in an easy game is as good as the map: a river that runs along the asked border, and the border along the asked river, would show it
 const beside = (P, border, river) => once(P, `beside ${border} ${river}`, () => P.truth(border).line.filter((p) => nearest(p, [P.truth(river).line]) < 1500).length >= 12);
-export function tells(P, id, { level, later = [] }, x) {
+export function tells(P, id, { later = [] }, x) {
   const kind = P.kind(id), old = P.kind(x.task);
   if (x.task === id || (kind === "meja" && old === "meja")) return true;          // (what is drawn now is not drawn over an older try)
-  if (LEVELS[level].under) return false;
   if (later.includes(x.task)) return true;
+  // names that say something about each other (Nanos and Trnovski gozd z Nanosom), as everywhere on the sheet
+  if ([id, ...later].some((t) => once(P, `named ${t} ${x.task}`, () => alike(P.ask(t).name, P.ask(x.task).name)))) return true;
   return !!LEVELS[x.level].under && ((kind === "reka" && old === "meja" && beside(P, x.task, id)) || (kind === "meja" && old === "reka" && beside(P, id, x.task)));
 }
 export function geometry(key, strokes, at) {
@@ -161,11 +174,11 @@ export function geometry(key, strokes, at) {
 }
 
 // a shore is as exact as its field is small; for the rest a smaller field is a help, not a stricter measure
-const small_ = (key) => key.startsWith("breg:") || key.includes("#") || key === "meja:Slovenska obala";
+const small_ = (key) => key.startsWith("breg:") || key === "meja:Slovenska obala";
 export const small = (points) => flat(thin(points, 40));
 export function worth(P, id, level, strokes, tips = 0) {
   const { key, line: truth } = P.truth(id), box = field(P, id, level), wide = box ? (box[2] - box[0]) / (FRAME[2] - FRAME[0]) : 1;
-  const g = grade(key, strokes.map(pairs), truth, (kindOf(key) === "point" ? 3000 : 2500) * LEVELS[level].ease * (small_(key) ? Math.max(0.05, wide) : Math.sqrt(wide)));
+  const g = grade(key, strokes.map(pairs), truth, (kindOf(key) === "point" ? 3000 : 2500) * LEVELS[level].ease * (small_(key) ? Math.max(0.05, wide) : wide ** (key.includes("#") ? 0.75 : 0.5)));
   return { key, ...g, points: Math.round(g.mark * LEVELS[level].times * (1 - TIPS.slice(0, tips).reduce((s, _x, i) => s + tipCost(level, i), 0))) };
 }
 export function recount(P, game) {

@@ -130,7 +130,7 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
   };
   // the squares of the kilometre net, as on a map sheet, and a bar that says how long they are
   function net(x0, y0, x1, y1, bare) {
-    const steps = [1000, 5000, 10000, 50000], step = steps.find((s) => s * view.k > 24) || 50000, bar = [1000, 2000, 5000, 10000, 20000, 50000].find((s) => s * view.k > 60) || 50000;
+    const steps = [1000, 5000, 10000, 50000], step = steps.find((s) => s * view.k > 24) || 50000, bar = [1000, 2000, 5000, 10000, 20000, 50000].find((s) => s * view.k > (W < 400 * Z ? 36 : 60) * Z) || 50000;          // (on a narrow phone a short one: the buttons stand beside it)
     if (!bare || strong) { g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
     // every second kind of squares is darker: a small map beside the sheet has only those, so a place can be carried over by them
     for (const [s, faint, plain, width] of [[step, "#dbe6ea", "#8fa9b3", 1], [steps[steps.indexOf(step) + 1] || step, "#b9cad1", "#4f707d", 2]]) {
@@ -149,7 +149,7 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
   // a finger tells of more places than the screen shows pictures: the sheet is drawn once for each picture, so the page stays quick
   // While a line grows nothing else changes: all the rest is kept as one picture (still_)
   let due = 0, all = false, still_ = null; const soon = (line = false) => { all ||= !line; due ||= requestAnimationFrame(() => { const whole = all; due = 0; all = false; if (el.hidden) return; if (whole || !still_ || !held?.points) P.paint(); else { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(still_, 0, 0); g.restore(); growing(); } }); };
-  const growing = () => { const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]); g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); tools.line(held.points, { colour: P.pen.colour, width: 4, dash: P.pen.dash }); g.restore(); };
+  const growing = () => { const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]); g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); for (const l of pieces(held)) tools.line(l, { colour: P.pen.colour, width: 4, dash: P.pen.dash }); g.restore(); };
   const forget = () => { held = two = null; fingers.clear(); };
   const P = {
     el, soon, pen: { on: true, dot: false, colour: "#111", dash: [] },
@@ -162,20 +162,23 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
       edge = bare ? [0, 0, W, H] : [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)]; tools.zoomed = view.k / fit; g.save();
       if (!bare) { g.fillStyle = "#fbfdfd"; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); }
       const bar = net(x0, y0, x1, y1, bare); taken = []; kept.clear(); content(tools);
-      g.restore(); g.strokeStyle = bare ? "rgb(255 255 255 / .8)" : "#5d7680"; g.lineWidth = bare ? 1.5 : 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      g.restore(); if (bare) { g.strokeStyle = "rgb(20 35 29 / .5)"; g.lineWidth = 4; g.strokeRect(x0, y0, x1 - x0, y1 - y0); } g.strokeStyle = bare ? "#fff" : "#5d7680"; g.lineWidth = bare ? 1.8 : 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
       if (hand) { hand.hidden = !P.pen.on || P.pen.dot; hand.setAttribute("aria-pressed", String(moving)); }
       if (!still) { bar(); canvas.style.cursor = !P.pen.on || (moving && !P.pen.dot) ? "grab" : ""; }
       if (held?.points) { still_ ||= document.createElement("canvas"); if (still_.width !== canvas.width || still_.height !== canvas.height) { still_.width = canvas.width; still_.height = canvas.height; } still_.getContext("2d").drawImage(canvas, 0, 0); growing(); } else still_ = null;
     },
     strong(on) { strong = on; squares?.setAttribute("aria-pressed", String(on)); P.paint(); },
-    settle() { const l = held?.points; held = null; if (l?.length > 1) onStroke(l); },
+    settle() { const l = pieces(held); held = null; l.forEach((q) => onStroke(q)); },
     drop() { P.hide(); watch?.disconnect(); el.remove(); },
   };
   const watch = globalThis.ResizeObserver ? new ResizeObserver(size) : null; watch?.observe(el);
   parent.append(el);
   if (still) return P;
   const spot = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const inside = ([e, n]) => [between(e, home[0], home[2]), between(n, home[1], home[3])];
+  const inside = ([e, n]) => [between(e, home[0], home[2]), between(n, home[1], home[3])], within = ([e, n]) => e >= home[0] && e <= home[2] && n >= home[1] && n <= home[3];
+  // where the way from a place on the sheet to one beside it goes over the edge; what a hand has drawn so far, in as many pieces as it was on the sheet
+  const crossing = (a, b) => { const t = Math.min(1, ...[0, 1].map((i) => (b[i] > home[i + 2] ? (home[i + 2] - a[i]) / (b[i] - a[i]) : b[i] < home[i] ? (home[i] - a[i]) / (b[i] - a[i]) : 1))); return inside([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); };
+  const pieces = (h) => (h?.points ? [...h.done, h.points].filter((l) => l.length > 1) : []);
   const grip = (id, type, p) => ({ id, type, from: p, view: { ...view } });
   const pair = () => { const [a, c] = [...fingers.values()]; two = { at: place(...middle(a, c)), far: Math.max(20, apart(a, c)), k: view.k, zooms: false }; };
   // beside the field there is nothing to draw on
@@ -199,7 +202,7 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
     e.preventDefault(); canvas.focus({ preventScroll: true }); keep(e);
     if (e.button || !P.pen.on || (moving && !P.pen.dot) || beside(p)) held = grip(e.pointerId, e.pointerType, p);
     else if (P.pen.dot) held = { id: e.pointerId, type: e.pointerType, dot: p };
-    else { held = { id: e.pointerId, type: e.pointerType, points: [inside(place(...p))], last: p }; P.paint(); }
+    else { held = { id: e.pointerId, type: e.pointerType, at: place(...p), out: !within(place(...p)), points: within(place(...p)) ? [place(...p)] : [], done: [], last: p }; P.paint(); }
   });
   canvas.addEventListener("pointermove", (e) => {
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, spot(e));
@@ -217,7 +220,13 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
     if (!held.points) { see({ k: view.k, x: held.view.x - (at[0] - held.from[0]) / view.k, y: held.view.y + (at[1] - held.from[1]) / view.k }); return; }
     // a quick hand gives more places in one event
     const all = e.getCoalescedEvents?.() || [];
-    for (const m of all.length ? all : [e]) { const p = spot(m); if (apart(p, held.last) < 1.5) continue; held.points.push(inside(place(...p))); held.last = p; }
+    for (const m of all.length ? all : [e]) { const p = spot(m); if (apart(p, held.last) < 1.5) continue; held.last = p;
+      // over the edge of the sheet the line ends, and begins anew where the hand comes back
+      const q = place(...p), out = !within(q);
+      if (!out) held.points.push(...(held.out ? [crossing(q, held.at)] : []), q);
+      else if (!held.out) { held.done.push([...held.points, crossing(held.at, q)]); held.points = []; }
+      held.out = out; held.at = q;
+    }
     soon(true);
   });
   const keep = (e) => { try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer that is gone already */ } };
@@ -226,10 +235,10 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
     // one of two fingers is lifted: the other one goes on moving the sheet
     if (two) { if (fingers.size < 2) { two = null; const [last] = fingers; if (last) held = grip(last[0], "touch", last[1]); } else pair(); return; }
     if (held?.id !== e.pointerId) return;
-    const { points, dot } = held; held = null;
+    const { dot } = held, lines = pieces(held); held = null;
     if (e.type === "pointercancel") P.paint();                       // the system took the finger away: not a stroke
     else if (dot) onStroke([inside(place(...dot))]);
-    else if (points?.length > 1) onStroke(points); else P.paint();
+    else if (lines.length) lines.forEach((l) => onStroke(l)); else P.paint();
   };
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, end);
   // The browser is to make nothing of its own out of a touch here: after a quick line it took the hand for a flick, and swallowed the next tap on a button

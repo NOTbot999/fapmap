@@ -1,14 +1,15 @@
 // The real maps of the game: around an empty field while it is drawn on, and under the solution. Made by tools/make_narisi_karte.py, they lie beside this file, so nobody else is asked for them.
 //
 // Contract:
-//   const K = createKarte(base (address of the folder karte1/), onload())      onload() says that there is more to draw
+//   const K = createKarte(base (address of the folder karte2/), onload())      onload() says that there is more to draw
 //   K.draw(g, {px, k, W, H, q}, name, part) -> bool      name: a key of KARTE; part: [e0, n0, e1, n1], only this much of it. Draws what has come so far; false: nothing yet
 //   K.again()      what could not be loaded is asked for once more when it is next needed
 //   RIM      how far around its field a map with names is shown (of the width of the field): farther out it could name what is asked later
 //   KARTE[name] = {m (metres a pixel), names (has written names), by (who made it, stands on the sheet)}
 export const KARTE = {
-  satelit: { m: 50, names: false, by: "Ortofoto: GURS, GeoHub (CC BY 4.0)" }, osm: { m: 50, names: true, by: "© sodelavci OpenStreetMap" },
-  dtk: { m: 100, names: true, by: "Topografska karta: GURS, GeoHub (CC BY 4.0)" }, relief: { m: 100, names: false, by: "Relief: višine GURS (CC BY 4.0)" },
+  satelit: { m: 50, names: false, by: "Satelit: Copernicus Sentinel-2, 2019–2025, predelano" }, nema: { m: 50, names: false, by: "OpenFreeMap © OpenMapTiles, podatki © OpenStreetMap" },
+  osm: { m: 50, names: true, by: "© sodelavci OpenStreetMap" },
+  dtk: { m: 100, names: true, by: "Topografska karta: GURS, GeoHub (CC BY 4.0)" }, relief: { m: 100, names: false, by: "Relief: Copernicus © DLR, Airbus; vode © OpenStreetMap" },
 };
 export const RIM = 0.25;
 const BOX = [360000, 16000, 640000, 212000], SIDE = 560, WHOLE = 200;
