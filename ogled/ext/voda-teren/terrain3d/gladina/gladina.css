@@ -1,0 +1,33 @@
+/* »Gladina« (mod gladina): the tool's panel in Slovenija 3D */
+.gl-under { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: rgba(18, 84, 112, 0.42);
+  box-shadow: inset 0 0 160px rgba(4, 30, 48, 0.7); }
+.gl-under[hidden] { display: none; }
+.gl-panel { position: absolute; left: 12px; top: 64px; width: 330px; z-index: 38; color: #eef6fa; font-size: 13px;
+  background: linear-gradient(180deg, rgba(10, 34, 48, 0.94), rgba(12, 26, 38, 0.94)); border: 1px solid rgba(120, 210, 255, 0.25);
+  border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.gl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.gl-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; }
+.gl-lab { display: block; font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.gl-num { font: inherit; font-size: 20px; font-weight: 600; width: 110px; padding: 2px 8px; border-radius: 7px;
+  border: 1px solid rgba(120, 210, 255, 0.35); background: rgba(0, 0, 0, 0.3); color: inherit; font-variant-numeric: tabular-nums; }
+.gl-unit { opacity: 0.75; }
+.gl-slider { width: 100%; accent-color: #36b6e8; }
+.gl-small { font-size: 11px; opacity: 0.7; }
+.gl-btn { font: inherit; padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); color: inherit; }
+.gl-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.gl-btn.on { background: rgba(54, 182, 232, 0.35); border-color: #36b6e8; }
+.gl-main { background: #1d6fa3; border-color: #4fb3e6; font-weight: 600; }
+.gl-x { padding: 2px 8px; }
+.gl-check { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; cursor: pointer; }
+.gl-info { margin: 6px 0; padding: 6px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.06); line-height: 1.4; }
+.gl-info.gl-wet { background: rgba(54, 182, 232, 0.18); border: 1px solid rgba(54, 182, 232, 0.5); }
+.gl-help { opacity: 0.55; font-size: 11px; margin: 4px 0 0; line-height: 1.35; }
+.gl-embed { position: static; width: auto; max-height: none; background: none; border: 0; box-shadow: none; padding: 0; }
+.gl-title { margin: 12px 0 2px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-weight: 600; }
+.gl-lake { margin: 6px 0; padding: 5px 8px 7px; border-radius: 8px; background: rgba(54, 182, 232, 0.12); border: 1px solid rgba(54, 182, 232, 0.3); }
+.gl-lake .gl-row { flex-wrap: nowrap; margin: 2px 0; }
+.gl-num.gl-mini { font-size: 14px; width: 66px; padding: 2px 6px; }
+.gl-gap { flex: 1; }
+.gl-info[hidden] { display: none; }
+canvas.gl-picking { cursor: crosshair; }

@@ -1,0 +1,229 @@
+/* Slovenija 3D (web/terrain3d). Loaded by view.js. */
+.t3-view { overflow: hidden; background: #0f1216; color: #dde3ea; font-size: 13px; color-scheme: dark; --t3-panel: var(--pnl-bg); --t3-line: rgb(255 255 255 / .1); --t3-accent: var(--look-active, #3fb68b); }
+.t3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t3-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.t3-msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 15px; max-width: 70ch; text-align: center;
+  background: var(--t3-panel); padding: 10px 16px; border-radius: 8px; }
+.t3-msg[hidden] { display: none; }
+.t3-hud { position: absolute; left: 10px; bottom: 10px; right: 90px; font-size: 12px; color: #aeb7c4; background: var(--t3-panel);
+  border: 1px solid var(--t3-line); border-radius: 8px; padding: 5px 9px; pointer-events: none; }
+.t3-help { position: absolute; left: 10px; top: calc(10px + var(--pill-space, 0px)); font-size: 12px; color: #aeb7c4; background: var(--t3-panel); border-radius: 8px;
+  padding: 5px 9px; max-width: 520px; pointer-events: none; }
+@media (max-width: 1000px) {             /* a narrow window: one line at the bottom, the hint clear of the button column */
+  .t3-hud { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t3-help { max-width: calc(100% - 100px); box-sizing: border-box; }
+}
+.t3-toast { position: absolute; left: 50%; top: calc(14px + var(--pill-space, 0px)); transform: translateX(-50%); background: #3b2a12f0; color: #ffe2bd;
+  border: 1px solid #ff9d3c; border-radius: 8px; padding: 6px 12px; }
+.t3-toast[hidden] { display: none; }
+.t3-lost { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 6; box-sizing: border-box; width: min(420px, calc(100% - 24px));
+  padding: 14px 16px; border-radius: 10px; background: #3b2a12; color: #ffe2bd; box-shadow: 0 6px 24px #0008; }
+.t3-lost div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.t3-lost button { min-height: 36px; padding: 6px 12px; border: 1px solid #ffe2bd66; border-radius: 8px; background: #ffffff14; color: inherit; font: inherit; cursor: pointer; }
+.t3-label { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; color: #fff; display: flex; flex-direction: column;
+  align-items: center; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.t3-label[hidden] { display: none; }
+.t3-label::after { content: ""; width: 1px; height: 12px; background: #fffc; }
+.t3-label b { font-weight: 600; pointer-events: auto; cursor: pointer; }
+.t3-label small { font-size: 11px; color: #d8dde3; }
+/* a far marker shows only its icon (labels.js thinning); its name is the tooltip */
+.t3-label.compact .n, .t3-label.compact small { display: none; }
+.t3-label.compact::after { height: 6px; }
+.t3-label.cave b { color: #ffe2bd; background: #1b1208e8; border: 1px solid #ff9d3c; border-radius: 6px; padding: 1px 7px; text-shadow: none; }
+.t3-label.cave::after { background: #ff9d3c; width: 2px; }
+.t3-label.cave b:hover { background: #ff9d3c; color: #160d03; }
+/* ▤ Vreme (weather3d.js): a station's value on its colour, wind arrows turned with the camera, the grid's values */
+.t3-label.wx b { color: #fff; background: var(--lc, #334155); border: 1px solid #ffffffb0; border-radius: 10px; padding: 0 7px; text-shadow: 0 0 2px #0008; }
+.t3-label.wx::after { background: var(--lc, #fffc); width: 2px; }
+.t3-label.wx-wind b, .t3-label.wx-temp b, .t3-label.wx-clouds b { background: #0f1216b8; border-color: #ffffff40; font-size: 12px; font-weight: 500; }
+.t3-label.wx-wind b { display: flex; align-items: center; gap: 2px; padding-left: 2px; }
+.t3-label.wx-wind .arr { width: 24px; height: 24px; fill: var(--lc, #22c55e); transform: rotate(var(--rot, 0deg)); flex: none; }
+.t3-label.wx-wind::after, .t3-label.wx-temp::after, .t3-label.wx-clouds::after { background: #ffffff80; width: 1px; height: 8px; }
+.t3-label.lidar b { border-radius: 6px; padding: 0 6px; text-shadow: none; font-size: 12px; }
+.t3-label.lidar.pit b { color: #fff; background: #b91c1ce0; border: 1px solid #fca5a5; }
+.t3-label.lidar.sink b { color: #dbeafe; background: #1e3a8ad0; border: 1px solid #93c5fd; }
+.t3-label.lidar.old b { color: #ede9fe; background: #5b21b6d0; border: 1px solid #c4b5fd; }
+.t3-label.lidar::after { width: 2px; }
+.t3-label.lidar.pit::after { background: #f87171; }
+.t3-label.lidar.sink::after { background: #93c5fd; }
+.t3-pin { position: absolute; transform: translate(-50%, calc(-100% - 12px)); min-width: 220px; background: var(--t3-panel); border: 1px solid var(--t3-line);
+  border-radius: var(--pnl-radius); padding: 8px 10px; line-height: 1.45; z-index: 3;
+  pointer-events: auto; }   /* it sits in the click-through labels layer: its buttons must take clicks (user 2026-12-19) */
+.t3-pin[hidden], .t3-dot[hidden] { display: none; }
+.t3-pin .t { color: #9fe0c3; font-weight: 600; }
+.t3-pin .ll { font-weight: 600; color: #fff; user-select: all; }
+.t3-pin small { display: block; color: #aeb7c4; }
+.t3-pin .btns { display: flex; gap: 6px; margin-top: 6px; }
+.t3-pin .btns button { flex: 1; }
+.t3-pin .x, .t3-head .x { position: absolute; right: 4px; top: 2px; background: none; border: 0; color: #aeb7c4; cursor: pointer; font-size: 15px; }
+.t3-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #ff3b6b; box-shadow: 0 0 0 2px #fff; }
+.t3-view button { background: #232831; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; }
+.t3-view button.on { background: var(--look-active-dim, color-mix(in srgb, var(--t3-accent) 62%, #000)); border-color: var(--t3-accent); }
+.t3-view button:disabled { opacity: .45; cursor: default; }
+/* the right column is web/shell/fab.js (shell.css .fab-col); the 3D button rules must not reach it */
+.t3-view .fab-col { z-index: 5; }
+.t3-view .fab-col button.fab { color: var(--look-btn-fg, #e5e7eb); border: 1px solid rgb(255 255 255 / .08); border-radius: 12px; padding: 0;
+  background: rgb(var(--look-btn-rgb, 22 30 42) / var(--look-btn-op, .92)); }
+.t3-view .fab-col button.fab:hover { background: rgb(var(--look-btn-hover-rgb, 40 52 70) / var(--look-btn-op, .92)); }
+.t3-view .fab-col button.fab.on { background: var(--fab-active, #10b981); border-color: var(--fab-active, #10b981); color: var(--look-active-fg, #06281d); }
+.t3-view .ui-panel button.ui-switch { border: 0; border-radius: 12px; padding: 0; background: #374151; }
+.t3-view .ui-panel button.ui-switch.on { background: var(--fab-active, #10b981); }
+.t3-view .ui-panel button.ui-x { border: 0; background: none; padding: 4px; }
+.t3-view .ui-panel button.ui-btn, .t3-view .ui-panel button.ui-glow { border: 1px solid rgb(255 255 255 / .12); background: rgb(255 255 255 / .06); }
+.t3-view .ui-panel button.ui-glow.on { border-color: var(--g, #94a3b8); background: rgb(255 255 255 / .1); }
+.t3-panel { position: absolute; right: 60px; top: 10px; bottom: 50px; width: 270px; overflow-y: auto; background: var(--t3-panel);
+  border: 1px solid var(--t3-line); border-radius: var(--pnl-radius); padding: 8px 10px; z-index: 4; display: flex; flex-direction: column; gap: 5px; }
+.t3-panel[hidden] { display: none; }
+.t3-head { position: relative; font-size: 14px; }
+.t3-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #8a94a3; border-top: 1px solid var(--t3-line); padding-top: 6px; margin-top: 4px; }
+/* collapsible sections (ui.js fold): the header is a button, the whole row toggles */
+.t3-view button.t3-fold-head { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: 0;
+  border-top: 1px solid var(--t3-line); border-radius: 0; padding: 7px 2px 5px; margin-top: 2px; color: #aeb7c4; font-size: 11.5px; }
+.t3-view button.t3-fold-head:hover { color: #dde3ea; background: #ffffff0a; }
+.t3-view button.t3-fold-head:focus-visible { outline: 2px solid var(--t3-accent); outline-offset: -2px; }
+.t3-fold.open > .t3-fold-head { color: #dde3ea; }
+.t3-fold-head .arr { width: 12px; font-size: 13px; line-height: 1; color: var(--look-accent, #3fb68b); }
+.t3-fold-body { display: flex; flex-direction: column; gap: 5px; padding: 2px 0 6px; }
+.t3-fold-body[hidden], .t3-sunplay [hidden] { display: none; }
+.t3-sunmore .t3-fold-head { font-size: 11px; text-transform: none; letter-spacing: 0; border-top: 0; padding: 4px 2px; }
+.t3-cave-find { width: 100%; box-sizing: border-box; margin-bottom: 4px; background: #0f1216; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 5px; padding: 4px 6px; font: inherit; }
+.t3-cave-list.many { max-height: 45vh; overflow-y: auto; padding-right: 2px; }
+.t3-row { display: flex; flex-direction: column; gap: 2px; color: #aeb7c4; font-size: 12px; }
+.t3-row[hidden], .t3-check[hidden], .t3-bands[hidden] { display: none; }
+.t3-row .lab { display: flex; justify-content: space-between; }
+.t3-row .val { color: #dde3ea; }
+.t3-row select, .t3-range input { background: #0f1216; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 5px; padding: 3px; }
+.t3-range input { width: 62px; }
+.t3-check { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+.t3-btns { display: flex; gap: 6px; }
+.t3-btns button { flex: 1; }
+.t3-sunplay { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 4px; }
+.t3-sunplay-btn { width: 100%; }
+.t3-sunclock { font-size: 13px; color: #f3d98b; font-variant-numeric: tabular-nums; }
+.t3-sunclock.off { color: #8a94a3; }
+.t3-sunspeed { gap: 4px; }
+.t3-sunspeed button { padding: 3px 2px; font-size: 11px; }
+.t3-sunplay input[type=datetime-local] { background: #0f1216; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 5px; padding: 3px; color-scheme: dark; }
+.t3-view input[type=range] { accent-color: var(--t3-accent); }
+.t3-legend { display: flex; flex-wrap: wrap; gap: 3px; font-size: 11px; align-items: center; }
+.t3-legend b { padding: 1px 6px; border-radius: 4px; color: #111; }
+.t3-legend .ramp { display: block; width: 100%; height: 10px; border-radius: 4px; background: linear-gradient(90deg, #338c4d, #edde73, #9e6138, #f7f7f7); }
+.t3-legend span { flex: 1; font-size: 10px; color: #8a94a3; } .t3-legend span:last-child { text-align: right; }
+.t3-panel .note, .t3-menu3d .note { color: #8a94a3; font-size: 11px; }
+.t3-cave { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 0; }
+.t3-cave small { color: #8a94a3; }
+.t3-cave small.t3-cave-above, .t3-edit-above.warn { color: #f5a524; }
+.t3-edit-above { font-size: 12px; margin: 4px 0; color: #8ccf8c; }
+.t3-menu3d-wrap { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.t3-3dbtn { font-size: 14px; padding: 6px 14px !important; border-radius: 18px !important; }
+.t3-3dbtn i { font-style: normal; font-size: 11px; color: #aeb7c4; }
+.t3-menu3d { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: var(--pnl-radius); padding: 8px 12px; width: 270px; display: flex; flex-direction: column; gap: 6px; }
+.t3-menu3d[hidden] { display: none; }
+.t3-menu3d { max-height: calc(100vh - 160px); overflow-y: auto; }
+.t3-menu3d .t3-fold-head { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.t3-menu3d .t { font-weight: 600; }
+.t3-menu3d small { color: #8a94a3; }
+.t3-menu3d .t3-quality { margin-top: 4px; }
+.t3-menu3d .t3-quality .lab { font-weight: 600; color: #dde3ea; font-size: 12.5px; }
+.t3-quality-suggest[hidden] { display: none; }
+.t3-quality-use { background: #0f1216; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 5px; padding: 1px 8px; font-size: 11px; cursor: pointer; }
+.t3-quality-use:hover { border-color: #8a94a3; }
+/* the shared Sloji / Markerji menu: web/shell/shell.css */
+
+/* position editor (Uredi lego 3D jam) */
+.t3-edit-open { width: 100%; margin: 4px 0 6px; }
+.t3-edit { position: absolute; left: 12px; top: 70px; width: 280px; z-index: 6; background: var(--t3-panel); color: #e5e7eb;
+  border: 1px solid var(--t3-line); border-radius: var(--pnl-radius); padding: 10px 12px; font-size: 13.5px; }
+.t3-edit[hidden] { display: none; }
+.t3-edit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.t3-edit select { max-width: 200px; background: #0f1216; color: #dde3ea; border: 1px solid var(--t3-line); border-radius: 5px; padding: 2px 3px; }
+.t3-edit button { background: #2f3b50; color: #e5e7eb; border: 1px solid #44516a; border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; }
+.t3-edit button:hover { background: #3b4a63; }
+.t3-edit-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+.t3-edit-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; margin: 8px 0; }
+.t3-edit-pad button { font-size: 16px; padding: 4px 0; }
+.t3-edit-status { margin-top: 6px; color: #fcd34d; min-height: 1.2em; }
+/* old versions of draped layers (view.js): the bar and the split line (left now, right the version) */
+.t3-verbar { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  background: var(--t3-panel); border: 1px solid #c9a227; border-radius: var(--pnl-radius); padding: 4px 6px 4px 10px; z-index: 4; max-width: 80%; }
+.t3-verbar[hidden] { display: none; }
+.t3-verbar .t3-ver-what { font-size: 12px; color: #f3dc8b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3-verbar button { font-size: 12px; padding: 3px 8px; white-space: nowrap; }
+.t3-verbar button.on { background: #3a3220; border-color: #c9a227; }
+.t3-split { position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; cursor: ew-resize; z-index: 3; touch-action: none; }
+.t3-split[hidden] { display: none; }
+.t3-split::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 4px #000; }
+.t3-split span { position: absolute; top: 56px; font-size: 12px; color: #fff; background: #000a; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+.t3-split .t3-split-l { right: 12px; }
+.t3-split .t3-split-r { left: 12px; color: #f3dc8b; }
+
+/* 🏞 Maketa: the miniature look (tilt-shift): the top and the bottom of the view blurred, the middle sharp. Only the
+   compositor blurs what is already drawn (backdrop-filter); the 3D drawing does no extra work. Labels stay sharp
+   (they lie above). --t3-tilt = 0..1 from the look pack (miniature.tilt_shift). */
+.t3-tilt { position: absolute; inset: 0; pointer-events: none; --t3-tilt: 0.5; }
+.t3-tilt[hidden] { display: none; }
+.t3-tilt > i { position: absolute; left: 0; right: 0; height: 34%; display: block;
+  backdrop-filter: blur(calc(var(--t3-tilt) * 5px)) saturate(1.08); -webkit-backdrop-filter: blur(calc(var(--t3-tilt) * 5px)); }
+.t3-tilt-top { top: 0; mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%); }
+.t3-tilt-bottom { bottom: 0; mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 100%); }
+.t3-menu3d .t3-sub { margin: -2px 0 2px 22px; display: flex; flex-direction: column; gap: 4px; }
+.t3-menu3d .t3-sub[hidden], .t3-menu3d .t3-sub > [hidden] { display: none; }
+
+/* what the mods add to 🏗 Prikaz and 🕳 Podzemlje (mods3d.js): like the app's own switches, with the mark 🧩 MOD */
+.t3-modparts { display: flex; flex-direction: column; gap: 6px; }
+.t3-modparts:empty { display: none; }
+.t3-modparts > label.t3-check { padding: 5px 6px; border-radius: 8px; background: rgb(255 255 255 / .04); }
+.t3-swlab { flex: 1; min-width: 0; }
+.t3-swlab small { display: block; margin-top: 1px; font-size: 11px; line-height: 1.25; color: #8a94a3; }
+.t3-swlab .menu-mod-badge { margin: 0 0 0 4px; }
+.t3-view button.t3-fold-head .menu-mod-badge { letter-spacing: .04em; }
+.t3-view button.mod-entry { padding: 7px 8px; background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .1); border-left: 2px solid #a855f7; }
+.t3-view button.mod-entry:hover { background: rgb(255 255 255 / .1); }
+.t3-modparts i { font-style: normal; }
+.t3-modsub { margin-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+/* ⛰ 3D teren panel, tabs (2026-12-19, panel.js): the look of the Sloji menu (cards, segmented buttons) */
+.t3-panel { width: 300px; gap: 8px; }
+.t3-head b { font-size: 15px; }
+.t3-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgb(255 255 255 / .05); }
+.t3-tabs button { flex: 1; padding: 6px 2px !important; border: 0 !important; background: none !important; border-radius: 8px !important;
+  color: #aeb7c4; font-size: 12.5px; white-space: nowrap; }
+.t3-tabs button:hover { color: #fff; background: rgb(255 255 255 / .06) !important; }
+.t3-tabs button.on { background: var(--fab-active, #10b981) !important; color: var(--look-active-fg, #06281d); }
+.t3-tabs button[hidden], .t3-tab[hidden] { display: none; }
+.t3-tab { display: flex; flex-direction: column; gap: 6px; }
+.t3-lab { font-size: 11px; color: #8a94a3; margin-top: 4px; }
+.t3-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.t3-card { padding: 0 !important; border: 2px solid var(--t3-line) !important; border-radius: 8px !important; overflow: hidden;
+  background: #1f2937 !important; text-align: center; font-size: 11px; color: #dde3ea; }
+.t3-card i { display: block; height: 30px; }
+.t3-card span { display: block; padding: 3px 2px; }
+.t3-card.on { border-color: var(--fab-active, #10b981) !important; }
+.t3-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.t3-seg button { padding: 5px 2px !important; font-size: 12px; }
+.t3-seg button.on { background: var(--fab-active, #10b981) !important; border-color: var(--fab-active, #10b981) !important; color: var(--look-active-fg, #06281d); }
+.t3-sub { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; border-left: 2px solid var(--t3-line); }
+.t3-sub[hidden], .t3-under[hidden] { display: none; }
+.t3-row2 { display: flex; align-items: flex-end; gap: 6px; }
+.t3-row2 > :first-child { flex: 1; }
+.t3-mini { padding: 3px 8px !important; font-size: 11px; }
+.t3-menu3d.t3-inline { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: none; padding: 0; }
+.t3-cambar { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; display: flex; gap: 2px; padding: 3px;
+  border-radius: 18px; background: var(--t3-panel); border: 1px solid var(--t3-line); }
+.t3-cambar button { border: 0 !important; background: none !important; border-radius: 14px !important; padding: 5px 11px !important;
+  font-size: 12.5px; color: #cdd5df; white-space: nowrap; }
+.t3-cambar button:hover { background: rgb(255 255 255 / .08) !important; color: #fff; }
+.t3-cambar button.on { background: var(--fab-active, #10b981) !important; color: var(--look-active-fg, #06281d); }
+.t3-menu3d.t3-inline > label.t3-check { padding: 5px 6px; border-radius: 8px; background: rgb(255 255 255 / .04); }
+.t3-menu3d.t3-inline .t3-fold { margin-top: 2px; }
+/* the mods' tools inside the panel (docks.js): the tool's own panel without its window look, title and ✕ */
+.t3-docks { display: flex; flex-direction: column; gap: 4px; }
+.t3-docks:empty, .t3-dock[hidden] { display: none; }
+.t3-dock { border-left: 2px solid rgb(168 85 247 / .55); border-radius: 6px; background: rgb(255 255 255 / .03); }
+.t3-view .t3-dock > button.t3-fold-head { margin: 0; padding: 7px 8px 7px 6px; border-top: 0; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; color: #dde3ea; }
+.t3-dock-name { flex: 1; display: flex; justify-content: space-between; gap: 6px; }
+.t3-dock > .t3-fold-body { padding: 0 8px 8px; }
+.t3-view .t3-dock > .t3-fold-body > * { position: static; inset: auto; width: auto; min-width: 0; max-width: none; max-height: none; overflow: visible; margin: 0;
+  padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; z-index: auto; }
+.t3-view .t3-dock > .t3-fold-body > * > [class$="-head"]:first-child { display: none; }

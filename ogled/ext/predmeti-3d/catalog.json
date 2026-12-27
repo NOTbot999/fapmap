@@ -1,0 +1,9151 @@
+{
+ "id": "predmeti-3d",
+ "name": "Predmeti 3D",
+ "licence": "CC0-1.0",
+ "author": "FAP MAP",
+ "note": "Narejeno s tools/make_predmeti_pack.py iz preprostih oblik in šuma (nič kopirano). Merilo 1:1, metri.",
+ "categories": [
+  {
+   "id": "opazovalnice",
+   "name": "Opazovalnice"
+  },
+  {
+   "id": "stavbe",
+   "name": "Stavbe"
+  },
+  {
+   "id": "vas",
+   "name": "Vas in kmetija"
+  },
+  {
+   "id": "infrastruktura",
+   "name": "Daljnovodi in oddajniki"
+  },
+  {
+   "id": "oprema",
+   "name": "Oprema poti in ulice"
+  },
+  {
+   "id": "sport",
+   "name": "Šport in igrišča"
+  },
+  {
+   "id": "crke-velike",
+   "name": "Črke (velike)"
+  },
+  {
+   "id": "crke-male",
+   "name": "Črke (male)"
+  },
+  {
+   "id": "stevilke",
+   "name": "Številke"
+  },
+  {
+   "id": "simboli",
+   "name": "Simboli"
+  }
+ ],
+ "textures": [
+  {
+   "id": "deske",
+   "name": "Deske (navpične)",
+   "file": "tex/deske.png",
+   "size_m": 1.2,
+   "for": "les"
+  },
+  {
+   "id": "deske-temne",
+   "name": "Deske, temne",
+   "file": "tex/deske-temne.png",
+   "size_m": 1.2,
+   "for": "les"
+  },
+  {
+   "id": "deske-sive",
+   "name": "Deske, posivele",
+   "file": "tex/deske-sive.png",
+   "size_m": 1.2,
+   "for": "les"
+  },
+  {
+   "id": "deske-lezece",
+   "name": "Deske (ležeče)",
+   "file": "tex/deske-lezece.png",
+   "size_m": 1.2,
+   "for": "les"
+  },
+  {
+   "id": "brune",
+   "name": "Bruna",
+   "file": "tex/brune.png",
+   "size_m": 1.0,
+   "for": "les"
+  },
+  {
+   "id": "skodle",
+   "name": "Skodle",
+   "file": "tex/skodle.png",
+   "size_m": 1.5,
+   "for": "streha"
+  },
+  {
+   "id": "stresniki",
+   "name": "Opečni strešniki",
+   "file": "tex/stresniki.png",
+   "size_m": 1.6,
+   "for": "streha"
+  },
+  {
+   "id": "stresniki-temni",
+   "name": "Temni strešniki",
+   "file": "tex/stresniki-temni.png",
+   "size_m": 1.6,
+   "for": "streha"
+  },
+  {
+   "id": "kamen",
+   "name": "Kamnit zid",
+   "file": "tex/kamen.png",
+   "size_m": 2.0,
+   "for": "kamen"
+  },
+  {
+   "id": "kamen-svetli",
+   "name": "Apnenec",
+   "file": "tex/kamen-svetli.png",
+   "size_m": 2.0,
+   "for": "kamen"
+  },
+  {
+   "id": "omet",
+   "name": "Omet, bel",
+   "file": "tex/omet.png",
+   "size_m": 2.0,
+   "for": "omet"
+  },
+  {
+   "id": "omet-rumeni",
+   "name": "Omet, rumen",
+   "file": "tex/omet-rumeni.png",
+   "size_m": 2.0,
+   "for": "omet"
+  },
+  {
+   "id": "beton",
+   "name": "Beton",
+   "file": "tex/beton.png",
+   "size_m": 2.0,
+   "for": "beton"
+  },
+  {
+   "id": "kovina",
+   "name": "Pocinkana kovina",
+   "file": "tex/kovina.png",
+   "size_m": 1.0,
+   "for": "kovina"
+  },
+  {
+   "id": "rja",
+   "name": "Zarjavela kovina",
+   "file": "tex/rja.png",
+   "size_m": 1.0,
+   "for": "kovina"
+  },
+  {
+   "id": "plocevina",
+   "name": "Valovita pločevina",
+   "file": "tex/plocevina.png",
+   "size_m": 1.0,
+   "for": "streha"
+  },
+  {
+   "id": "skodle-stare",
+   "name": "Skodle, stare z mahom",
+   "file": "tex/skodle-stare.png",
+   "size_m": 1.5,
+   "for": "streha"
+  },
+  {
+   "id": "kamen-temni",
+   "name": "Kamen, temen s mahom",
+   "file": "tex/kamen-temni.png",
+   "size_m": 2.0,
+   "for": "kamen"
+  },
+  {
+   "id": "omet-star",
+   "name": "Omet, star",
+   "file": "tex/omet-star.png",
+   "size_m": 2.0,
+   "for": "omet"
+  },
+  {
+   "id": "beton-star",
+   "name": "Beton, star",
+   "file": "tex/beton-star.png",
+   "size_m": 2.0,
+   "for": "beton"
+  },
+  {
+   "id": "deske-lazura",
+   "name": "Deske, temna lazura",
+   "file": "tex/deske-lazura.png",
+   "size_m": 1.2,
+   "for": "les"
+  },
+  {
+   "id": "plocevina-temna",
+   "name": "Pločevina, temna (falc)",
+   "file": "tex/plocevina-temna.png",
+   "size_m": 3.0,
+   "for": "streha"
+  },
+  {
+   "id": "kovina-zelena",
+   "name": "Kovina, zeleno barvana",
+   "file": "tex/kovina-zelena.png",
+   "size_m": 1.0,
+   "for": "kovina"
+  },
+  {
+   "id": "opeka",
+   "name": "Opeka",
+   "file": "tex/opeka.png",
+   "size_m": 1.2,
+   "for": "omet"
+  },
+  {
+   "id": "omet-sivi",
+   "name": "Omet, siv (sodoben)",
+   "file": "tex/omet-sivi.png",
+   "size_m": 2.0,
+   "for": "omet"
+  }
+ ],
+ "items": [
+  {
+   "id": "visoka-preza",
+   "name": "Visoka lovska preža",
+   "category": "opazovalnice",
+   "icon": "🦌",
+   "description": "Lesena preža na 4 nogah, kabina na 4 m, lestev.",
+   "model": "models/visoka-preza.glb",
+   "triangles": 482,
+   "size_m": [
+    2.44,
+    6.07,
+    3.45
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "les_brun": "deske-temne",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "razgledni-stolp",
+   "name": "Lesen razgledni stolp",
+   "category": "opazovalnice",
+   "icon": "🗼",
+   "description": "15 m visok lesen stolp s stopnicami, ploščad z ograjo in streho.",
+   "model": "models/razgledni-stolp.glb",
+   "triangles": 1276,
+   "size_m": [
+    4.6,
+    18.65,
+    4.6
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesena-koca",
+   "name": "Lesena koča",
+   "category": "stavbe",
+   "icon": "🏔",
+   "description": "Brunarica 6 × 8 m na kamnitem temelju, dvokapnica s skodlami, dimnik.",
+   "model": "models/lesena-koca.glb",
+   "triangles": 436,
+   "size_m": [
+    7.2,
+    5.85,
+    9.25
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les_brun": "brune",
+      "streha": "skodle",
+      "les": "deske",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare",
+      "les": "deske-sive",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna",
+      "les": "deske-lazura",
+      "steklo": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "vodnjak",
+   "name": "Vodnjak s streho",
+   "category": "vas",
+   "icon": "⛲",
+   "description": "Kamnit vodnjak (Ø 1,6 m) z vretenom, vedrom in streho.",
+   "model": "models/vodnjak.glb",
+   "triangles": 284,
+   "size_m": [
+    2.32,
+    2.95,
+    1.7
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "temno": null,
+      "les": "deske",
+      "kovina": "kovina",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "temno": null,
+      "les": "deske-sive",
+      "kovina": "rja",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "temno": null,
+      "les": "deske-lazura",
+      "kovina": "kovina-zelena",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oddajnik",
+   "name": "Oddajni stolp",
+   "category": "infrastruktura",
+   "icon": "📡",
+   "description": "45 m jeklen predalčni stolp, rdeče-bele cone, ploščadi in antene, svetilka na vrhu.",
+   "model": "models/oddajnik.glb",
+   "triangles": 2802,
+   "size_m": [
+    4.3,
+    53.65,
+    4.15
+   ],
+   "slots": [
+    {
+     "id": "rdeca",
+     "name": "Rdeča barva",
+     "texture": null
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "rdeca": null,
+      "kovina": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "rdeca": null,
+      "kovina": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "rdeca": null,
+      "kovina": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "daljnovod-110",
+   "name": "Daljnovodni steber 110 kV",
+   "category": "infrastruktura",
+   "icon": "⚡",
+   "description": "Jeklen predalčni steber, 29,5 m, tri konzole, izolatorji, zaščitna vrv.",
+   "model": "models/daljnovod-110.glb",
+   "triangles": 3372,
+   "size_m": [
+    10.26,
+    29.8,
+    6.9
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "wires": [
+    [
+     -4.2,
+     15.5,
+     0.0
+    ],
+    [
+     4.2,
+     15.5,
+     0.0
+    ],
+    [
+     -5.0,
+     19.0,
+     0.0
+    ],
+    [
+     5.0,
+     19.0,
+     0.0
+    ],
+    [
+     -3.8,
+     22.5,
+     0.0
+    ],
+    [
+     3.8,
+     22.5,
+     0.0
+    ],
+    [
+     0.0,
+     29.5,
+     0.0
+    ]
+   ],
+   "span_m": 250,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": "kovina",
+      "steklo": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": "rja",
+      "steklo": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "steklo": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "telegrafski-drog",
+   "name": "Lesen telegrafski drog",
+   "category": "infrastruktura",
+   "icon": "📞",
+   "description": "8 m lesen drog s prečko in štirimi steklenimi izolatorji.",
+   "model": "models/telegrafski-drog.glb",
+   "triangles": 332,
+   "size_m": [
+    1.7,
+    8.0,
+    0.25
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    }
+   ],
+   "wires": [
+    [
+     -0.75,
+     7.68,
+     0.0
+    ],
+    [
+     -0.3,
+     7.68,
+     0.0
+    ],
+    [
+     0.3,
+     7.68,
+     0.0
+    ],
+    [
+     0.75,
+     7.68,
+     0.0
+    ]
+   ],
+   "span_m": 45,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske",
+      "steklo": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "les": "deske-sive",
+      "steklo": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lazura",
+      "steklo": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "drog-nn",
+   "name": "Betonski drog nizke napetosti",
+   "category": "infrastruktura",
+   "icon": "🔌",
+   "description": "9 m betonski drog s prečko in štirimi izolatorji.",
+   "model": "models/drog-nn.glb",
+   "triangles": 180,
+   "size_m": [
+    1.4,
+    9.0,
+    0.3
+   ],
+   "slots": [
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    }
+   ],
+   "wires": [
+    [
+     -0.6,
+     8.72,
+     0.0
+    ],
+    [
+     -0.2,
+     8.72,
+     0.0
+    ],
+    [
+     0.2,
+     8.72,
+     0.0
+    ],
+    [
+     0.6,
+     8.72,
+     0.0
+    ]
+   ],
+   "span_m": 40,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "beton": "beton",
+      "kovina": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "beton": "beton-star",
+      "kovina": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "beton": "beton",
+      "kovina": null,
+      "steklo": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "kozolec",
+   "name": "Kozolec (enojni stegnjenec)",
+   "category": "vas",
+   "icon": "🌾",
+   "description": "Slovenski kozolec, 10 m, štirje stebri, sedem late, dvokapna streha.",
+   "model": "models/kozolec.glb",
+   "triangles": 276,
+   "size_m": [
+    10.8,
+    5.5,
+    2.6
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "kamen": "kamen",
+      "les_brun": "deske-temne",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "kamen": "kamen-temni",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "kamen": "kamen-svetli",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kapelica",
+   "name": "Kapelica",
+   "category": "vas",
+   "icon": "⛪",
+   "description": "Zidana kapelica z nišo, 2 × 2,5 m, dvokapna streha s križem.",
+   "model": "models/kapelica.glb",
+   "triangles": 76,
+   "size_m": [
+    2.6,
+    4.9,
+    3.1
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "omet": "omet",
+      "temno": null,
+      "barva": null,
+      "streha": "stresniki",
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "omet": "omet-star",
+      "temno": null,
+      "barva": null,
+      "streha": "stresniki-temni",
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "omet": "omet-sivi",
+      "temno": null,
+      "barva": null,
+      "streha": "plocevina-temna",
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cebelnjak",
+   "name": "Čebelnjak",
+   "category": "vas",
+   "icon": "🐝",
+   "description": "Čebelnjak 4 × 2,2 m s poslikanimi končnicami panjev.",
+   "model": "models/cebelnjak.glb",
+   "triangles": 290,
+   "size_m": [
+    4.6,
+    2.9,
+    2.9
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "les_brun": "deske-lezece",
+      "barva": null,
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "les_brun": "deske-sive",
+      "barva": null,
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "les_brun": "deske-temne",
+      "barva": null,
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "senik",
+   "name": "Senik (skedenj)",
+   "category": "vas",
+   "icon": "🏚",
+   "description": "Lesen senik 8 × 6 m na kamnitem pritličju, velika vrata.",
+   "model": "models/senik.glb",
+   "triangles": 40,
+   "size_m": [
+    9.0,
+    7.0,
+    7.0
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les": "deske",
+      "les_brun": "brune",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les": "deske-sive",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les": "deske-lazura",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kmecka-hisa",
+   "name": "Kmečka hiša",
+   "category": "stavbe",
+   "icon": "🏠",
+   "description": "Zidana hiša 10 × 8 m, pritličje in nadstropje, opečna streha.",
+   "model": "models/kmecka-hisa.glb",
+   "triangles": 1044,
+   "size_m": [
+    11.4,
+    9.6,
+    9.4
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "omet": "omet",
+      "streha": "stresniki",
+      "les_brun": "brune",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "omet": "omet-star",
+      "streha": "stresniki-temni",
+      "les_brun": "deske-sive",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "omet": "omet-rumeni",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "klop",
+   "name": "Lesena klop",
+   "category": "oprema",
+   "icon": "🪑",
+   "description": "Klop 1,8 m z naslonom.",
+   "model": "models/klop.glb",
+   "triangles": 108,
+   "size_m": [
+    1.8,
+    0.9,
+    0.43
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske-lezece"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "smerokaz",
+   "name": "Planinski smerokaz",
+   "category": "oprema",
+   "icon": "🧭",
+   "description": "Lesen kol 2,4 m z dvema smernima tablama in markacijo.",
+   "model": "models/smerokaz.glb",
+   "triangles": 60,
+   "size_m": [
+    1.7,
+    2.4,
+    0.12
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "rdeca",
+     "name": "Rdeča barva",
+     "texture": null
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "barva": null,
+      "rdeca": null,
+      "kovina": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "barva": null,
+      "rdeca": null,
+      "kovina": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "barva": null,
+      "rdeca": null,
+      "kovina": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "ograja",
+   "name": "Lesena ograja (5 m)",
+   "category": "oprema",
+   "icon": "🚧",
+   "description": "Odsek pašne ograje: 5 stebričkov, dve leti, 5 m.",
+   "model": "models/ograja.glb",
+   "triangles": 84,
+   "size_m": [
+    5.1,
+    1.2,
+    0.16
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    }
+   ],
+   "span_m": 5,
+   "row_axis": "x",
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ostrnica",
+   "name": "Ostrnica (stog sena)",
+   "category": "vas",
+   "icon": "🌾",
+   "description": "Lesen kol s seno, 3,2 m.",
+   "model": "models/ostrnica.glb",
+   "triangles": 140,
+   "size_m": [
+    1.8,
+    3.2,
+    1.75
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "brune",
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "cerkev",
+   "name": "Podružnična cerkev",
+   "category": "vas",
+   "icon": "⛪",
+   "description": "Cerkev 8 × 14 m z apsido in zvonikom (30 m), zvonikova lina, koničasta streha s križem.",
+   "model": "models/cerkev.glb",
+   "triangles": 147,
+   "size_m": [
+    8.8,
+    30.6,
+    21.7
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "omet": "omet",
+      "streha": "stresniki",
+      "temno": null,
+      "steklo": null,
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "omet": "omet-star",
+      "streha": "stresniki-temni",
+      "temno": null,
+      "steklo": null,
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "omet": "omet-rumeni",
+      "streha": "stresniki",
+      "temno": null,
+      "steklo": null,
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gasilski-dom",
+   "name": "Gasilski dom",
+   "category": "stavbe",
+   "icon": "🚒",
+   "description": "Gasilski dom 12 × 9 m, dvoje rdečih garažnih vrat, stolp za sušenje cevi (14 m).",
+   "model": "models/gasilski-dom.glb",
+   "triangles": 266,
+   "size_m": [
+    15.9,
+    15.8,
+    10.55
+   ],
+   "slots": [
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "omet": "omet",
+      "streha": "stresniki",
+      "barva": null,
+      "steklo": null,
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "omet": "omet-star",
+      "streha": "skodle-stare",
+      "barva": null,
+      "steklo": null,
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "omet": "opeka",
+      "streha": "plocevina-temna",
+      "barva": null,
+      "steklo": null,
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "planinska-koca",
+   "name": "Planinska koča",
+   "category": "stavbe",
+   "icon": "🏔",
+   "description": "Večja planinska koča 14 × 9 m: kamnito pritličje, lesena nadstropje, balkon, skodle, drog za zastavo.",
+   "model": "models/planinska-koca.glb",
+   "triangles": 812,
+   "size_m": [
+    15.6,
+    11.0,
+    14.35
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les_brun": "brune",
+      "streha": "skodle",
+      "les": "deske",
+      "steklo": null,
+      "barva": null,
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare",
+      "les": "deske-sive",
+      "steklo": null,
+      "barva": null,
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna",
+      "les": "deske-lazura",
+      "steklo": null,
+      "barva": null,
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vikend",
+   "name": "Vikend hiša",
+   "category": "stavbe",
+   "icon": "🏡",
+   "description": "Lesena vikend hiša 7 × 6 m s pokrito teraso.",
+   "model": "models/vikend.glb",
+   "triangles": 202,
+   "size_m": [
+    8.2,
+    5.4,
+    9.2
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les": "deske",
+      "streha": "skodle",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les": "deske-sive",
+      "streha": "skodle-stare",
+      "les_brun": "deske-sive",
+      "steklo": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les": "deske-lazura",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "garaza",
+   "name": "Garaža",
+   "category": "stavbe",
+   "icon": "🚗",
+   "description": "Betonska garaža 3,6 × 6 m z dvižnimi vrati.",
+   "model": "models/garaza.glb",
+   "triangles": 26,
+   "size_m": [
+    3.9,
+    2.85,
+    6.4
+   ],
+   "slots": [
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "plocevina"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "beton": "beton",
+      "streha": "plocevina",
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "beton": "beton-star",
+      "streha": "skodle-stare",
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "beton": "beton",
+      "streha": "plocevina-temna",
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "silos",
+   "name": "Silos",
+   "category": "vas",
+   "icon": "🌽",
+   "description": "Kovinski silos Ø 6 m, 16 m, z lestvijo.",
+   "model": "models/silos.glb",
+   "triangles": 816,
+   "size_m": [
+    6.6,
+    16.2,
+    6.6
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": "kovina",
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": "rja",
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vodni-stolp",
+   "name": "Vodni stolp",
+   "category": "infrastruktura",
+   "icon": "🗼",
+   "description": "Betonski vodni stolp 28 m z rezervoarjem Ø 10 m.",
+   "model": "models/vodni-stolp.glb",
+   "triangles": 274,
+   "size_m": [
+    10.6,
+    27.6,
+    10.6
+   ],
+   "slots": [
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "kovina"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "beton": "beton",
+      "kovina": "kovina"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "beton": "beton-star",
+      "kovina": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "beton": "opeka",
+      "kovina": "kovina-zelena"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mlin",
+   "name": "Vodni mlin",
+   "category": "vas",
+   "icon": "⚙",
+   "description": "Kamnit mlin 6 × 5 m z vodnim kolesom Ø 4 m in žlebom.",
+   "model": "models/mlin.glb",
+   "triangles": 786,
+   "size_m": [
+    8.1,
+    6.6,
+    6.51
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "streha": "skodle",
+      "les_brun": "brune",
+      "steklo": null,
+      "barva": null,
+      "les": "deske"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "streha": "skodle-stare",
+      "les_brun": "deske-sive",
+      "steklo": null,
+      "barva": null,
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null,
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "brv",
+   "name": "Lesena brv (12 m)",
+   "category": "oprema",
+   "icon": "🌉",
+   "description": "Lesena brv 12 × 1,6 m z ograjo; z višino nad tlemi jo postaviš čez potok.",
+   "model": "models/brv.glb",
+   "triangles": 348,
+   "size_m": [
+    12.2,
+    2.34,
+    1.6
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "les_brun": "deske-temne"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "les_brun": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "les_brun": "deske-temne"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pastirski-stan",
+   "name": "Pastirski stan",
+   "category": "vas",
+   "icon": "🐄",
+   "description": "Stan kot na Veliki planini: ovalen, streha s skodlami skoraj do tal, 9 × 7 m.",
+   "model": "models/pastirski-stan.glb",
+   "triangles": 138,
+   "size_m": [
+    7.4,
+    5.75,
+    9.6
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "streha": "skodle",
+      "les_brun": "brune",
+      "temno": null,
+      "les": "deske"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "streha": "skodle-stare",
+      "les_brun": "deske-sive",
+      "temno": null,
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "temno": null,
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "svetilnik",
+   "name": "Svetilnik",
+   "category": "infrastruktura",
+   "icon": "🚨",
+   "description": "Bel svetilnik 19 m z ograjo in rdečo kapo (kot ob obali).",
+   "model": "models/svetilnik.glb",
+   "triangles": 538,
+   "size_m": [
+    4.8,
+    18.95,
+    4.8
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "rdeca",
+     "name": "Rdeča barva",
+     "texture": null
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "omet": "omet",
+      "kovina": null,
+      "steklo": null,
+      "rdeca": null,
+      "les_brun": "brune"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "omet": "omet-star",
+      "kovina": null,
+      "steklo": null,
+      "rdeca": null,
+      "les_brun": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "omet": "omet-sivi",
+      "kovina": null,
+      "steklo": null,
+      "rdeca": null,
+      "les_brun": "deske-temne"
+     }
+    }
+   ]
+  },
+  {
+   "id": "grajski-stolp",
+   "name": "Grajski stolp",
+   "category": "stavbe",
+   "icon": "🏰",
+   "description": "Kamnit stolp 8 × 8 m, 19 m, z zobčastim vrhom in strelnimi linami.",
+   "model": "models/grajski-stolp.glb",
+   "triangles": 212,
+   "size_m": [
+    8.7,
+    19.3,
+    8.7
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "temno": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "temno": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "temno": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "toplar",
+   "name": "Toplar (dvojni kozolec)",
+   "category": "vas",
+   "icon": "🌾",
+   "description": "Dvojni kozolec 10 m, dve vrsti late, podstrešje in skupna streha.",
+   "model": "models/toplar.glb",
+   "triangles": 386,
+   "size_m": [
+    11.6,
+    8.1,
+    4.6
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske",
+      "kamen": "kamen",
+      "les_brun": "brune",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "kamen": "kamen-temni",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "kamen": "kamen-svetli",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bazna-postaja",
+   "name": "Bazna postaja (GSM)",
+   "category": "infrastruktura",
+   "icon": "📶",
+   "description": "Jeklen drog 30 m s tremi antenskimi paneli, omarica in ograja.",
+   "model": "models/bazna-postaja.glb",
+   "triangles": 240,
+   "size_m": [
+    4.06,
+    30.1,
+    4.06
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cestna-svetilka",
+   "name": "Cestna svetilka",
+   "category": "oprema",
+   "icon": "💡",
+   "description": "Cestna svetilka 8 m z ročico; ⚡ V vrsto jih postavi ob cesto.",
+   "model": "models/cestna-svetilka.glb",
+   "triangles": 76,
+   "size_m": [
+    2.27,
+    8.23,
+    0.32
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    }
+   ],
+   "span_m": 30,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "steklo": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "avtobusna-postaja",
+   "name": "Avtobusna postaja",
+   "category": "oprema",
+   "icon": "🚏",
+   "description": "Nadstrešek 3,8 × 1,9 m s steklom, klopjo in tablo.",
+   "model": "models/avtobusna-postaja.glb",
+   "triangles": 108,
+   "size_m": [
+    4.55,
+    2.8,
+    1.9
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "streha": null,
+      "steklo": null,
+      "les": "deske",
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "streha": null,
+      "steklo": null,
+      "les": "deske-sive",
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "streha": null,
+      "steklo": null,
+      "les": "deske-lazura",
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "soncna-elektrarna",
+   "name": "Sončna elektrarna (vrsta)",
+   "category": "infrastruktura",
+   "icon": "☀",
+   "description": "Vrsta sončnih panelov 10 m, nagnjenih proti jugu; ⚡ V vrsto naredi polje.",
+   "model": "models/soncna-elektrarna.glb",
+   "triangles": 106,
+   "size_m": [
+    9.94,
+    2.05,
+    2.0
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "span_m": 10.2,
+   "row_axis": "x",
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "kontejner",
+   "name": "Ladijski kontejner (20')",
+   "category": "oprema",
+   "icon": "📦",
+   "description": "Kontejner 6,06 × 2,44 × 2,59 m.",
+   "model": "models/kontejner.glb",
+   "triangles": 24,
+   "size_m": [
+    6.09,
+    2.59,
+    2.44
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": "plocevina"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": "plocevina",
+      "temno": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": "rja",
+      "temno": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "temno": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "drvarnica",
+   "name": "Drvarnica",
+   "category": "vas",
+   "icon": "🪓",
+   "description": "Nadstrešek 4 × 2,2 m z zloženimi drvmi.",
+   "model": "models/drvarnica.glb",
+   "triangles": 770,
+   "size_m": [
+    4.8,
+    2.45,
+    3.0
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "streha": "skodle",
+      "les": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare",
+      "les": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna",
+      "les": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "hlev",
+   "name": "Hlev s senikom",
+   "category": "vas",
+   "icon": "🐄",
+   "description": "Hlev 16 × 10 m: kamnito pritličje, lesen senik zgoraj, dvoje vrat in vrata za seno.",
+   "model": "models/hlev.glb",
+   "triangles": 62,
+   "size_m": [
+    17.4,
+    10.0,
+    11.4
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les": "deske",
+      "streha": "skodle",
+      "les_brun": "deske-temne",
+      "steklo": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les": "deske-sive",
+      "streha": "skodle-stare",
+      "les_brun": "deske-sive",
+      "steklo": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les": "deske-lazura",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "steklo": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "rastlinjak",
+   "name": "Rastlinjak",
+   "category": "vas",
+   "icon": "🌱",
+   "description": "Steklen rastlinjak 12 × 6 m s kovinskim ogrodjem in gredami.",
+   "model": "models/rastlinjak.glb",
+   "triangles": 386,
+   "size_m": [
+    12.3,
+    3.48,
+    6.3
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "steklo": null,
+      "beton": "beton",
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "steklo": null,
+      "beton": "beton-star",
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "steklo": null,
+      "beton": "beton",
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "bivak",
+   "name": "Bivak",
+   "category": "opazovalnice",
+   "icon": "⛺",
+   "description": "Visokogorski bivak: rdeča pločevinasta polcev 2,6 × 4,2 m na kamnitem podstavku.",
+   "model": "models/bivak.glb",
+   "triangles": 62,
+   "size_m": [
+    3.0,
+    1.7,
+    4.6
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "kamen": "kamen",
+      "temno": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "kamen": "kamen-temni",
+      "temno": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "kamen": "kamen-svetli",
+      "temno": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "zidanica",
+   "name": "Zidanica (vinska klet)",
+   "category": "vas",
+   "icon": "🍇",
+   "description": "Dolenjska zidanica 6 × 5 m: kamnita klet, bel omet, lesen gank.",
+   "model": "models/zidanica.glb",
+   "triangles": 246,
+   "size_m": [
+    7.0,
+    7.2,
+    6.7
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "omet": "omet",
+      "streha": "stresniki",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null,
+      "les": "deske"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "omet": "omet-star",
+      "streha": "skodle-stare",
+      "les_brun": "deske-sive",
+      "steklo": null,
+      "barva": null,
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "omet": "omet-sivi",
+      "streha": "plocevina-temna",
+      "les_brun": "deske-temne",
+      "steklo": null,
+      "barva": null,
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kasca",
+   "name": "Kašča",
+   "category": "vas",
+   "icon": "🌾",
+   "description": "Lesena kašča 4,6 × 3,6 m na kamnitih nogah, z lesenimi stopnicami.",
+   "model": "models/kasca.glb",
+   "triangles": 134,
+   "size_m": [
+    5.6,
+    5.5,
+    5.35
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "les_brun": "brune",
+      "streha": "skodle",
+      "les": "deske"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "les_brun": "deske-sive",
+      "streha": "skodle-stare",
+      "les": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "les_brun": "deske-temne",
+      "streha": "plocevina-temna",
+      "les": "deske-lazura"
+     }
+    }
+   ]
+  },
+  {
+   "id": "klopotec",
+   "name": "Klopotec",
+   "category": "vas",
+   "icon": "🍇",
+   "description": "Vinogradniški klopotec na 6 m drogu: vetrnica s 8 lopaticami in rep iz vej.",
+   "model": "models/klopotec.glb",
+   "triangles": 240,
+   "size_m": [
+    2.0,
+    7.2,
+    3.55
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lezece",
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "les": "deske-sive",
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lazura",
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "zicnica-steber",
+   "name": "Steber žičnice (sedežnica)",
+   "category": "infrastruktura",
+   "icon": "🚡",
+   "description": "10 m steber žičnice s prečko in kolesi; ⚡ V vrsto napne jeklenico.",
+   "model": "models/zicnica-steber.glb",
+   "triangles": 532,
+   "size_m": [
+    4.6,
+    10.35,
+    1.6
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "wires": [
+    [
+     -2.1,
+     9.6,
+     0.0
+    ],
+    [
+     2.1,
+     9.6,
+     0.0
+    ]
+   ],
+   "span_m": 120,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bencinska",
+   "name": "Bencinska črpalka",
+   "category": "stavbe",
+   "icon": "⛽",
+   "description": "Nadstrešek 14 × 9 m na 5 m, dva otoka s točilnimi stebrički in trgovinica.",
+   "model": "models/bencinska.glb",
+   "triangles": 158,
+   "size_m": [
+    16.0,
+    5.95,
+    20.0
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "omet": "omet",
+      "steklo": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "omet": "omet-star",
+      "steklo": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "omet": "omet-sivi",
+      "steklo": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trafo-postaja",
+   "name": "Transformatorska postaja",
+   "category": "infrastruktura",
+   "icon": "⚡",
+   "description": "Zidana »trafo hiška« 3 × 3 m, 9,6 m, z izolatorji za vod.",
+   "model": "models/trafo-postaja.glb",
+   "triangles": 128,
+   "size_m": [
+    3.6,
+    9.6,
+    3.6
+   ],
+   "slots": [
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "opeka"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "stresniki"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    }
+   ],
+   "wires": [
+    [
+     -0.8,
+     7.3,
+     1.65
+    ],
+    [
+     0.0,
+     7.3,
+     1.65
+    ],
+    [
+     0.8,
+     7.3,
+     1.65
+    ]
+   ],
+   "span_m": 40,
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "omet": "opeka",
+      "streha": "stresniki",
+      "kovina": null,
+      "barva": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "omet": "omet-star",
+      "streha": "skodle-stare",
+      "kovina": null,
+      "barva": null,
+      "steklo": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "omet": "omet-sivi",
+      "streha": "plocevina-temna",
+      "kovina": null,
+      "barva": null,
+      "steklo": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "kamniti-most",
+   "name": "Kamniti most",
+   "category": "oprema",
+   "icon": "🌉",
+   "description": "Kamnit ločni most 20 × 4 m, lok razpetine 11 m; z višino nad tlemi ga postaviš čez strugo.",
+   "model": "models/kamniti-most.glb",
+   "triangles": 900,
+   "size_m": [
+    20.0,
+    6.9,
+    4.01
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen-svetli"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen-svetli"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gugalnica",
+   "name": "Gugalnica",
+   "category": "sport",
+   "icon": "🎠",
+   "description": "Lesena dvojna gugalnica 4 m.",
+   "model": "models/gugalnica.glb",
+   "triangles": 132,
+   "size_m": [
+    4.0,
+    2.49,
+    2.11
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske-lezece",
+      "kovina": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "kovina": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "kovina": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "kosarka",
+   "name": "Košarkarski koš",
+   "category": "sport",
+   "icon": "🏀",
+   "description": "Koš na višini 3,05 m (pravilo), tabla 1,8 × 1,05 m.",
+   "model": "models/kosarka.glb",
+   "triangles": 192,
+   "size_m": [
+    1.8,
+    4.05,
+    2.07
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "rdeca",
+     "name": "Rdeča barva",
+     "texture": null
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "rdeca": null,
+      "beton": "beton"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "rdeca": null,
+      "beton": "beton-star"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "barva": null,
+      "rdeca": null,
+      "beton": "beton"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nogometni-gol",
+   "name": "Nogometni gol",
+   "category": "sport",
+   "icon": "⚽",
+   "description": "Gol 7,32 × 2,44 m (pravilo) z mrežo.",
+   "model": "models/nogometni-gol.glb",
+   "triangles": 288,
+   "size_m": [
+    7.44,
+    2.52,
+    2.08
+   ],
+   "slots": [
+    {
+     "id": "kovina",
+     "name": "Kovina",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kovina": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kovina": "rja",
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kovina": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "spomenik",
+   "name": "Spomenik (obelisk)",
+   "category": "vas",
+   "icon": "🗿",
+   "description": "Kamnit spomenik na treh stopnicah, obelisk 7 m s ploščo.",
+   "model": "models/spomenik.glb",
+   "triangles": 72,
+   "size_m": [
+    4.0,
+    7.0,
+    4.0
+   ],
+   "slots": [
+    {
+     "id": "kamen",
+     "name": "Kamen",
+     "texture": "kamen"
+    },
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "kamen": "kamen",
+      "beton": "beton",
+      "temno": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "kamen": "kamen-temni",
+      "beton": "beton-star",
+      "temno": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "kamen": "kamen-svetli",
+      "beton": "beton",
+      "temno": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "moderna-hisa",
+   "name": "Moderna hiša",
+   "category": "stavbe",
+   "icon": "🏠",
+   "description": "Sodobna hiša 10 × 8 m z ravno streho, terasa na pritličju, velika okna.",
+   "model": "models/moderna-hisa.glb",
+   "triangles": 56,
+   "size_m": [
+    10.2,
+    6.45,
+    8.4
+   ],
+   "slots": [
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "omet": "omet",
+      "les": "deske-lezece",
+      "streha": null,
+      "steklo": null,
+      "les_brun": "deske-temne"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "omet": "omet-star",
+      "les": "deske-sive",
+      "streha": null,
+      "steklo": null,
+      "les_brun": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "omet": "omet-sivi",
+      "les": "deske-lazura",
+      "streha": null,
+      "steklo": null,
+      "les_brun": "deske-temne"
+     }
+    }
+   ]
+  },
+  {
+   "id": "blok",
+   "name": "Stanovanjski blok",
+   "category": "stavbe",
+   "icon": "🏢",
+   "description": "Blok 24 × 12 m, pritličje in 4 nadstropja (15 m), balkoni, ravna streha.",
+   "model": "models/blok.glb",
+   "triangles": 342,
+   "size_m": [
+    24.4,
+    15.4,
+    13.4
+   ],
+   "slots": [
+    {
+     "id": "omet",
+     "name": "Omet",
+     "texture": "omet"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": null
+    },
+    {
+     "id": "steklo",
+     "name": "Steklo, izolatorji",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "brune"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "omet": "omet",
+      "streha": null,
+      "steklo": null,
+      "barva": null,
+      "les_brun": "brune"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "omet": "omet-star",
+      "streha": null,
+      "steklo": null,
+      "barva": null,
+      "les_brun": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "omet": "omet-rumeni",
+      "streha": null,
+      "steklo": null,
+      "barva": null,
+      "les_brun": "deske-temne"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vrtna-uta",
+   "name": "Vrtna uta",
+   "category": "oprema",
+   "icon": "🛖",
+   "description": "Šestkotna lesena uta Ø 3,6 m z ograjo in skodlasto streho.",
+   "model": "models/vrtna-uta.glb",
+   "triangles": 222,
+   "size_m": [
+    4.32,
+    3.6,
+    3.74
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lezece",
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "les": "deske-sive",
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "les": "deske-lazura",
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "piknik-miza",
+   "name": "Miza s klopema",
+   "category": "oprema",
+   "icon": "🧺",
+   "description": "Lesena piknik miza 2 m s klopema.",
+   "model": "models/piknik-miza.glb",
+   "triangles": 108,
+   "size_m": [
+    2.0,
+    0.83,
+    1.6
+   ],
+   "slots": [
+    {
+     "id": "les",
+     "name": "Les",
+     "texture": "deske-lezece"
+    },
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les": "deske-lezece",
+      "les_brun": "deske-temne"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les": "deske-sive",
+      "les_brun": "deske-sive"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les": "deske-lazura",
+      "les_brun": "deske-temne"
+     }
+    }
+   ]
+  },
+  {
+   "id": "info-tabla",
+   "name": "Informacijska tabla",
+   "category": "oprema",
+   "icon": "ℹ",
+   "description": "Lesena tabla z zemljevidom in streho, 2,7 m.",
+   "model": "models/info-tabla.glb",
+   "triangles": 52,
+   "size_m": [
+    2.3,
+    2.7,
+    0.8
+   ],
+   "slots": [
+    {
+     "id": "les_brun",
+     "name": "Les (bruna, stebri)",
+     "texture": "deske-temne"
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "streha",
+     "name": "Streha",
+     "texture": "skodle"
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "les_brun": "deske-temne",
+      "barva": null,
+      "temno": null,
+      "streha": "skodle"
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "les_brun": "deske-sive",
+      "barva": null,
+      "temno": null,
+      "streha": "skodle-stare"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "les_brun": "deske-temne",
+      "barva": null,
+      "temno": null,
+      "streha": "plocevina-temna"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bunker",
+   "name": "Bunker (Rupnikova linija)",
+   "category": "vas",
+   "icon": "🛡",
+   "description": "Betonski bunker 6 × 5 m z linami, napol v zemlji, zaraščen.",
+   "model": "models/bunker.glb",
+   "triangles": 100,
+   "size_m": [
+    6.0,
+    2.6,
+    5.06
+   ],
+   "slots": [
+    {
+     "id": "beton",
+     "name": "Beton",
+     "texture": "beton"
+    },
+    {
+     "id": "temno",
+     "name": "Temni deli",
+     "texture": null
+    },
+    {
+     "id": "barva",
+     "name": "Barvani deli",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "beton": "beton",
+      "temno": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "beton": "beton-star",
+      "temno": null,
+      "barva": null
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "beton": "beton",
+      "temno": null,
+      "barva": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-a",
+   "name": "Velika črka A",
+   "category": "crke-velike",
+   "icon": "A",
+   "glyph": "A",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-a.glb",
+   "triangles": 44,
+   "size_m": [
+    2.1,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-b",
+   "name": "Velika črka B",
+   "category": "crke-velike",
+   "icon": "B",
+   "glyph": "B",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-b.glb",
+   "triangles": 360,
+   "size_m": [
+    1.65,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-c",
+   "name": "Velika črka C",
+   "category": "crke-velike",
+   "icon": "C",
+   "glyph": "C",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-c.glb",
+   "triangles": 324,
+   "size_m": [
+    1.7,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-c-stresica",
+   "name": "Velika črka Č",
+   "category": "crke-velike",
+   "icon": "Č",
+   "glyph": "Č",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-c-stresica.glb",
+   "triangles": 348,
+   "size_m": [
+    1.7,
+    2.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-c-ostrivec",
+   "name": "Velika črka Ć",
+   "category": "crke-velike",
+   "icon": "Ć",
+   "glyph": "Ć",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-c-ostrivec.glb",
+   "triangles": 336,
+   "size_m": [
+    1.7,
+    2.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-d",
+   "name": "Velika črka D",
+   "category": "crke-velike",
+   "icon": "D",
+   "glyph": "D",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-d.glb",
+   "triangles": 264,
+   "size_m": [
+    1.88,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-d-precrtan",
+   "name": "Velika črka Đ",
+   "category": "crke-velike",
+   "icon": "Đ",
+   "glyph": "Đ",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-d-precrtan.glb",
+   "triangles": 296,
+   "size_m": [
+    2.12,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-e",
+   "name": "Velika črka E",
+   "category": "crke-velike",
+   "icon": "E",
+   "glyph": "E",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-e.glb",
+   "triangles": 44,
+   "size_m": [
+    1.42,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-f",
+   "name": "Velika črka F",
+   "category": "crke-velike",
+   "icon": "F",
+   "glyph": "F",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-f.glb",
+   "triangles": 36,
+   "size_m": [
+    1.39,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-g",
+   "name": "Velika črka G",
+   "category": "crke-velike",
+   "icon": "G",
+   "glyph": "G",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-g.glb",
+   "triangles": 340,
+   "size_m": [
+    1.91,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-h",
+   "name": "Velika črka H",
+   "category": "crke-velike",
+   "icon": "H",
+   "glyph": "H",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-h.glb",
+   "triangles": 44,
+   "size_m": [
+    1.79,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-i",
+   "name": "Velika črka I",
+   "category": "crke-velike",
+   "icon": "I",
+   "glyph": "I",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-i.glb",
+   "triangles": 12,
+   "size_m": [
+    0.52,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-j",
+   "name": "Velika črka J",
+   "category": "crke-velike",
+   "icon": "J",
+   "glyph": "J",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-j.glb",
+   "triangles": 100,
+   "size_m": [
+    0.92,
+    2.55,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-k",
+   "name": "Velika črka K",
+   "category": "crke-velike",
+   "icon": "K",
+   "glyph": "K",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-k.glb",
+   "triangles": 40,
+   "size_m": [
+    1.96,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-l",
+   "name": "Velika črka L",
+   "category": "crke-velike",
+   "icon": "L",
+   "glyph": "L",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-l.glb",
+   "triangles": 20,
+   "size_m": [
+    1.42,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-m",
+   "name": "Velika črka M",
+   "category": "crke-velike",
+   "icon": "M",
+   "glyph": "M",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-m.glb",
+   "triangles": 48,
+   "size_m": [
+    2.23,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-n",
+   "name": "Velika črka N",
+   "category": "crke-velike",
+   "icon": "N",
+   "glyph": "N",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-n.glb",
+   "triangles": 36,
+   "size_m": [
+    1.79,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-o",
+   "name": "Velika črka O",
+   "category": "crke-velike",
+   "icon": "O",
+   "glyph": "O",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-o.glb",
+   "triangles": 320,
+   "size_m": [
+    2.06,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-p",
+   "name": "Velika črka P",
+   "category": "crke-velike",
+   "icon": "P",
+   "glyph": "P",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-p.glb",
+   "triangles": 192,
+   "size_m": [
+    1.65,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-q",
+   "name": "Velika črka Q",
+   "category": "crke-velike",
+   "icon": "Q",
+   "glyph": "Q",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-q.glb",
+   "triangles": 336,
+   "size_m": [
+    2.06,
+    2.44,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-r",
+   "name": "Velika črka R",
+   "category": "crke-velike",
+   "icon": "R",
+   "glyph": "R",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-r.glb",
+   "triangles": 284,
+   "size_m": [
+    1.81,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-s",
+   "name": "Velika črka S",
+   "category": "crke-velike",
+   "icon": "S",
+   "glyph": "S",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-s.glb",
+   "triangles": 492,
+   "size_m": [
+    1.58,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-s-stresica",
+   "name": "Velika črka Š",
+   "category": "crke-velike",
+   "icon": "Š",
+   "glyph": "Š",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-s-stresica.glb",
+   "triangles": 516,
+   "size_m": [
+    1.58,
+    2.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-t",
+   "name": "Velika črka T",
+   "category": "crke-velike",
+   "icon": "T",
+   "glyph": "T",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-t.glb",
+   "triangles": 28,
+   "size_m": [
+    1.84,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-u",
+   "name": "Velika črka U",
+   "category": "crke-velike",
+   "icon": "U",
+   "glyph": "U",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-u.glb",
+   "triangles": 180,
+   "size_m": [
+    1.72,
+    2.04,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-v",
+   "name": "Velika črka V",
+   "category": "crke-velike",
+   "icon": "V",
+   "glyph": "V",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-v.glb",
+   "triangles": 24,
+   "size_m": [
+    2.1,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-w",
+   "name": "Velika črka W",
+   "category": "crke-velike",
+   "icon": "W",
+   "glyph": "W",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-w.glb",
+   "triangles": 48,
+   "size_m": [
+    2.86,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-x",
+   "name": "Velika črka X",
+   "category": "crke-velike",
+   "icon": "X",
+   "glyph": "X",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-x.glb",
+   "triangles": 44,
+   "size_m": [
+    2.01,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-y",
+   "name": "Velika črka Y",
+   "category": "crke-velike",
+   "icon": "Y",
+   "glyph": "Y",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-y.glb",
+   "triangles": 32,
+   "size_m": [
+    2.04,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-z",
+   "name": "Velika črka Z",
+   "category": "crke-velike",
+   "icon": "Z",
+   "glyph": "Z",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-z.glb",
+   "triangles": 36,
+   "size_m": [
+    1.74,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-velika-z-stresica",
+   "name": "Velika črka Ž",
+   "category": "crke-velike",
+   "icon": "Ž",
+   "glyph": "Ž",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-velika-z-stresica.glb",
+   "triangles": 60,
+   "size_m": [
+    1.74,
+    2.54,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-a",
+   "name": "Mala črka a",
+   "category": "crke-male",
+   "icon": "a",
+   "glyph": "a",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-a.glb",
+   "triangles": 432,
+   "size_m": [
+    1.52,
+    1.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-b",
+   "name": "Mala črka b",
+   "category": "crke-male",
+   "icon": "b",
+   "glyph": "b",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-b.glb",
+   "triangles": 340,
+   "size_m": [
+    1.61,
+    2.12,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-c",
+   "name": "Mala črka c",
+   "category": "crke-male",
+   "icon": "c",
+   "glyph": "c",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-c.glb",
+   "triangles": 324,
+   "size_m": [
+    1.32,
+    1.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-c-stresica",
+   "name": "Mala črka č",
+   "category": "crke-male",
+   "icon": "č",
+   "glyph": "č",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-c-stresica.glb",
+   "triangles": 348,
+   "size_m": [
+    1.36,
+    2.23,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-c-ostrivec",
+   "name": "Mala črka ć",
+   "category": "crke-male",
+   "icon": "ć",
+   "glyph": "ć",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-c-ostrivec.glb",
+   "triangles": 336,
+   "size_m": [
+    1.41,
+    2.23,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-d",
+   "name": "Mala črka d",
+   "category": "crke-male",
+   "icon": "d",
+   "glyph": "d",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-d.glb",
+   "triangles": 340,
+   "size_m": [
+    1.61,
+    2.12,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-d-precrtan",
+   "name": "Mala črka đ",
+   "category": "crke-male",
+   "icon": "đ",
+   "glyph": "đ",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-d-precrtan.glb",
+   "triangles": 372,
+   "size_m": [
+    1.82,
+    2.12,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-e",
+   "name": "Mala črka e",
+   "category": "crke-male",
+   "icon": "e",
+   "glyph": "e",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-e.glb",
+   "triangles": 336,
+   "size_m": [
+    1.61,
+    1.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-f",
+   "name": "Mala črka f",
+   "category": "crke-male",
+   "icon": "f",
+   "glyph": "f",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-f.glb",
+   "triangles": 132,
+   "size_m": [
+    1.17,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-g",
+   "name": "Mala črka g",
+   "category": "crke-male",
+   "icon": "g",
+   "glyph": "g",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-g.glb",
+   "triangles": 500,
+   "size_m": [
+    1.61,
+    2.13,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-h",
+   "name": "Mala črka h",
+   "category": "crke-male",
+   "icon": "h",
+   "glyph": "h",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-h.glb",
+   "triangles": 232,
+   "size_m": [
+    1.51,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-i",
+   "name": "Mala črka i",
+   "category": "crke-male",
+   "icon": "i",
+   "glyph": "i",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-i.glb",
+   "triangles": 24,
+   "size_m": [
+    0.48,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-j",
+   "name": "Mala črka j",
+   "category": "crke-male",
+   "icon": "j",
+   "glyph": "j",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-j.glb",
+   "triangles": 112,
+   "size_m": [
+    0.8,
+    2.68,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-k",
+   "name": "Mala črka k",
+   "category": "crke-male",
+   "icon": "k",
+   "glyph": "k",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-k.glb",
+   "triangles": 40,
+   "size_m": [
+    1.65,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-l",
+   "name": "Mala črka l",
+   "category": "crke-male",
+   "icon": "l",
+   "glyph": "l",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-l.glb",
+   "triangles": 12,
+   "size_m": [
+    0.48,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-m",
+   "name": "Mala črka m",
+   "category": "crke-male",
+   "icon": "m",
+   "glyph": "m",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-m.glb",
+   "triangles": 400,
+   "size_m": [
+    2.41,
+    1.54,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-n",
+   "name": "Mala črka n",
+   "category": "crke-male",
+   "icon": "n",
+   "glyph": "n",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-n.glb",
+   "triangles": 232,
+   "size_m": [
+    1.51,
+    1.54,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-o",
+   "name": "Mala črka o",
+   "category": "crke-male",
+   "icon": "o",
+   "glyph": "o",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-o.glb",
+   "triangles": 320,
+   "size_m": [
+    1.65,
+    1.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-p",
+   "name": "Mala črka p",
+   "category": "crke-male",
+   "icon": "p",
+   "glyph": "p",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-p.glb",
+   "triangles": 340,
+   "size_m": [
+    1.61,
+    2.11,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-q",
+   "name": "Mala črka q",
+   "category": "crke-male",
+   "icon": "q",
+   "glyph": "q",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-q.glb",
+   "triangles": 340,
+   "size_m": [
+    1.61,
+    2.1,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-r",
+   "name": "Mala črka r",
+   "category": "crke-male",
+   "icon": "r",
+   "glyph": "r",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-r.glb",
+   "triangles": 180,
+   "size_m": [
+    1.11,
+    1.54,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-s",
+   "name": "Mala črka s",
+   "category": "crke-male",
+   "icon": "s",
+   "glyph": "s",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-s.glb",
+   "triangles": 492,
+   "size_m": [
+    1.36,
+    1.58,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-s-stresica",
+   "name": "Mala črka š",
+   "category": "crke-male",
+   "icon": "š",
+   "glyph": "š",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-s-stresica.glb",
+   "triangles": 516,
+   "size_m": [
+    1.36,
+    2.23,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-t",
+   "name": "Mala črka t",
+   "category": "crke-male",
+   "icon": "t",
+   "glyph": "t",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-t.glb",
+   "triangles": 132,
+   "size_m": [
+    1.21,
+    1.93,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-u",
+   "name": "Mala črka u",
+   "category": "crke-male",
+   "icon": "u",
+   "glyph": "u",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-u.glb",
+   "triangles": 268,
+   "size_m": [
+    1.51,
+    1.54,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-v",
+   "name": "Mala črka v",
+   "category": "crke-male",
+   "icon": "v",
+   "glyph": "v",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-v.glb",
+   "triangles": 24,
+   "size_m": [
+    1.71,
+    1.5,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-w",
+   "name": "Mala črka w",
+   "category": "crke-male",
+   "icon": "w",
+   "glyph": "w",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-w.glb",
+   "triangles": 48,
+   "size_m": [
+    2.34,
+    1.5,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-x",
+   "name": "Mala črka x",
+   "category": "crke-male",
+   "icon": "x",
+   "glyph": "x",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-x.glb",
+   "triangles": 44,
+   "size_m": [
+    1.69,
+    1.5,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-y",
+   "name": "Mala črka y",
+   "category": "crke-male",
+   "icon": "y",
+   "glyph": "y",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-y.glb",
+   "triangles": 116,
+   "size_m": [
+    1.71,
+    2.09,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-z",
+   "name": "Mala črka z",
+   "category": "crke-male",
+   "icon": "z",
+   "glyph": "z",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-z.glb",
+   "triangles": 36,
+   "size_m": [
+    1.34,
+    1.5,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crka-mala-z-stresica",
+   "name": "Mala črka ž",
+   "category": "crke-male",
+   "icon": "ž",
+   "glyph": "ž",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/crka-mala-z-stresica.glb",
+   "triangles": 60,
+   "size_m": [
+    1.34,
+    2.19,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-0",
+   "name": "Številka 0",
+   "category": "stevilke",
+   "icon": "0",
+   "glyph": "0",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-0.glb",
+   "triangles": 320,
+   "size_m": [
+    1.65,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-1",
+   "name": "Številka 1",
+   "category": "stevilke",
+   "icon": "1",
+   "glyph": "1",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-1.glb",
+   "triangles": 40,
+   "size_m": [
+    1.41,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-2",
+   "name": "Številka 2",
+   "category": "stevilke",
+   "icon": "2",
+   "glyph": "2",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-2.glb",
+   "triangles": 264,
+   "size_m": [
+    1.45,
+    2.04,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-3",
+   "name": "Številka 3",
+   "category": "stevilke",
+   "icon": "3",
+   "glyph": "3",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-3.glb",
+   "triangles": 496,
+   "size_m": [
+    1.51,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-4",
+   "name": "Številka 4",
+   "category": "stevilke",
+   "icon": "4",
+   "glyph": "4",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-4.glb",
+   "triangles": 56,
+   "size_m": [
+    1.66,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-5",
+   "name": "Številka 5",
+   "category": "stevilke",
+   "icon": "5",
+   "glyph": "5",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-5.glb",
+   "triangles": 340,
+   "size_m": [
+    1.51,
+    2.04,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-6",
+   "name": "Številka 6",
+   "category": "stevilke",
+   "icon": "6",
+   "glyph": "6",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-6.glb",
+   "triangles": 484,
+   "size_m": [
+    1.59,
+    2.07,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-7",
+   "name": "Številka 7",
+   "category": "stevilke",
+   "icon": "7",
+   "glyph": "7",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-7.glb",
+   "triangles": 24,
+   "size_m": [
+    1.51,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-8",
+   "name": "Številka 8",
+   "category": "stevilke",
+   "icon": "8",
+   "glyph": "8",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-8.glb",
+   "triangles": 644,
+   "size_m": [
+    1.57,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stevilka-9",
+   "name": "Številka 9",
+   "category": "stevilke",
+   "icon": "9",
+   "glyph": "9",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/stevilka-9.glb",
+   "triangles": 484,
+   "size_m": [
+    1.59,
+    2.07,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-plus",
+   "name": "Plus",
+   "category": "simboli",
+   "icon": "+",
+   "glyph": "+",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-plus.glb",
+   "triangles": 44,
+   "size_m": [
+    1.72,
+    1.72,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-minus",
+   "name": "Minus",
+   "category": "simboli",
+   "icon": "−",
+   "glyph": "−",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-minus.glb",
+   "triangles": 12,
+   "size_m": [
+    1.72,
+    0.32,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-krat",
+   "name": "Krat",
+   "category": "simboli",
+   "icon": "×",
+   "glyph": "×",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-krat.glb",
+   "triangles": 44,
+   "size_m": [
+    1.61,
+    1.61,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-deljeno",
+   "name": "Deljeno",
+   "category": "simboli",
+   "icon": "÷",
+   "glyph": "÷",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-deljeno.glb",
+   "triangles": 36,
+   "size_m": [
+    1.72,
+    1.49,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-enako",
+   "name": "Je enako",
+   "category": "simboli",
+   "icon": "=",
+   "glyph": "=",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-enako.glb",
+   "triangles": 24,
+   "size_m": [
+    1.72,
+    0.93,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-manj",
+   "name": "Manjše",
+   "category": "simboli",
+   "icon": "<",
+   "glyph": "<",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-manj.glb",
+   "triangles": 24,
+   "size_m": [
+    1.72,
+    1.56,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-vec",
+   "name": "Večje",
+   "category": "simboli",
+   "icon": ">",
+   "glyph": ">",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-vec.glb",
+   "triangles": 24,
+   "size_m": [
+    1.72,
+    1.56,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-odstotek",
+   "name": "Odstotek",
+   "category": "simboli",
+   "icon": "%",
+   "glyph": "%",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-odstotek.glb",
+   "triangles": 652,
+   "size_m": [
+    2.57,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-evro",
+   "name": "Evro",
+   "category": "simboli",
+   "icon": "€",
+   "glyph": "€",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-evro.glb",
+   "triangles": 532,
+   "size_m": [
+    1.78,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-dolar",
+   "name": "Dolar",
+   "category": "simboli",
+   "icon": "$",
+   "glyph": "$",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-dolar.glb",
+   "triangles": 540,
+   "size_m": [
+    1.51,
+    2.49,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-pika",
+   "name": "Pika",
+   "category": "simboli",
+   "icon": ".",
+   "glyph": ".",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-pika.glb",
+   "triangles": 12,
+   "size_m": [
+    0.48,
+    0.52,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-vejica",
+   "name": "Vejica",
+   "category": "simboli",
+   "icon": ",",
+   "glyph": ",",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-vejica.glb",
+   "triangles": 20,
+   "size_m": [
+    0.62,
+    0.91,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-dvopicje",
+   "name": "Dvopičje",
+   "category": "simboli",
+   "icon": ":",
+   "glyph": ":",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-dvopicje.glb",
+   "triangles": 24,
+   "size_m": [
+    0.48,
+    1.5,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-podpicje",
+   "name": "Podpičje",
+   "category": "simboli",
+   "icon": ";",
+   "glyph": ";",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-podpicje.glb",
+   "triangles": 32,
+   "size_m": [
+    0.62,
+    1.89,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-klicaj",
+   "name": "Klicaj",
+   "category": "simboli",
+   "icon": "!",
+   "glyph": "!",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-klicaj.glb",
+   "triangles": 32,
+   "size_m": [
+    0.48,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-vprasaj",
+   "name": "Vprašaj",
+   "category": "simboli",
+   "icon": "?",
+   "glyph": "?",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-vprasaj.glb",
+   "triangles": 352,
+   "size_m": [
+    1.22,
+    2.04,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-in",
+   "name": "Znak in",
+   "category": "simboli",
+   "icon": "&",
+   "glyph": "&",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-in.glb",
+   "triangles": 588,
+   "size_m": [
+    2.11,
+    2.08,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-afna",
+   "name": "Afna",
+   "category": "simboli",
+   "icon": "@",
+   "glyph": "@",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-afna.glb",
+   "triangles": 984,
+   "size_m": [
+    2.37,
+    2.41,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-lojtra",
+   "name": "Lojtra",
+   "category": "simboli",
+   "icon": "#",
+   "glyph": "#",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-lojtra.glb",
+   "triangles": 128,
+   "size_m": [
+    1.93,
+    1.97,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-zvezdica",
+   "name": "Zvezdica",
+   "category": "simboli",
+   "icon": "*",
+   "glyph": "*",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-zvezdica.glb",
+   "triangles": 68,
+   "size_m": [
+    1.32,
+    1.27,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-posevnica",
+   "name": "Poševnica",
+   "category": "simboli",
+   "icon": "/",
+   "glyph": "/",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-posevnica.glb",
+   "triangles": 12,
+   "size_m": [
+    1.0,
+    2.25,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-oklepaj",
+   "name": "Oklepaj",
+   "category": "simboli",
+   "icon": "(",
+   "glyph": "(",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-oklepaj.glb",
+   "triangles": 164,
+   "size_m": [
+    0.8,
+    2.44,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-zaklepaj",
+   "name": "Zaklepaj",
+   "category": "simboli",
+   "icon": ")",
+   "glyph": ")",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-zaklepaj.glb",
+   "triangles": 164,
+   "size_m": [
+    0.8,
+    2.44,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-narekovaj",
+   "name": "Narekovaj",
+   "category": "simboli",
+   "icon": "\"",
+   "glyph": "\"",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-narekovaj.glb",
+   "triangles": 24,
+   "size_m": [
+    0.91,
+    0.74,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-opuscaj",
+   "name": "Opuščaj",
+   "category": "simboli",
+   "icon": "'",
+   "glyph": "'",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-opuscaj.glb",
+   "triangles": 12,
+   "size_m": [
+    0.32,
+    0.74,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-stopinja",
+   "name": "Stopinja",
+   "category": "simboli",
+   "icon": "°",
+   "glyph": "°",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-stopinja.glb",
+   "triangles": 400,
+   "size_m": [
+    0.89,
+    0.89,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-puscica-levo",
+   "name": "Puščica levo",
+   "category": "simboli",
+   "icon": "←",
+   "glyph": "←",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-puscica-levo.glb",
+   "triangles": 36,
+   "size_m": [
+    2.01,
+    1.24,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-puscica-desno",
+   "name": "Puščica desno",
+   "category": "simboli",
+   "icon": "→",
+   "glyph": "→",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-puscica-desno.glb",
+   "triangles": 36,
+   "size_m": [
+    2.01,
+    1.24,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-puscica-gor",
+   "name": "Puščica gor",
+   "category": "simboli",
+   "icon": "↑",
+   "glyph": "↑",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-puscica-gor.glb",
+   "triangles": 36,
+   "size_m": [
+    1.24,
+    2.01,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-puscica-dol",
+   "name": "Puščica dol",
+   "category": "simboli",
+   "icon": "↓",
+   "glyph": "↓",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-puscica-dol.glb",
+   "triangles": 36,
+   "size_m": [
+    1.24,
+    2.01,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-puscica-obe",
+   "name": "Puščica v obe smeri",
+   "category": "simboli",
+   "icon": "↔",
+   "glyph": "↔",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-puscica-obe.glb",
+   "triangles": 60,
+   "size_m": [
+    2.03,
+    1.24,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-srce",
+   "name": "Srce",
+   "category": "simboli",
+   "icon": "♥",
+   "glyph": "♥",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-srce.glb",
+   "triangles": 212,
+   "size_m": [
+    1.97,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-zvezda",
+   "name": "Zvezda",
+   "category": "simboli",
+   "icon": "★",
+   "glyph": "★",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-zvezda.glb",
+   "triangles": 36,
+   "size_m": [
+    2.1,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-sonce",
+   "name": "Sonce",
+   "category": "simboli",
+   "icon": "☀",
+   "glyph": "☀",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-sonce.glb",
+   "triangles": 368,
+   "size_m": [
+    2.0,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-luna",
+   "name": "Luna",
+   "category": "simboli",
+   "icon": "☾",
+   "glyph": "☾",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-luna.glb",
+   "triangles": 380,
+   "size_m": [
+    1.25,
+    2.0,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-nota",
+   "name": "Nota",
+   "category": "simboli",
+   "icon": "♪",
+   "glyph": "♪",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-nota.glb",
+   "triangles": 236,
+   "size_m": [
+    1.29,
+    2.01,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-kljukica",
+   "name": "Kljukica",
+   "category": "simboli",
+   "icon": "✓",
+   "glyph": "✓",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-kljukica.glb",
+   "triangles": 296,
+   "size_m": [
+    1.42,
+    1.46,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-krizec",
+   "name": "Križec",
+   "category": "simboli",
+   "icon": "✗",
+   "glyph": "✗",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-krizec.glb",
+   "triangles": 660,
+   "size_m": [
+    1.6,
+    2.03,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-neskoncno",
+   "name": "Neskončno",
+   "category": "simboli",
+   "icon": "∞",
+   "glyph": "∞",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-neskoncno.glb",
+   "triangles": 604,
+   "size_m": [
+    1.78,
+    1.14,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-krog",
+   "name": "Krog",
+   "category": "simboli",
+   "icon": "●",
+   "glyph": "●",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-krog.glb",
+   "triangles": 236,
+   "size_m": [
+    2.09,
+    2.1,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-kvadrat",
+   "name": "Kvadrat",
+   "category": "simboli",
+   "icon": "■",
+   "glyph": "■",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-kvadrat.glb",
+   "triangles": 12,
+   "size_m": [
+    2.09,
+    2.1,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simbol-trikotnik",
+   "name": "Trikotnik",
+   "category": "simboli",
+   "icon": "▲",
+   "glyph": "▲",
+   "description": "3D znak, velika črka je visoka 2 m, debelina 0,4 m. Barvo izbereš v ✏ Uredi.",
+   "model": "models/simbol-trikotnik.glb",
+   "triangles": 8,
+   "size_m": [
+    2.09,
+    2.1,
+    0.4
+   ],
+   "slots": [
+    {
+     "id": "crka",
+     "name": "Znak",
+     "texture": null
+    }
+   ],
+   "packs": [
+    {
+     "id": "klasicno",
+     "name": "Klasično",
+     "tex": {
+      "crka": null
+     }
+    },
+    {
+     "id": "staro",
+     "name": "Staro, obrabljeno",
+     "tex": {
+      "crka": "rja"
+     }
+    },
+    {
+     "id": "sodobno",
+     "name": "Sodobno",
+     "tex": {
+      "crka": "kovina"
+     }
+    }
+   ]
+  }
+ ],
+ "note_signs": "Črke, številke in simboli: tools/make_crke_pack.py iz obrisov pisave DejaVu Sans Bold 2.35 (licenca Bitstream Vera, spremembe v javni lasti; besedilo licence: LICENCA_CRKE.txt)."
+}

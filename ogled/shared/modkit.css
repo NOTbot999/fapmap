@@ -1,0 +1,43 @@
+/* The windows of the collections of small mods (web/shared/modkit.js), on the map (.m-panel) and in Slovenija 3D (.mk-panel) */
+.mk-panel { position: absolute; left: 12px; top: 64px; width: 350px; max-height: calc(100% - 90px); overflow: auto; z-index: 38; color: #eef4f8; font-size: 13px;
+  background: rgba(28, 38, 50, 0.96); border: 1px solid rgba(214, 228, 240, 0.28); border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.mk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.mk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 7px 0; }
+.mk-row[hidden], .mk-win .mk-field[hidden], .mk-field[hidden], .mk-win .mk-slider[hidden], .mk-slider[hidden], .mk-win .mk-check[hidden], .mk-check[hidden] { display: none; }
+.mk-btn { font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; background: rgba(255, 255, 255, 0.09); color: inherit; }
+.mk-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.mk-btn:disabled { opacity: 0.5; cursor: default; }
+.mk-btn.primary, .mk-btn.on { background: var(--fab-active, #10b981); border-color: var(--fab-active, #10b981); color: var(--look-active-fg, #fff); }
+.mk-msg { margin: 0 0 7px; padding: 6px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.1); line-height: 1.4; }
+.mk-msg:empty { display: none; }
+.mk-msg.bad { background: rgba(226, 120, 70, 0.32); }
+.mk-note { font-size: 12px; opacity: 0.82; line-height: 1.4; margin: 6px 0; }
+/* what the user must not miss (a busy road on the way to school) */
+.mk-note.warn { font-size: 13px; opacity: 1; padding: 7px 10px; border-radius: 8px; background: rgba(226, 120, 70, 0.32); }
+.mk-note:empty { display: none; }
+.mk-big { font-size: 20px; font-weight: 650; line-height: 1.25; margin: 6px 0; }
+.mk-big small { font-size: 13px; font-weight: 400; }
+.mk-win .mk-field, .mk-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.mk-win .mk-field select, .mk-win .mk-field input, .mk-field select, .mk-field input, .mk-row select { font: inherit; width: auto; max-width: 190px; padding: 4px 7px;
+  border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.25); background: #1c2632; color: #eef4f8; }
+.mk-win .mk-slider, .mk-slider { display: block; margin: 8px 0; }
+.mk-slider span { display: flex; justify-content: space-between; }
+.mk-slider output { font-weight: 650; }
+.mk-slider input { width: 100%; accent-color: var(--fab-active, #10b981); }
+.mk-win .mk-check, .mk-check { display: inline-flex; align-items: center; gap: 6px; margin: 4px 10px 4px 0; cursor: pointer; }
+.mk-item { display: flex; gap: 10px; width: 100%; align-items: center; text-align: left; font: inherit; color: inherit; cursor: pointer; margin: 3px 0; padding: 7px 9px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.07); }
+.mk-item:hover, .mk-item.on { background: rgba(255, 255, 255, 0.18); }
+.mk-item b, .mk-item small { display: block; }
+.mk-item small { opacity: 0.8; line-height: 1.35; }
+.mk-icon { flex: 0 0 28px; font-size: 20px; text-align: center; }
+.mk-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.mk-table td, .mk-table th { padding: 3px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; font-weight: 400; }
+.mk-table td:last-child, .mk-table th:last-child { text-align: right; white-space: nowrap; }
+.mk-table tr[tabindex] { cursor: pointer; }
+.mk-table tr[tabindex]:hover { background: rgba(255, 255, 255, 0.1); }
+.mk-pic { display: block; width: 100%; border-radius: 8px; background: #0f1822; }
+.mk-lesson { margin-top: 10px; padding: 7px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); line-height: 1.45; }
+.mk-lesson summary { cursor: pointer; font-weight: 650; }
+.mk-lesson p { margin: 6px 0; }
+.mk-tag { background: rgba(20, 28, 38, 0.88); color: #fff; border: 0; border-radius: 6px; padding: 2px 6px; font-size: 12px; white-space: nowrap; box-shadow: none; }
+.mk-tag::before { display: none; }

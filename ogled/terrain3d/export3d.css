@@ -1,0 +1,20 @@
+/* Slovenija 3D: 📦 Izvoz prizora (GLB) – export3d.js */
+.t3-export { position: absolute; left: 12px; bottom: 46px; width: 300px; z-index: 6; background: var(--t3-panel, #181d24f0);
+  border: 1px solid #ffb02e; border-radius: var(--pnl-radius); padding: 8px 10px; font-size: 13px; line-height: 1.45; color: #dde3ea;
+  display: flex; flex-direction: column; gap: 5px; max-height: calc(100% - 70px); overflow-y: auto; }
+.t3-export[hidden] { display: none; }
+.t3-export .head { display: flex; justify-content: space-between; align-items: center; }
+.t3-export .head button { padding: 0 6px !important; }
+.t3-export p { margin: 2px 0; }
+.t3-export .btns { display: flex; gap: 6px; }
+.t3-export .btns button { flex: 1; }
+.t3-export .btns button[hidden] { display: none; }
+.t3-export .est { color: #c9d3df; font-size: 12px; }
+.t3-export .bad { color: #ff8a80; }
+.t3-export .prog[hidden], .t3-export .result[hidden] { display: none; }
+.t3-export .bar { height: 6px; background: #2f3540; border-radius: 3px; overflow: hidden; margin: 2px 0; }
+.t3-export .bar i { display: block; height: 100%; width: 0; background: #ffb02e; transition: width .3s; }
+.t3-export .dl { display: block; text-align: center; padding: 5px; border-radius: 6px; background: #3fb68b; color: #08140f;
+  font-weight: 700; text-decoration: none; margin: 4px 0; }
+.t3-export .note { display: block; color: #8a94a3; font-size: 11px; }
+.t3-export-btn { margin-top: 4px; }

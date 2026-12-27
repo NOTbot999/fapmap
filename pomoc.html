@@ -1,0 +1,47 @@
+<!doctype html><html lang="sl" data-repo="NOTbot999/fapmap"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pomoč – FAP MAP</title><meta name="description" content="Zemljevid in 3D teren Slovenije z modi, brezplačno za Windows."><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="stran.css"></head><body>
+<a class="skoci" href="#vsebina">Na vsebino</a>
+<header class="glava">
+  <a class="znak" href="index.html"><svg viewBox="4 19 93 62" aria-hidden="true"><path d="M13.8 72.7L17.1 73.2L19.5 71.1L16 66.5L10.3 63.8L11.8 56.7L8.5 57.3L7 55.6L12.6 48.8L5.6 47.4L4.4 43.6L10.8 37.9L13.4 37.9L14.2 34.5L24.9 36.2L26.9 38.3L34.4 37.8L38.3 40.9L39.2 38.3L45.5 35.3L46.9 31.4L49.4 30.3L50.1 31.6L51.8 29.5L62.4 29.3L64.9 31L67.5 27.8L74.4 26.5L80.1 29.1L78.6 21.9L85.4 20L88.7 21.4L87.9 25L91.1 27.4L90.1 29.9L96 36.4L89.5 33.1L85.9 35.5L87.7 40.4L80.8 39.9L79.6 43.4L73.2 45.5L72.6 47.6L69.1 47.3L67.7 50.2L71.6 54.4L71 62.5L66.1 62.5L58.1 67.6L60 69.7L60.9 68L62.4 70.6L58.7 72.5L61.8 77.3L60.7 78.6L55.5 80L48.7 75.6L45.4 78.5L38.3 69.7L35.9 75.2L32.7 77.3L25.7 77.7L21.8 75.8L21.3 78.5L17.5 79.7L15.5 78L12.3 78.9L4 73.7L11.1 71.1Z"/></svg>FAP MAP</a>
+  <nav aria-label="Strani">
+    <a href="prenos.html">Prenos</a>
+    <a href="modi.html">Modi</a>
+    <a href="splet.html">V brskalniku</a>
+    <a href="videi.html">Videi</a>
+    <a href="vodic.html">Vodič</a>
+    <a href="pomoc.html" aria-current="page">Pomoč</a>
+  </nav>
+</header>
+
+<main id="vsebina" class="ozko">
+<h1>Pomoč</h1>
+<h2>Pogosta vprašanja</h2>
+<details><summary>Ali je res brezplačno?</summary><p>Da. Ni prijave, oglasov ali plačljivih delov.</p></details>
+<details><summary>Zakaj me Windows opozori pred programom?</summary><p>Program ni podpisan s plačljivim potrdilom. Klikni »Več informacij« in »Vseeno zaženi«.</p></details>
+<details><summary>Ali dela brez interneta?</summary><p>3D teren, stavbe in točke da. Sloji na zemljevidu rabijo internet ob prvem ogledu, potem ostanejo nekaj časa shranjeni.</p></details>
+<details><summary>Kje so moji podatki?</summary><p>V mapi <code>user</code> poleg programa. Za varnostno kopijo zapri program in jo prekopiraj.</p></details>
+<details><summary>Aplikacija po vklopu moda ne dela. Kaj zdaj?</summary><p>Zaženi <code>Varni zagon.bat</code>. Odpre se brez modov, nato problematičnega izklopi v oknu 🧩 Modi.</p></details>
+<details><summary>Slovenija 3D je počasna.</summary><p>V 3D odpri nastavitve in izberi »Šibek«. Izklopi tudi stavbe in drevesa.</p></details>
+<details><summary>Ali dela na Macu ali telefonu?</summary><p>Aplikacija zaenkrat dela samo v Windows.</p></details>
+<p>Več je v <a href="vodic.html#tezave">vodiču, poglavje »Ko kaj ne dela«</a>.</p>
+<h2 id="prijava">Prijavi napako ali idejo</h2>
+<form id="obrazec" novalidate>
+  <fieldset><legend>Kaj sporočaš?</legend>
+    <label><input type="radio" name="vrsta" value="Napaka" checked> Napako</label>
+    <label><input type="radio" name="vrsta" value="Ideja"> Idejo</label>
+    <label><input type="radio" name="vrsta" value="Vprašanje"> Vprašanje</label></fieldset>
+  <label for="naslov">Na kratko</label><input id="naslov" maxlength="120" required aria-describedby="naslov-napaka"><p id="naslov-napaka" class="napaka" hidden></p>
+  <label for="opis">Kaj se je zgodilo in kaj si pred tem kliknil?</label><textarea id="opis" rows="6" maxlength="3000" required aria-describedby="opis-napaka"></textarea><p id="opis-napaka" class="napaka" hidden></p>
+  <label for="razlicica">Različica aplikacije (gumb »i«)</label><input id="razlicica" maxlength="40" placeholder="npr. 1.0.0-alpha1">
+  <p class="drobno">Prijava bo javna. Ne piši osebnih podatkov, naslovov ali gesel.</p>
+  <button class="gumb" type="submit">Nadaljuj na GitHub</button>
+  <p id="izid" role="status"></p>
+</form>
+<h2>Forum</h2>
+<p>Vprašaj druge, pokaži svojo karto ali predlagaj mod.</p><p class="gumbi"><a class="gumb tih" href="https://github.com/NOTbot999/fapmap/discussions">Odpri forum</a></p>
+</main>
+<footer class="noga">
+  <p>Podatki: Geodetska uprava RS (CC BY 4.0), ARSO, © sodelavci OpenStreetMap (ODbL). Celoten seznam virov je v aplikaciji pod gumbom »i«.</p>
+  <p>Stran ne uporablja piškotkov in ne šteje obiskov. Video se naloži z YouTuba šele, ko ga predvajaš.</p>
+</footer>
+
+<script type="module" src="pomoc.js"></script></body></html>

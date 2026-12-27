@@ -1,0 +1,50 @@
+/* »Reka« (mod reka): the tool's panel in Slovenija 3D */
+.rk-panel { position: absolute; left: 12px; top: 64px; width: 360px; max-height: calc(100% - 90px); overflow: auto; z-index: 38; color: #eef6fb;
+  font-size: 13px; background: linear-gradient(180deg, rgba(10, 26, 44, 0.95), rgba(8, 16, 28, 0.95)); border: 1px solid rgba(90, 180, 255, 0.35);
+  border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.rk-embed { position: static; width: auto; max-height: none; background: none; border: 0; box-shadow: none; padding: 0; }
+.rk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.rk-warn { background: #123a63; border: 1px solid #4aa8ff; color: #fff; font-weight: 700; padding: 6px 8px; border-radius: 8px; margin: 4px 0 8px;
+  line-height: 1.35; text-transform: none; }
+.rk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 5px 0; }
+.rk-row label { display: flex; flex-direction: column; font-size: 11px; opacity: 0.9; gap: 2px; }
+.rk-row label.rk-check { flex-direction: row; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+.rk-btn { font: inherit; padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); color: inherit; }
+.rk-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.rk-btn.on { background: rgba(60, 150, 255, 0.45); border-color: #4aa8ff; }
+.rk-main { flex: 1; font-weight: 600; }
+.rk-go { flex: 1; background: #1c62a8; border-color: #4aa8ff; font-weight: 700; }
+.rk-x { padding: 2px 8px; }
+.rk-num, .rk-sel { font: inherit; padding: 3px 6px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.3); color: inherit; }
+.rk-num { width: 110px; }
+.rk-sel { flex: 1; min-width: 0; }
+.rk-sel option { background: #0c1a2a; }
+.rk-unit { flex: 0 0 90px; }
+.rk-out { margin: 8px 0; padding: 7px 9px; border-radius: 8px; background: rgba(80, 160, 255, 0.12); border: 1px solid rgba(80, 160, 255, 0.4); line-height: 1.45; }
+.rk-big { font-size: 14px; font-weight: 700; }
+.rk-legend { margin-top: 5px; }
+.rk-leg { display: grid; grid-template-columns: 14px 1fr auto; gap: 6px; align-items: center; font-size: 12px; }
+.rk-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.rk-lab { display: block; font-size: 11px; opacity: 0.75; margin-top: 6px; }
+.rk-list { max-height: 200px; overflow: auto; }
+.rk-li { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; gap: 0 5px; align-items: center; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.rk-li-name { grid-column: 1; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-li .rk-muted { grid-column: 1; grid-row: 2; }
+.rk-li .rk-btn { grid-row: 1 / span 2; padding: 2px 7px; }
+.rk-li .rk-btn:nth-of-type(1) { grid-column: 2; }
+.rk-li .rk-btn:nth-of-type(2) { grid-column: 3; }
+.rk-muted { opacity: 0.65; font-size: 11px; }
+.rk-help { opacity: 0.55; font-size: 11px; margin: 6px 0 0; line-height: 1.35; }
+canvas.rk-picking { cursor: crosshair; }
+.rk-warn { font-weight: 600; font-size: 12px; }
+.rk-main { font-size: 12px; }
+.rk-new { color: #ffe27a; font-weight: 600; }
+.rk-warn-s { color: #ffb36b; font-size: 11px; }
+.rk-btn:disabled { opacity: 0.4; cursor: default; }
+.rk-river { margin: 4px 0; line-height: 1.35; }
+.rk-src { opacity: 0.7; font-size: 11px; }
+.rk-small { font-size: 11px; opacity: 0.75; }
+
+.rk-bar { flex: 1; min-width: 120px; accent-color: #a855f7; }
+.rk-num.rk-speed { width: 90px; }

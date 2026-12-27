@@ -1,0 +1,33 @@
+// Starts the app's page once its server (streznik.js) stands in this browser. The app asks for everything at "/…"; the worker turns that into the folder this
+// page lies in. Only the scripts of workers and other pages (the manual) are asked past it, so their address is
+// turned here.
+(async () => {
+  const base = new URL("./", location.href).pathname, line = document.getElementById("zagon");
+  const stop = (text) => { line.textContent = text; };
+  if (!("serviceWorker" in navigator) || !window.OffscreenCanvas || !window.CompressionStream) return stop("Ta brskalnik je prestar ali pa je v zasebnem oknu. Odpri stran v novejšem Edgu, Chromu, Firefoxu ali Safariju.");
+  const here = (url) => {
+    const u = new URL(url, location.href);
+    if (u.origin === location.origin && !u.pathname.startsWith(base)) u.pathname = base + u.pathname.slice(1).replace(/^(ext\/[^/]+\/)@\d+\//, "$1");
+    return u;
+  };
+  const Plain = window.Worker, open = window.open;
+  window.Worker = class extends Plain { constructor(url, opts) { super(here(url), opts); } };
+  window.open = (url, ...more) => open.call(window, url ? here(url).href : url, ...more);
+  document.addEventListener("click", (e) => { const a = e.target.closest?.("a[href^='/']"); if (a) a.href = here(a.href).href; }, true);
+  try {
+    await navigator.serviceWorker.register("streznik.js");
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      const came = await new Promise((ok) => { navigator.serviceWorker.addEventListener("controllerchange", () => ok(true), { once: true }); setTimeout(ok, 3000, false); });
+      // a hard reload (Ctrl+F5) goes past the worker: once more, the usual way
+      if (!came && !sessionStorage.getItem("ogled-znova")) { sessionStorage.setItem("ogled-znova", "1"); return location.reload(); }
+      if (!came && !navigator.serviceWorker.controller) throw new Error("čas je potekel");
+    }
+    sessionStorage.removeItem("ogled-znova");
+  } catch (e) { return stop(`Ogleda ni bilo mogoče zagnati (${e.message}). Osveži stran.`); }
+  line.remove();
+  // the app's page asks at most four things at once, for the sake of its one small server (web/shared/net.js). Here the answers come from many places: a slow map must
+  // not hold up the points and the terrain
+  const wide = setInterval(() => { if (window.__fapNet) { window.__fapNet.max = 48; clearInterval(wide); } }, 20);
+  document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/shell/shell.js" }));
+})();

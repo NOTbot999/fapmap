@@ -1,0 +1,78 @@
+/* »Časovni stroj« (mod casovni-stroj): the panel in Slovenija 3D and on the map, the split line, the magnifier */
+.cts-panel { position: absolute; left: 12px; top: 64px; width: 360px; max-height: calc(100% - 90px); overflow-y: auto; z-index: 38;
+  color: #f6f1e7; font-size: 13px; background: linear-gradient(180deg, rgba(43, 33, 20, 0.95), rgba(28, 22, 15, 0.95));
+  border: 1px solid rgba(240, 200, 120, 0.3); border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
+.cts-panel.cts-map { z-index: 900; top: 70px; }
+.cts-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.cts-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 5px 0; }
+.cts-lab { font-size: 11px; opacity: 0.75; margin-right: 4px; }
+.cts-year { font-size: 18px; color: #ffd98a; }
+.cts-yearrow { justify-content: space-between; }
+.cts-slider { width: 100%; accent-color: #e0a84a; }
+.cts-ticks { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.8; margin: -2px 0 4px; }
+.cts-tick { cursor: pointer; padding: 0 1px; }
+.cts-tick.on { color: #ffd98a; font-weight: 700; }
+.cts-tick.off { opacity: 0.4; cursor: help; text-decoration: line-through; }
+.cts-franc { font-size: 11px; opacity: 0.7; margin-bottom: 4px; cursor: help; }
+.cts-btn { font: inherit; padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); color: inherit; }
+.cts-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.cts-btn.on { background: rgba(224, 168, 74, 0.35); border-color: #e0a84a; }
+.cts-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.cts-main { background: #8a5a1c; border-color: #e0a84a; font-weight: 600; }
+.cts-x { padding: 2px 8px; }
+.cts-mixrow { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.cts-mixrow[hidden] { display: none; }
+.cts-hint { font-size: 11px; color: #ffe08a; margin: 2px 0 6px; }
+.cts-sec { margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 6px; }
+.cts-sec > summary { cursor: pointer; font-weight: 600; margin-bottom: 4px; }
+.cts-select, .cts-in { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35); color: inherit; max-width: 100%; }
+.cts-select { flex: 1; min-width: 0; }
+.cts-in { display: block; width: 100%; box-sizing: border-box; margin: 4px 0; }
+.cts-in-year { width: 80px; }
+.cts-msg { font-size: 12px; color: #ffe08a; }
+.cts-out { margin: 8px 0; padding: 7px 9px; border-radius: 8px; background: rgba(224, 168, 74, 0.1);
+  border: 1px solid rgba(224, 168, 74, 0.4); line-height: 1.45; }
+.cts-out[hidden] { display: none; }
+.cts-big { font-weight: 600; margin-bottom: 4px; }
+.cts-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 4px 0; }
+.cts-table th, .cts-table td { text-align: right; padding: 1px 4px; }
+.cts-table th:first-child, .cts-table td:first-child { text-align: left; }
+.cts-table th { font-weight: 600; opacity: 0.8; }
+.cts-chg { margin-top: 4px; font-size: 12px; }
+.cts-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 6px; vertical-align: -1px; }
+.cts-sw.loss { background: rgb(229, 72, 77); }
+.cts-sw.growth { background: rgb(48, 164, 108); }
+.cts-sw.built { background: rgb(245, 165, 36); }
+.cts-legend { font-size: 11px; opacity: 0.85; margin: 4px 0; }
+.cts-warn { margin-top: 5px; font-size: 11px; font-weight: 600; color: #ffcf7a; }
+.cts-muted { opacity: 0.65; font-size: 11px; margin-top: 3px; }
+.cts-help { opacity: 0.6; font-size: 11px; margin: 4px 0 0; line-height: 1.35; }
+.cts-check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.cts-form { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); }
+.cts-form[hidden] { display: none; }
+.cts-list { max-height: 180px; overflow-y: auto; }
+.cts-story { display: flex; align-items: center; gap: 4px; padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.cts-story-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cts-story .cts-btn { padding: 1px 6px; }
+.cts-sources ul { margin: 4px 0; padding-left: 16px; font-size: 11px; opacity: 0.85; }
+canvas.cts-picking, .cts-picking { cursor: crosshair !important; }
+
+/* the split line: 3D over the canvas, on the map over the panes */
+.cts-split { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #ffd98a; z-index: 37;
+  cursor: ew-resize; box-shadow: 0 0 6px rgba(0, 0, 0, 0.6); touch-action: none; }
+.cts-split[hidden] { display: none; }
+.cts-split-map { z-index: 850; }
+.cts-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; right: -10px; }
+.cts-split-l, .cts-split-r { position: absolute; top: 76px; padding: 2px 7px; border-radius: 6px; font-size: 12px; white-space: nowrap;
+  background: rgba(28, 22, 15, 0.85); color: #ffd98a; pointer-events: none; }
+.cts-split-l { right: 8px; }
+.cts-split-r { left: 8px; }
+.cts-split-grip { position: absolute; top: 50%; left: -12px; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%;
+  background: #ffd98a; color: #2b2114; font-style: normal; font-size: 14px; line-height: 26px; text-align: center; }
+.cts-ring { position: absolute; border: 2px solid #ffd98a; border-radius: 50%; pointer-events: none; z-index: 840;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 0, 0, 0.5); }
+.cts-ring[hidden] { display: none; }
+.cts-pop { max-width: 260px; }
+.cts-pop-text { margin: 4px 0; white-space: pre-wrap; }

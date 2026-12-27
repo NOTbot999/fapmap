@@ -1,0 +1,183 @@
+/* Zemljevid (web/map) */
+.m-wrap { position: absolute; inset: 0; overflow: hidden; --m-btn-scale: 1; }
+.m-map { position: absolute; inset: 0 0 28px 0; background: #dfe3e8; }
+/* the calm frame around Slovenia (frame.js) */
+.m-map.m-framed, .m-map.m-framed.leaflet-container { background: #131c29; }
+.m-frame { fill: #131c29; fill-opacity: 1; stroke: #7dd3b8; stroke-opacity: .75; stroke-width: 1.4px; }
+.m-frame-sea { fill: #1d3f5c; fill-opacity: 1; stroke: none; }
+.m-frame-tint { fill: #5f7a52; fill-opacity: 1; stroke: none; }
+.leaflet-frame-pane, .leaflet-frametint-pane { pointer-events: none; }
+.leaflet-frametint-pane { mix-blend-mode: color; opacity: 0; transition: opacity .4s; }
+.m-map.m-far .leaflet-frametint-pane { opacity: calc(.55 * var(--m-far)); }
+.m-map.m-solo :is(.leaflet-frame-pane, .leaflet-frametint-pane) { display: none; }
+.m-map.m-far .m-base:not(.m-enhance) { filter: brightness(calc(1 + .32 * var(--m-far))) contrast(calc(1 - .08 * var(--m-far))) var(--m-strong, opacity(1)); }
+.m-map.m-tool-on, .m-map.m-tool-on .leaflet-interactive { cursor: crosshair; }
+.m-map.m-pt-hover { cursor: pointer; }
+.m-enhance { filter: contrast(1.25) brightness(1.04); }
+.m-base { filter: var(--m-strong, none); }                       /* "Vidnost podlage" over 100 % (layers.js strongFilter) */
+.m-base.m-enhance { filter: contrast(1.25) brightness(1.04) var(--m-strong, opacity(1)); }
+
+/* the right column of buttons is web/shell/fab.js (shell.css .fab-col) */
+.m-wrap > .fab-col { bottom: auto; }
+
+.m-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; display: flex; gap: 18px; align-items: center; padding: 0 12px;
+  background: #18212f; color: #d1d5db; font-size: 12px; font-variant-numeric: tabular-nums; z-index: 700; white-space: nowrap; overflow: hidden; }
+
+/* "Brez povezave" is on (view.js _wireNetwork): a pill above the bottom bar, as the view pill */
+.m-net-off { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 880; display: flex; align-items: center; gap: 10px;
+  padding: 5px 5px 5px 14px; border-radius: 999px; background: rgb(59 42 18 / .94); color: #ffe2bd; border: 1px solid #ff9d3c; font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3); backdrop-filter: var(--pnl-blur); -webkit-backdrop-filter: var(--pnl-blur); white-space: nowrap; }
+.m-net-off[hidden] { display: none; }
+.m-net-off button { border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-weight: 600;
+  background: var(--fab-active, #10b981); color: var(--look-active-fg, #06281d); }
+.m-net-off button:hover { filter: brightness(1.1); }
+.m-toast { position: absolute; left: 50%; top: calc(14px + var(--pill-space, 0px)); transform: translateX(-50%); background: rgb(59 42 18 / .94); color: #ffe2bd;
+  border: 1px solid #ff9d3c; padding: 7px 14px; border-radius: 10px; z-index: 900; box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: 13px; max-width: 70%;
+  backdrop-filter: var(--pnl-blur); -webkit-backdrop-filter: var(--pnl-blur); }   /* as the 3D toast (.t3-toast) */
+
+/* a panel ends before the column of buttons, so that its × and fields are free in a narrow window too */
+.m-panels { position: absolute; left: 10px; top: 10px; bottom: 38px; display: flex; flex-direction: column; gap: 8px; z-index: 750;
+  pointer-events: none; max-width: 360px; }
+.m-panel { pointer-events: auto; padding: 10px 12px; width: 340px; max-width: calc(100vw - 30px - var(--fab-size, 42px)); font-size: 13px; overflow-y: auto; max-height: 100%; }
+/* colours, border, radius, blur and underglow of .m-panel, .m-search, .m-ctx, .m-fa-legend, popups and tooltips: shell.css "look panels" */
+.m-panels.m-folded .m-panel-body { display: none; }       /* a map popup is open in a narrow window (view.js) */
+.m-panels.m-folded .m-panel h3 { margin: 0; cursor: pointer; }
+.m-panels.m-folded .m-panel h3::after { content: "▾"; order: 1; margin-left: auto; padding: 0 6px; color: var(--pnl-muted); font-size: 13px; }
+.m-panels.m-folded .m-panel h3 button { order: 2; }
+.m-panel [hidden] { display: none !important; }        /* also a row or a button, which have a display of their own */
+.m-panel h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.m-panel h3 button { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--pnl-muted); }
+.m-panel h3 button:hover { color: #fff; }
+.m-panel .muted, .m-pop .muted { color: var(--pnl-muted); }
+.m-panel label { display: block; margin: 4px 0; }
+.m-panel input[type=text], .m-panel input[type=search], .m-panel input[type=number], .m-panel select, .m-panel textarea {
+  font: inherit; padding: 5px 8px; border: 1px solid var(--field-line); border-radius: 7px; width: 100%; }
+.m-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.m-btn { border: 1px solid rgb(255 255 255 / .12); background: var(--pnl-field); color: var(--pnl-text); border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  font: inherit; font-size: 13px; }
+.m-btn:hover { background: var(--pnl-hover); }
+.m-btn.primary { background: var(--fab-active, #10b981); color: var(--look-active-fg, #06281d); border-color: var(--fab-active, #10b981); }
+.m-btn.primary:hover { filter: brightness(1.1); }
+.m-btn.on { background: #f59e0b; border-color: #d97706; color: #1f2933; }
+.m-btn.danger { color: #f87171; }
+.m-btn:disabled { opacity: .5; cursor: default; }
+.m-list { list-style: none; margin: 4px 0; padding: 0; }
+.m-list li { display: flex; align-items: center; gap: 6px; padding: 4px 2px; border-bottom: 1px solid var(--pnl-line); }
+.m-list li .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-list li button { border: 0; background: none; cursor: pointer; color: #cbd5e1; }
+.m-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgb(255 255 255 / .3); flex: none; }
+.m-stat { font-variant-numeric: tabular-nums; }
+.m-list li a.m-lidar-dl { font-size: 11px; color: #93c5fd; text-decoration: none; padding: 0 2px; }
+.m-lidar-legend { font-size: 12px; margin-top: 8px; }
+.m-clss-box { background: rgb(34 197 94 / .12); border: 1px solid rgb(74 222 128 / .4); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: 13px; }
+.m-clss-warn { color: #f87171; margin: 4px 0; font-size: 13px; }
+.m-clss-attr { font-size: 11px; margin-top: 4px; }
+.m-profile { width: 100%; height: 110px; display: block; margin-top: 6px; background: rgb(255 255 255 / .05); border: 1px solid var(--pnl-line); border-radius: 6px; }
+
+.m-search { position: absolute; left: 50%; top: calc(14px + var(--pill-space, 0px)); transform: translateX(-50%); width: min(560px, 70%); z-index: 850;
+  padding: 8px; }
+.m-search input { width: 100%; font: inherit; font-size: 16px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: 8px; }
+.m-search ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.m-search li { padding: 6px 10px; border-radius: 7px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.m-search li.on, .m-search li:hover { background: rgb(245 158 11 / .22); }
+.m-search li small { color: var(--pnl-muted); }
+
+.m-ctx { position: absolute; z-index: 900; padding: 4px; min-width: 210px; font-size: 13px; }
+.m-ctx button { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--pnl-text); padding: 6px 10px; border-radius: 8px;
+  cursor: pointer; font: inherit; }
+.m-ctx button:hover { background: var(--pnl-hover); }
+.m-ctx .m-ctx-head { padding: 4px 10px 6px; color: var(--pnl-muted); font-size: 12px; border-bottom: 1px solid var(--pnl-line); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+
+.m-pop { min-width: 210px; font-size: 13px; }
+.m-pop b { font-size: 14px; }
+.m-pop-coords { color: #cbd5e1; font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.m-pop-info { color: #cbd5e1; font-size: 12px; margin-top: 3px; max-height: 90px; overflow-y: auto; }
+.m-pop-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.m-kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; }
+.m-kv dt { color: var(--pnl-muted); }
+.m-kv dd { margin: 0; overflow-wrap: anywhere; }
+.m-fi { border-top: 1px solid var(--pnl-line); margin-top: 6px; padding-top: 4px; }
+.m-fi-title { font-weight: 600; }
+
+.m-pin { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; background: #e11d48; transform: rotate(-45deg); border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.m-emoji { line-height: 1; text-shadow: 0 0 3px #fff; }
+.m-wx { background: rgba(255,255,255,.85); border-radius: 6px; padding: 1px 4px; font-weight: 700; font-size: 12px; text-align: center; }
+.m-wx.cloud { color: #475569; }
+.m-plane { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); display: grid; place-items: center; }
+.m-st { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.m-cluster { width: 34px; height: 34px; border-radius: 50%; background: #334155; color: #fff; font-weight: 700; display: grid; place-items: center;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.m-measure-label { background: rgba(31,41,51,.88); color: #fff; border-radius: 6px; padding: 2px 6px; font-size: 12px; white-space: nowrap; }
+.m-vertex { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #1f2933; }
+/* the compare line is 4 px of white; what a hand grabs is 28 px wide, with a round grip (user 24. 12. 2026:
+   »nemores premikati meje«: only the 4 px could be caught) */
+.m-compare-line { position: absolute; top: 0; bottom: 28px; width: 28px; margin-left: -14px; z-index: 745; cursor: ew-resize; touch-action: none; }
+.m-compare-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 12px; width: 4px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6); }
+.m-compare-line::after { content: "⇔"; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: #fff; color: #18212f; box-shadow: 0 1px 8px rgba(0,0,0,.6); font-size: 18px; line-height: 34px; text-align: center; }
+
+/* ⛑ Prva pomoč (firstaid.js) */
+.m-fa-note { background: rgb(239 68 68 / .14); border: 1px solid rgb(248 113 113 / .45); color: #fecaca; border-radius: 8px; padding: 6px 8px; margin: 0 0 6px; font-size: 12.5px; }
+.m-fa-head { display: flex; align-items: center; gap: 6px; }
+.m-fa-ico { flex: none; vertical-align: middle; }
+.m-list li .m-fa-item { text-align: left; padding: 0; color: inherit; font: inherit; }
+.m-list li.on { background: rgb(245 158 11 / .2); }
+.m-fa-dist { white-space: nowrap; font-size: 12px; }
+.m-fa-src { font-size: 11px; margin-top: 8px; }
+
+/* "🗺 Samo prva pomoč" (firstaid.js): a plain light map with the greyed borders, first aid and its legend */
+.m-map.m-solo, .m-map.m-solo.leaflet-container { background: #f7f6f1; }
+.m-solo-line { filter: grayscale(1); }
+.m-fa-only { font-weight: 600; }
+.m-fa-legend { position: absolute; right: calc(26px + var(--fab-size, 42px)); bottom: 38px; z-index: 720; padding: 9px 12px; font-size: 13px;
+  max-width: 270px; }
+.m-fa-legend-list { list-style: none; margin: 6px 0; padding: 0; }
+.m-fa-legend-list li { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+.m-fa-key { flex: none; display: inline-block; width: 18px; height: 18px; box-sizing: border-box; }
+.m-fa-key-from { width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: #e11d48; border: 2px solid #fff; box-shadow: 0 0 0 1px #e11d48; }
+.m-fa-key-me { border-radius: 50%; border: 2px solid #2563eb; background: rgba(37,99,235,.15); }
+.m-fa-key-line { height: 0; border-top: 3px solid #8a8a8a; opacity: .7; }
+.m-fa-legend-zoom { margin: 4px 0; padding: 4px 6px; background: rgb(245 158 11 / .16); border: 1px solid rgb(245 194 107 / .5); border-radius: 6px; color: #fde68a; }
+.m-fa-legend .m-btn { width: 100%; margin-top: 4px; }
+
+/* Leaflet's own popups, tooltips and controls in the 2.0 look (leaflet.css is loaded after this file: hence .m-map.leaflet-container) */
+.m-map.leaflet-container { font-family: inherit; }
+.m-map.leaflet-container .leaflet-popup-content-wrapper { padding: 1px; }
+.m-map.leaflet-container .leaflet-popup-tip { background: rgb(var(--pnl-rgb) / var(--look-panel-op, .96)); box-shadow: none; }
+.m-map.leaflet-container a.leaflet-popup-close-button { color: var(--pnl-muted); }
+.m-map.leaflet-container a.leaflet-popup-close-button:hover { color: #fff; }
+.m-map.leaflet-container .leaflet-tooltip { background: rgb(var(--pnl-rgb) / .92); border: 1px solid var(--pnl-line); border-radius: 8px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+.m-map.leaflet-container .leaflet-tooltip-top::before { border-top-color: rgb(var(--pnl-rgb) / .92); }
+.m-map.leaflet-container .leaflet-tooltip-bottom::before { border-bottom-color: rgb(var(--pnl-rgb) / .92); }
+.m-map.leaflet-container .leaflet-tooltip-left::before { border-left-color: rgb(var(--pnl-rgb) / .92); }
+.m-map.leaflet-container .leaflet-tooltip-right::before { border-right-color: rgb(var(--pnl-rgb) / .92); }
+.m-map.leaflet-container .leaflet-tooltip .muted { color: var(--pnl-muted); }
+.m-map.leaflet-container .leaflet-control-attribution { background: rgb(var(--pnl-rgb) / .72); color: #cbd5e1; border-top-left-radius: 6px; }
+.m-map.leaflet-container .leaflet-control-attribution a { color: #93c5fd; }
+.m-map.leaflet-container .leaflet-control-scale-line { background: rgb(var(--pnl-rgb) / .72); color: #e5e7eb; border-color: #cbd5e1; }
+/* navigation: the list of ways (Pot 1, 2, …, ⚠ Po makadamu) – a click picks one (user 2026-12-19, as in Franc Map) */
+.m-route-alts { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
+.m-route-alt { display: flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 7px; cursor: pointer; font: inherit;
+  border: 1px solid rgb(255 255 255 / .12); background: rgb(255 255 255 / .05); color: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+.m-route-alt:hover { background: rgb(255 255 255 / .12); }
+.m-route-alt.on { border-color: #2563eb; background: rgb(37 99 235 / .25); }
+.m-route-alt .grow { flex: 1; }
+.m-route-warn { margin: 6px 0; padding: 5px 8px; border-radius: 7px; background: rgb(245 158 11 / .15); border: 1px solid #f59e0b; font-size: 12px; }
+.m-route-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.m-route-walk { margin: 6px 0; padding: 5px 8px; border-radius: 7px; background: rgb(245 158 11 / .1); border: 1px dashed #f59e0b; font-size: 12px; }
+/* the mods' tools at the end of the map's own panels (docks.js) */
+.m-docks { display: grid; gap: 6px; margin-top: 10px; }
+.m-panels.m-folded .m-docks { display: none; }
+.m-dock { border: 1px solid var(--pnl-line); border-left: 2px solid #a855f7; border-radius: 8px; min-width: 0; }
+.m-dock-head { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 7px 9px; border: 0; background: rgb(255 255 255 / .05); color: inherit; font: inherit; font-weight: 600; text-align: left; border-radius: 6px; cursor: pointer; }
+.m-dock-head:hover { background: rgb(255 255 255 / .1); }
+.m-dock-head > span:first-child::before { content: "▸ "; color: #10b981; }
+.m-dock.open .m-dock-head > span:first-child::before { content: "▾ "; }
+/* a tool brings more than the map's own panels: the panel is wider while one is open (not when the user sized it) */
+.m-panel:not(.fw-placed):has(> .m-docks > .m-dock.open) { width: min(430px, calc(100vw - 90px)) !important; }
+.m-panel:not(.fw-placed):has(> .m-docks > .m-dock.wide.open) { width: min(720px, calc(100vw - 90px)) !important; }
+.m-dock > .m-panel { width: auto !important; max-width: none; max-height: none; overflow: visible; padding: 4px 9px 9px; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.m-dock > .m-panel > h3 { display: none; }

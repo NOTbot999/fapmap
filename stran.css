@@ -1,0 +1,52 @@
+/* The public site. The frames of the mods (Slovenia, pin, gear …) are the app's own signs: web/shared/modframe.js. */
+:root { color-scheme: light dark; --bg: #edf1ec; --card: #fbfcfa; --fg: #17251d; --muted: #52635a; --line: #ccd6ce; --accent: #0b6b4b; --on: #fff; --frame: #17233b; --err: #a61b1b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111a16; --card: #1a2620; --fg: #e4ece7; --muted: #a3b3aa; --line: #33433a; --accent: #5cc79c; --on: #0c1a13; --frame: #0d1628; --err: #ff9d9d; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+h1, h2, .znak { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 16px; font-weight: 600; }
+h2 { font-size: 1.6rem; margin: 48px 0 12px; font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.skoci { position: absolute; left: -999px; } .skoci:focus { left: 16px; top: 8px; background: var(--card); padding: 8px; z-index: 9; }
+.glava, main, .noga { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
+.glava { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding-block: 16px; }
+.znak { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700; color: var(--fg); text-decoration: none; }
+.znak svg { width: 42px; } .znak path { fill: var(--accent); }
+.glava nav { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-left: auto; }
+.glava nav a { color: var(--fg); text-decoration: none; padding: 8px 11px; border-radius: 8px; }
+.glava nav a:hover { background: var(--card); } .glava nav a[aria-current] { color: var(--accent); font-weight: 600; }
+main { padding-block: 32px 64px; } .ozko > * { max-width: 760px; }
+.vodilo { font-size: 1.2rem; color: var(--muted); max-width: 56ch; margin: 0 0 24px; }
+.drobno { font-size: .9rem; color: var(--muted); }
+.uvod { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; }
+.obris { width: 100%; height: auto; overflow: visible; } .rob { fill: none; stroke: var(--accent); stroke-width: .7; stroke-linejoin: round; }
+.gumbi { display: flex; flex-wrap: wrap; gap: 12px; }
+.gumb { display: inline-block; font: inherit; font-weight: 600; background: var(--accent); color: var(--on); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 20px; text-decoration: none; cursor: pointer; }
+.gumb.tih { background: transparent; color: var(--accent); } .gumb:hover { filter: brightness(1.12); }
+.pas { margin-top: 40px; }
+.dva { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } figure { margin: 0; }
+img { max-width: 100%; height: auto; border-radius: 10px; display: block; } figcaption { margin-top: 10px; color: var(--muted); } figcaption b { color: var(--fg); }
+.vrste { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px 12px; }
+.vrste a { color: var(--fg); text-decoration: none; text-align: center; font-weight: 600; } .vrste a:hover { text-decoration: underline; } .vrste svg { display: block; margin: 0 auto 6px; width: 92px; height: 92px; }
+.vrste small { display: block; font-weight: 400; color: var(--muted); }
+.tabela { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 480px; } th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+.obvestilo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+label, legend { font-weight: 600; } input:not([type=radio]), textarea { display: block; width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; margin: 6px 0 16px; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; } fieldset label { font-weight: 400; margin-right: 18px; } .napaka { color: var(--err); margin: -10px 0 14px; }
+[aria-invalid=true] { border-color: var(--err) !important; }
+.filtri { display: flex; flex-wrap: wrap; gap: 8px; } .filtri button { font: inherit; font-size: .95rem; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.filtri button[aria-pressed=true] { background: var(--accent); color: var(--on); border-color: var(--accent); }
+.modi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.modi button { width: 100%; height: 100%; font: inherit; color: inherit; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 0 14px; cursor: pointer; display: flex; flex-direction: column; overflow: hidden; }
+.modi button:hover { border-color: var(--accent); } .slika { display: block; width: 100%; height: 150px; padding: 10px; background: var(--frame); }
+.modi b, .modi small { padding: 0 14px; overflow-wrap: anywhere; } .modi b { margin-top: 12px; line-height: 1.3; } .modi small { color: var(--muted); }
+dialog { width: min(640px, calc(100vw - 24px)); max-height: 88vh; overflow: auto; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; } dialog::backdrop { background: rgb(5 12 8 / .65); }
+dialog h2 { margin-top: 16px; } dialog .slika { height: 230px; border-radius: 10px; }
+.videi { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; } .video button, .video iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 10px; display: block; }
+.video button { background: var(--frame); color: #e4ece7; font: inherit; font-weight: 600; cursor: pointer; } .video button:hover { outline: 2px solid var(--accent); } .video h2 { font-size: 1.1rem; margin: 10px 0 0; }
+.noga { border-top: 1px solid var(--line); padding-block: 20px 40px; font-size: .9rem; color: var(--muted); }
+@media (max-width: 760px) { .uvod, .dva { grid-template-columns: 1fr; } .glava nav { margin-left: -11px; } }

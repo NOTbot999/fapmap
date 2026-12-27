@@ -1,0 +1,158 @@
+{
+  "casovni": {
+    "rail": "Časovni stroj: stari letalski posnetki na istem terenu",
+    "title": "🕰 Časovni stroj",
+    "close": "Zapri",
+    "year": "Leto posnetka",
+    "now": "Zdaj",
+    "year_missing": "⚠ Posnetka {year} zdaj ni mogoče dobiti (brez interneta ali strežnik GURS ne odgovarja) – na obeh straneh se vidi današnja karta.",
+    "franc_kataster": "Franciscejski kataster ({years}) ni odprt vir – v modu ga ni.",
+    "franc_title": "Franciscejski kataster (1818–1828) hrani Arhiv RS. Na spletu so le vzorčne kopije, storitev GeoHub zahteva prijavo (preverjeno 21. 12. 2026). Mod zato prikazuje samo odprte posnetke GURS (CC BY 4.0).",
+    "mode_cel": "▣ Cel pogled",
+    "mode_zavesa": "◧ Zavesa",
+    "mode_preliv": "◐ Prelivanje",
+    "mode_lupa": "🔍 Lupa",
+    "mode_cel_title": "Stari posnetek čez ves pogled",
+    "mode_zavesa_title": "Levo zdaj, desno staro – povleci črto",
+    "mode_preliv_title": "Stari posnetek prosojen čez današnjega",
+    "mode_lupa_title": "Stari posnetek samo v krogu okoli miške",
+    "mode_lupa_no_3d": "Lupa je na 2D karti (▤ Sloji → Zgodovinski ortofoto → 🕰 Časovni stroj)",
+    "mix_old": "staro",
+    "mix_now": "zdaj",
+    "hint_cel": "Prikazan je posnetek {year}. Kjer tega leta ni posnetka, se vidi današnji.",
+    "hint_zavesa": "Levo od črte je današnji posnetek, desno {year}. Črto povleci z miško.",
+    "hint_preliv": "Drsnik: koliko se vidi posnetek {year} čez današnjega.",
+    "hint_lupa": "Premikaj miško po karti: v krogu je posnetek {year}.",
+    "hide_new": "🏠 Skrij stavbe, ki jih še ni bilo",
+    "hide_new_title": "Stavbe, zgrajene po zadnjem letu posnetka (pri 1990–1996 po letu 1996), se v 3D ne prikažejo, tudi tam, kjer posnetka tega leta ni. Leto izgradnje je iz katastra GURS; stavba brez letnice dobi letnico najbližje stavbe (do 40 m). Brez interneta ostanejo vse stavbe.",
+    "hide_new_failed": "Letnic stavb zdaj ni mogoče dobiti (brez interneta ali GURS ne odgovarja), zato ostanejo vse stavbe.",
+    "change_title": "🌲 Gozd in pozidava: prej in zdaj (ocena)",
+    "size": "Kvadrat",
+    "quality": "Natančnost",
+    "q_lahko": "lahko",
+    "q_zahtevno": "zahtevno",
+    "q_lahko_title": "256 × 256 točk – hitro",
+    "q_zahtevno_title": "512 × 512 točk – natančneje, počasneje",
+    "by": "Zdaj iz",
+    "by_pokrovnost": "pokrovnosti tal (OSM) in stavb (GURS)",
+    "by_posnetek": "današnjega posnetka (enak način kot staro – pošteno)",
+    "pick": "🎯 Izberi kvadrat",
+    "pick_title": "Klikni na teren ali karto: prešteje se kvadrat mreže D96/TM, v katerem je točka",
+    "pick_hint": "Klikni, kje naj se prešteje (Esc: prekliči).",
+    "middle": "📍 Sredina pogleda",
+    "clear": "🧹 Počisti",
+    "no_ground": "Tu še ni terena – počakaj, da se naloži, ali izberi drugo mesto.",
+    "counting": "Štejem … (stari in današnji posnetek, pokrovnost, stavbe)",
+    "offline": "Starega posnetka ni bilo mogoče dobiti (brez interneta ali GURS ne odgovarja). Zgodbe kraja delujejo tudi brez povezave.",
+    "no_photo": "Posnetek {year} tega kvadrata ne pokriva, zato ni kaj šteti. Izberi drugo leto ali drugo mesto.",
+    "no_buildings": "⚠ Stavbe se niso naložile: pozidano zdaj in nova pozidava sta verjetno premajhni. Poskusi znova čez nekaj minut.",
+    "covered": "⚠ Posnetek pokriva {p} % kvadrata; prej in zdaj sta šteta samo tam.",
+    "outside": "Ta kvadrat ni v Sloveniji.",
+    "count_failed": "Štetje ni uspelo: {msg}",
+    "square": "Kvadrat {s} (E {E}, N {N})",
+    "now_photo": "zdaj (posnetek)",
+    "now_map": "zdaj (pokrovnost)",
+    "cls_gozd": "🌲 Gozd",
+    "cls_pozidano": "🏠 Pozidano",
+    "cls_odprto": "🌾 Odprto",
+    "cls_voda": "💧 Voda",
+    "forest_more": "Gozda je zdaj za {p} % več.",
+    "forest_less": "Gozda je zdaj za {p} % manj.",
+    "forest_same": "Gozda je zdaj približno enako.",
+    "chg_loss": "izguba gozda {ha} ha",
+    "chg_growth": "nov gozd {ha} ha",
+    "chg_built": "nova pozidava {ha} ha",
+    "photo_too": "Po istem načinu iz današnjega posnetka: gozd {ha} ha.",
+    "gray": "Stari posnetek je črno-bel: gozd je ocenjen po temi in hrapavosti, zato je ocena manj zanesljiva.",
+    "estimate": "Ponazoritev: ocena iz barv posnetka, ne uradni podatek.",
+    "legend_loss": "izguba gozda",
+    "legend_growth": "nov gozd (zaraščanje)",
+    "legend_built": "nova pozidava",
+    "change_help": "Stari posnetek se prebere po barvah in teksturi (gozd, odprto, pozidano, voda). Zdaj se privzeto prebere današnji posnetek na enak način, zato se napake obeh branj večinoma izničijo. Možnost »pokrovnost tal in stavbe« primerja z zemljevidom OSM in GURS: to je natančneje za današnje stanje, a pokaže tudi razlike, ki so le razlika med načinoma (npr. drevesa v parku). Rezultat je ocena za učenje, ne meritev.",
+    "stories_title": "📖 Zgodbe kraja",
+    "story_add": "➕ Dodaj zgodbo",
+    "story_add_title": "Klikni mesto in zapiši, kaj se je tu zgodilo ali kako je bilo nekoč",
+    "stories_show": "Prikaži zgodbe",
+    "stories_none": "Še ni zgodb. Dodaj prvo: klikni mesto in zapiši spomin, dogodek ali staro ime.",
+    "story_pick": "Klikni mesto zgodbe (Esc: prekliči).",
+    "story_where": "Mesto: E {E}, N {N}",
+    "story_title_ph": "Naslov (npr. Stari mlin)",
+    "story_year_ph": "Leto",
+    "story_text_ph": "Kaj se je tu zgodilo, kako je bilo nekoč …",
+    "story_need_title": "Zgodba potrebuje naslov.",
+    "story_not_saved": "Zgodbe ni bilo mogoče shraniti.",
+    "story_not_removed": "Zgodbe ni bilo mogoče izbrisati. Poskusi znova.",
+    "story_go": "Pojdi tja",
+    "story_edit": "Uredi",
+    "story_remove": "Izbriši",
+    "story_remove_q": "Izbrišem zgodbo »{title}«?",
+    "story_no_text": "(brez besedila)",
+    "story_mine": "Tvoja zgodba kraja (Časovni stroj)",
+    "save": "Shrani",
+    "cancel": "Prekliči",
+    "sources": "Viri in licence",
+    "sources_note": "Posnetki: © GURS, CC BY 4.0 (ipi.eprostor.gov.si), prek predpomnilnika aplikacije. Pokrovnost: © OpenStreetMap contributors, ODbL. Leto izgradnje stavb: kataster stavb, © GURS, CC BY 4.0. Zgodbe in izbire so shranjene na tem računalniku (user\\store\\casovni-stroj).",
+    "franc": {
+      "name": "Časovni stroj",
+      "what": "🕰 Časovni stroj pokaže, kako je bil kraj videti nekoč: stari letalski posnetki GURS od 1990 do danes na istem 3D terenu in na karti. Primerjaš jih z zaveso (levo zdaj, desno nekoč), s prelivanjem ali z lupo na karti. Za izbrani kvadrat oceni, koliko gozda in pozidave je bilo prej in koliko zdaj, in pobarva spremembe. Lahko dodaš svoje zgodbe kraja.",
+      "open_how": "Pošlji okenski dogodek »fapmap:mod-command« z detail {id: \"casovni-stroj\", cmd: \"open\"}. Če Slovenija 3D še ni odprta, jo najprej odpri (bus »view:open« {view: \"3d\"}). Ročno: v Slovenija 3D ⛰ 3D teren → ⛰ Teren → 🕰 Časovni stroj; na karti ▤ Sloji → Zgodovinski ortofoto → 🕰 Časovni stroj.",
+      "how_on": "Mod mora biti nameščen in vklopljen (🧩 Modi → 📦 Moji modi). Potem: v Slovenija 3D odpri ⛰ 3D teren → ⛰ Teren → 🕰 Časovni stroj; na karti ▤ Sloji → Zgodovinski ortofoto → 🕰 Časovni stroj. Posamezno staro leto: ▤ Sloji → Ortofoto po letih → izberi leto (leta 1990–2021 so tam samo, ko je mod vklopljen).",
+      "not_installed": "Stari letalski posnetki (1990–2021) so v modu 🕰 Časovni stroj. Namesti ga v 🧩 Modi, pa se leta pojavijo v vrstici »Ortofoto po letih«.",
+      "keywords": [
+        "časovni stroj",
+        "stari posnetki",
+        "stari ortofoto",
+        "ortofoto 1990",
+        "kako je bilo nekoč",
+        "zgodbe kraja"
+      ],
+      "warning": "Gozd in pozidava sta ocena iz barv posnetka (ponazoritev), ne uradni podatek.",
+      "qa": [
+        {
+          "q": "Kaj je časovni stroj?",
+          "a": "Orodje, ki na istem 3D terenu in karti pokaže stare letalske posnetke GURS (1990–2021) in jih primerja z današnjim."
+        },
+        {
+          "q": "Kako primerjam staro in novo?",
+          "a": "V plošči 🕰 izberi leto z drsnikom in način: ◧ Zavesa (črto povlečeš), ◐ Prelivanje (drsnik) ali ▣ Cel pogled. 🔍 Lupa je na 2D karti."
+        },
+        {
+          "q": "Koliko gozda je izginilo?",
+          "a": "V plošči »🌲 Gozd in pozidava« izberi kvadrat (500 m–4 km) in klikni teren: dobiš ha gozda in pozidave prej in zdaj ter barvne spremembe. To je ocena (ponazoritev)."
+        },
+        {
+          "q": "Zakaj na starem posnetku manjkajo stavbe?",
+          "a": "Ker jih takrat še ni bilo. Časovni stroj skrije 3D stavbe, ki so bile po katastru GURS zgrajene po zadnjem letu posnetka (pri 1990–1996 po letu 1996), tudi tam, kjer posnetka tega leta ni. Izklopiš v plošči 🕰: »Skrij stavbe, ki jih še ni bilo«."
+        },
+        {
+          "q": "Kako dodam zgodbo kraja?",
+          "a": "V plošči 🕰 klikni »➕ Dodaj zgodbo«, nato mesto na terenu ali karti, in zapiši naslov, leto in besedilo. Zgodbe ostanejo shranjene."
+        },
+        {
+          "q": "Ali je franciscejski kataster?",
+          "a": "Franciscejskega katastra (1818–1828) ni v modu: Arhiv RS ga nima odprtega (na spletu le vzorčne kopije), zato ga ne smemo prikazati."
+        },
+        {
+          "q": "Ali dela brez interneta?",
+          "a": "Stari posnetki prihajajo od GURS, zato brez interneta ne pridejo (plošča to pove). Zgodbe kraja delujejo tudi brez povezave."
+        },
+        {
+          "q": "Ali lahko posnamem video?",
+          "a": "Video leta čez kraj posnameš s 🎥 Kamero; predmete postavljaš s Terenom in vodo – Časovni stroj tega ne podvaja."
+        },
+        {
+          "q": "Od kod so podatki?",
+          "a": "Geodetska uprava RS (GURS), ortofoto DOF050 po letih, licenca CC BY 4.0. Pokrovnost: © OpenStreetMap, ODbL."
+        }
+      ],
+      "commands": {
+        "open": "Odpre ploščo Časovnega stroja v Slovenija 3D (pred tem odpre 3D, če ni odprt).",
+        "close": "Zapre ploščo; teren spet kaže današnje posnetke.",
+        "year": "Izbere leto posnetka: args {year: \"1990\"} (prvo leto, ki se začne ali vsebuje to letnico) ali {id: \"dof_2006\"}.",
+        "mode": "Način primerjave: args {mode: \"zavesa\" | \"preliv\" | \"cel\"} (lupa je samo na 2D karti).",
+        "count": "Prešteje gozd in pozidavo prej/zdaj v kvadratu sredi pogleda (ocena, ponazoritev).",
+        "stories": "Pokaže ali skrije zgodbe kraja: args {show: true | false}."
+      }
+    }
+  }
+}

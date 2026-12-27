@@ -1,0 +1,78 @@
+/* »Urejevalnik 3D« (mod urejevalnik-3d): the editor's panel in Slovenija 3D */
+.ur-panel { position: absolute; left: 12px; top: 64px; width: 360px; max-height: calc(100% - 90px); overflow: auto; z-index: 38;
+  color: #eef6fb; font-size: 13px; background: linear-gradient(180deg, rgba(12, 30, 52, 0.95), rgba(10, 22, 38, 0.95));
+  border: 1px solid rgba(110, 190, 255, 0.28); border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.ur-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.ur-rowflex { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 5px 0; }
+.ur-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; flex-wrap: nowrap; }
+.ur-tabs .ur-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 1px; font-size: 11px; min-width: 0; }
+.ur-tab-ico { font-size: 15px; line-height: 1.1; }
+.ur-tab-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ur-btn { font: inherit; padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); color: inherit; }
+.ur-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.ur-btn.on { background: rgba(52, 183, 255, 0.35); border-color: #34b7ff; }
+.ur-main { background: #1b5f9e; border-color: #4aa6ef; font-weight: 600; }
+.ur-del:hover { background: rgba(220, 60, 60, 0.4); }
+.ur-x { padding: 2px 8px; }
+.ur-input { font: inherit; padding: 3px 7px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.3); color: inherit; min-width: 0; flex: 1; }
+.ur-input option { background: #10233a; }
+.ur-small { flex: 0 0 80px; }
+.ur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
+.ur-item { display: flex; gap: 3px; }
+.ur-pick { flex: 1; display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; text-align: left; font: inherit;
+  color: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); cursor: pointer; }
+.ur-pick:hover { background: rgba(255, 255, 255, 0.14); }
+.ur-item.on .ur-pick { background: rgba(52, 183, 255, 0.35); border-color: #34b7ff; }
+.ur-pick .ur-ico { grid-row: span 2; font-size: 18px; align-self: center; }
+.ur-nm { font-size: 12px; line-height: 1.2; }
+.ur-sz { font-size: 10px; opacity: 0.6; }
+.ur-row { padding: 2px 6px; }
+.ur-lab { display: block; font-size: 11px; opacity: 0.75; margin-top: 6px; }
+.ur-field { margin: 4px 0; }
+.ur-range { flex: 1; }
+.ur-val { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.ur-title { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.ur-muted { opacity: 0.65; font-size: 11px; margin-top: 3px; }
+.ur-msg { font-size: 12px; color: #ffe08a; margin: 4px 0; }
+.ur-note { opacity: 0.8; margin: 8px 0; line-height: 1.4; }
+.ur-slot { display: grid; grid-template-columns: 86px 1fr 30px 28px; gap: 4px; align-items: center; margin: 3px 0; }
+.ur-slotname { font-size: 11px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ur-color { width: 30px; height: 24px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 5px; background: none; cursor: pointer; }
+.ur-list { max-height: 300px; overflow: auto; margin: 6px 0; }
+.ur-li { display: grid; grid-template-columns: 24px 1fr auto auto; gap: 5px; align-items: center; padding: 3px 5px; border-radius: 6px; cursor: pointer; }
+.ur-li:hover { background: rgba(255, 255, 255, 0.1); }
+.ur-li.on { background: rgba(52, 183, 255, 0.3); }
+.ur-tag { font-size: 11px; }
+.ur-check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.ur-help { opacity: 0.55; font-size: 11px; margin: 6px 0 0; line-height: 1.35; }
+canvas.ur-placing { cursor: crosshair; }
+/* letters and symbols as tiles, exact numbers, the menu of the right click, the handles' letters (26. 12. 2026) */
+.ur-signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; margin: 3px 0 6px; }
+.ur-sign { text-transform: none !important; font: 600 17px/1 "Segoe UI Symbol", "Segoe UI", sans-serif; height: 34px; padding: 0; color: inherit; border-radius: 7px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); }
+.ur-sign:hover { background: rgba(255, 255, 255, 0.16); }
+.ur-sign.on { background: rgba(52, 183, 255, 0.35); border-color: #34b7ff; }
+.ur-inl { margin: 0 2px 0 0; }
+.ur-held { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ur-held:disabled { opacity: 0.5; }
+.ur-nums { display: grid; grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.ur-nums > b { text-align: center; line-height: 1; }
+.ur-nums .ur-lab { margin: 0; }
+.ur-num { width: 100%; box-sizing: border-box; padding: 3px 4px; font-variant-numeric: tabular-nums; }
+.ur-menu { position: absolute; z-index: 900; min-width: 210px; padding: 5px; color: #eef6fb; font-size: 13px; border-radius: 10px;
+  background: rgba(10, 24, 42, 0.97); border: 1px solid rgba(110, 190, 255, 0.4); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.ur-mt { padding: 4px 9px 6px; font-weight: 600; opacity: 0.85; border-bottom: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 4px; }
+.ur-mi { display: flex; justify-content: space-between; gap: 14px; width: 100%; font: inherit; color: inherit; text-align: left; padding: 6px 9px; border: 0;
+  border-radius: 6px; background: none; cursor: pointer; }
+.ur-mi:hover:not(:disabled), .ur-mi:focus-visible { background: rgba(52, 183, 255, 0.3); }
+.ur-mi:disabled, .ur-menu .ur-btn:disabled { opacity: 0.4; cursor: default; }
+.ur-mi kbd { font: inherit; font-size: 11px; opacity: 0.55; }
+.ur-mrow { display: flex; align-items: center; gap: 6px; padding: 4px 9px; }
+.ur-mrow span { flex: 1; }
+.ur-mrow .ur-btn { font-weight: 700; }
+.ur-tip { position: absolute; z-index: 39; pointer-events: none; padding: 3px 8px; border-radius: 7px; font: 600 13px/1.3 sans-serif; color: #fff; background: rgba(8, 18, 32, 0.9); white-space: nowrap; }
+.ur-axes { position: absolute; right: 14px; bottom: 56px; width: 88px; height: 88px; z-index: 3; pointer-events: none; border-radius: 50%; background: rgba(8, 18, 32, 0.45); }
+.ur-axis { position: absolute; z-index: 3; transform: translate(-50%, -50%); pointer-events: none; font: 800 17px/1 sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.ur-axes[hidden], .ur-axis[hidden] { display: none; }

@@ -1,0 +1,3 @@
+Vir: GURS, lidarski podatki CLSS, digitalni model reliefa (DMR), licenca CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Pretvorjeno v ploščice FMDT za FAP MAP 3.0 (1 m in grobe stopnje 2-32 m).
