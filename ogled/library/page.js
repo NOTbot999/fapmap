@@ -34,6 +34,7 @@ export function modPage(it, o) {
       : s ? h("img", { class: "l-page-pic", id: "l-preview", src: s, alt: it.name || it.id, title: t("shots.enlarge"), onclick: () => o.enlarge(s, it.name || it.id), onerror: (e) => e.target.remove() }) : null,
     it.description ? h("p", { class: "l-desc" }, it.description) : null,
     (it.includes || []).length ? h("div", { class: "small l-includes" }, t("mgr.includes_label"), " ", it.includes.map((x) => h("span", { class: "l-tag inc" }, x))) : null,
+    it.licence ? h("p", { class: "muted small", id: "l-page-licence" }, `${t("licence")}: ${it.licence}`) : null,
     h("div", { class: "b-toolbar l-acts", id: "l-page-acts" }, o.act(it), o.more?.(it) || null), o.extra?.(it) || null,
     set ? h("section", { class: "l-members", id: "l-members" }, h("h3", {}, t("page.mods", { n: list.length })),
       h("p", { class: "muted small" }, t("page.hint")),

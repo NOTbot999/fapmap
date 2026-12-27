@@ -165,7 +165,11 @@ export function createPanel(ctx) {
       pts.push({ lat: p.coords.latitude, lon: p.coords.longitude, ele: p.coords.altitude ?? null, time: new Date(p.timestamp).toISOString() });
       now.keep.changed();
       draw(); render();
-    }, () => view.toast(t("map.locate.denied")), { enableHighAccuracy: true });
+    }, (e) => {
+      if (now.stopped) return;
+      view.toast(t("map.locate.denied"));
+      if (e?.code === 1 && rec === now) record();              // not allowed: nothing will come, so it stops (what there is, is saved)
+    }, { enableHighAccuracy: true });
     draw(); render();
     return true;
   }

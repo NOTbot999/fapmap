@@ -136,8 +136,8 @@ export function createPanel(ctx) {
     if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
     place = null;
     if (on && ses && navigator.geolocation) {
-      watch = navigator.geolocation.watchPosition((p) => { place = { lat: p.coords.latitude, lng: p.coords.longitude }; sendPlace(); },
-        () => view.toast(t("map.locate.denied")), { enableHighAccuracy: true });
+      const mine = watch = navigator.geolocation.watchPosition((p) => { place = { lat: p.coords.latitude, lng: p.coords.longitude }; sendPlace(); },
+        (e) => { view.toast(t("map.locate.denied")); if (e?.code === 1 && watch === mine) shareLocation(false); }, { enableHighAccuracy: true });
     }
     render();
   }

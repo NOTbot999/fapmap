@@ -74,11 +74,15 @@ export function createPanel(ctx) {
   const { L, map, t, api, view, bus } = ctx;
   const T = (k, v) => t(`map.route.${k}`, v);
   const layer = L.layerGroup().addTo(map), wpLayer = L.layerGroup().addTo(map);
-  let wps = [null, null], prof = "foot", result = null, picking = -1, busy = false, err = "", seq = 0;
+  // rows[i] belongs to wps[i] and goes with it when stops are added, removed or turned round: {text: what is typed and not found yet, ask: the search under way}
+  let rows = [{}, {}], painting = false;
+  let wps = [null, null], prof = "foot", result = null, picking = null, busy = false, err = "", seq = 0;
   const panel = makePanel({ id: "route", title: T("title"), onClose: () => stopPick() });
 
   let touched = false;                  // a point was set before the saved way came (»Pot do sem« starts this tool)
-  api.get(STORE).then((r) => { if (r?.wps && !touched) { wps = r.wps; prof = r.profile || prof; drawWps(); if (ready()) compute({ fit: false }); } }).catch(() => {});
+  api.get(STORE).then((r) => { if (r?.wps && !touched) { all(r.wps); prof = r.profile || prof; drawWps(); if (ready()) compute({ fit: false }); } }).catch(() => {});
+  const all = (list) => { wps = list; rows = list.map(() => ({})); };
+  const put = (i, at) => { wps[i] = at; Object.assign(rows[i], { text: undefined, ask: undefined, none: undefined }); };                 // a new place: what was typed or asked there no longer counts
   const persist = () => api.put(STORE, { wps, profile: prof }).catch(() => {});
   const ready = () => wps.filter(Boolean).length >= 2;
   const label = (i) => (i === 0 ? "A" : i === wps.length - 1 ? "B" : String(i));
@@ -87,19 +91,20 @@ export function createPanel(ctx) {
     wpLayer.clearLayers();
     wps.forEach((w, i) => {
       if (!w) return;
+      const row = rows[i];                                 // (a stop added meanwhile moves the others)
       const col = i === 0 ? "#16a34a" : i === wps.length - 1 ? "#dc2626" : "#f59e0b";
       L.marker(w, { draggable: true, pane: "top", icon: L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11],
         html: `<div class="m-st" style="width:22px;height:22px;background:${col};font-size:11px">${label(i)}</div>` }) })
-        .on("dragend", (e) => { const ll = e.target.getLatLng(); wps[i] = [ll.lat, ll.lng]; changed(); }).addTo(wpLayer);
+        .on("dragend", (e) => { const ll = e.target.getLatLng(), k = rows.indexOf(row); if (k < 0) return; put(k, [ll.lat, ll.lng]); changed(); }).addTo(wpLayer);
     });
   }
 
-  function empty() { const was = wps; wps = [null, null]; result = null; layer.clearLayers(); changed(); return () => { wps = was; changed(); }; }      // -> brings it back
+  function empty() { const was = wps; stopPick(); all([null, null]); result = null; layer.clearLayers(); changed(); return () => { all(was); changed(); }; }      // -> brings it back
   function changed() { touched = true; persist(); drawWps(); if (ready()) compute(); else { seq++; busy = false; result = null; layer.clearLayers(); tell(); render(); } }
 
   // from Slovenija 3D (route3d.js): pick a way, set A / B there, open this panel on the map
   bus?.on("route:pick", ({ i }) => { if (result && result.alts[i]) pick(i); });
-  bus?.on("route:set", ({ which, lat, lon }) => { wps[which === "A" ? 0 : wps.length - 1] = [lat, lon]; changed(); });
+  bus?.on("route:set", ({ which, lat, lon }) => { put(which === "A" ? 0 : wps.length - 1, [lat, lon]); changed(); });
   bus?.on("route:edit", () => panel.open());
 
   async function brouter(points, profileName, alt, extra = {}, nogos = [], params = "") {
@@ -228,41 +233,59 @@ export function createPanel(ctx) {
   let pickFn = null;
   function startPick(i) {
     stopPick();
-    picking = i;
+    const row = picking = rows[i];
     view.setTool(true);
-    pickFn = (e) => { wps[i] = [e.latlng.lat, e.latlng.lng]; stopPick(); changed(); };
+    pickFn = (e) => { const k = rows.indexOf(row); stopPick(); if (k < 0) { render(); return; } put(k, [e.latlng.lat, e.latlng.lng]); changed(); };
     map.on("click", pickFn);
     render();
   }
   function stopPick() {
     if (pickFn) map.off("click", pickFn);
     pickFn = null;
-    if (picking >= 0) { picking = -1; view.setTool(false); }
+    if (picking) { picking = null; view.setTool(false); }
   }
 
+  // the text typed for a stop: a place found is put where that stop is by then; an emptied field takes the point away
+  async function typed(row, again = false) {
+    if (painting || row.text === undefined || row.ask !== undefined) return;
+    const q = row.text.trim(), at = () => rows.indexOf(row), c = parseCoords(q);
+    if (at() < 0 || (!again && row.none === q)) return;
+    if (!q) { if (wps[at()]) { put(at(), null); changed(); } return; }
+    if (c) { put(at(), [c.lat, c.lon]); changed(); return; }
+    const my = row.ask = {};
+    let r = null;
+    try { r = await view.fetchJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=si&accept-language=sl`, 30 * 86400); } catch { /* told as not found */ }
+    if (row.ask !== my || at() < 0) return;                       // typed on, picked elsewhere or the stop is gone
+    row.ask = undefined;
+    if (r?.[0]) { put(at(), [+r[0].lat, +r[0].lon]); changed(); } else { row.none = q; view.toast(T("not_found", { q })); }
+  }
+
+  // the window is drawn anew also while the user types (the way is found, the walks are known): the text, the field and the cursor stay
   function render() {
     if (panel.el.hidden) return;
+    const f = document.activeElement, row = f?.id?.startsWith?.("m-route-wp-") ? f.row : null, sel = row && [f.selectionStart, f.selectionEnd];
+    painting = true;
+    try { paint(); } finally { painting = false; }
+    const el = row && panel.el.querySelector(`#m-route-wp-${rows.indexOf(row)}`);
+    if (el) { el.focus(); if (sel) el.setSelectionRange?.(...sel); }
+  }
+  function paint() {
     const b = panel.body;
     clear(b).append(h("div", { class: "m-row" }, PROFILES.map((p) => h("button", { type: "button", class: `m-btn${p.id === prof ? " on" : ""}`,
       id: `m-route-${p.id}`, title: T(`p_${p.id}`), onclick: () => { prof = p.id; persist(); if (ready()) compute(); else render(); } }, `${p.em} ${T(`p_${p.id}`)}`))));
     wps.forEach((w, i) => {
-      const input = h("input", { type: "text", id: `m-route-wp-${i}`, placeholder: T("point_hint"), value: w ? `${w[0].toFixed(5)}, ${w[1].toFixed(5)}` : "",
-        onchange: async (e) => {
-          const q = e.target.value.trim();
-          const c = parseCoords(q);
-          if (c) { wps[i] = [c.lat, c.lon]; changed(); return; }
-          try {
-            const r = await view.fetchJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=si&accept-language=sl`, 30 * 86400);
-            if (r[0]) { wps[i] = [+r[0].lat, +r[0].lon]; changed(); } else view.toast(T("not_found", { q }));
-          } catch { view.toast(T("not_found", { q })); }
-        } });
+      const row = rows[i], input = h("input", { type: "text", id: `m-route-wp-${i}`, placeholder: T("point_hint"), value: row.text ?? (w ? `${w[0].toFixed(5)}, ${w[1].toFixed(5)}` : ""),
+        oninput: (e) => { touched = true; Object.assign(row, { text: e.target.value, ask: undefined, none: undefined }); },
+        // left for a button: that is pressed first (drawing anew would take it away from under the mouse)
+        onblur: (e) => { if (e.relatedTarget?.tagName === "BUTTON") setTimeout(() => typed(row), 300); else typed(row); }, onkeydown: (e) => { if (e.key === "Enter") typed(row, true); } });
+      input.row = row;
       b.append(h("div", { class: "m-row" }, h("b", {}, label(i)), input,
-        h("button", { type: "button", class: `m-btn${picking === i ? " on" : ""}`, title: T("pick"), onclick: () => startPick(i) }, "⌖"),
-        wps.length > 2 ? h("button", { type: "button", class: "m-btn", onclick: () => { wps.splice(i, 1); changed(); } }, "×") : null));
+        h("button", { type: "button", class: `m-btn${picking === row ? " on" : ""}`, title: T("pick"), onclick: () => startPick(rows.indexOf(row)) }, "⌖"),
+        wps.length > 2 ? h("button", { type: "button", class: "m-btn", onclick: () => { if (picking === row) stopPick(); const k = rows.indexOf(row); wps.splice(k, 1); rows.splice(k, 1); changed(); } }, "×") : null));
     });
     b.append(h("div", { class: "m-row" },
-      h("button", { type: "button", class: "m-btn", onclick: () => { wps.splice(wps.length - 1, 0, null); render(); } }, `+ ${T("stop")}`),
-      h("button", { type: "button", class: "m-btn", onclick: () => { wps.reverse(); changed(); } }, `⇅ ${T("reverse")}`),
+      h("button", { type: "button", class: "m-btn", onclick: () => { wps.splice(wps.length - 1, 0, null); rows.splice(rows.length - 1, 0, {}); render(); } }, `+ ${T("stop")}`),
+      h("button", { type: "button", class: "m-btn", onclick: () => { wps.reverse(); rows.reverse(); changed(); } }, `⇅ ${T("reverse")}`),
       h("button", { type: "button", class: "m-btn", onclick: () => empty() }, T("clear"))));
     if (busy) b.append(h("p", { class: "muted" }, T("computing")));
     if (err) b.append(h("p", { class: "muted", id: "m-route-error" }, err));
@@ -291,8 +314,8 @@ export function createPanel(ctx) {
   const origOpen = panel.open;
   panel.open = (arg) => {
     origOpen(arg);
-    if (arg?.from) wps[0] = arg.from;
-    if (arg?.to) wps[wps.length - 1] = arg.to;
+    if (arg?.from) put(0, arg.from);
+    if (arg?.to) put(wps.length - 1, arg.to);
     render();
     if (arg?.from || arg?.to) changed();
   };

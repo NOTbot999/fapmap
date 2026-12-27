@@ -53,7 +53,7 @@ export function valuesOf(group, r, ctx = {}) {
       return [!t ? "none" : days <= 7 ? "week" : days <= 31 ? "month" : days <= 366 ? "year" : "older"];
     }
     case "downloads": { const n = Number(r.downloads) || 0; return [n >= 100 ? "100" : n >= 10 ? "10" : n ? "1" : "0"]; }
-    case "licence": return r.licence ? [r.licence] : [];
+    case "licence": return r.licences?.length ? r.licences : r.licence ? [r.licence] : [];
     default: return [];
   }
 }

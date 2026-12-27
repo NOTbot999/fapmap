@@ -195,7 +195,10 @@ export function createPeskovnik(host) {
     endStroke();
   };
   const onKey = (e) => {
-    if (!root || !st.tool) return;
+    if (!root) return;
+    // Esc (also the one the windows send when another tool opens, shell/windows.js) puts everything down: a brush that stayed on shaped the ground under the next tool's clicks
+    if (e.key === "Escape" && (st.op || st.picking)) { endStroke(); st.op = null; st.picking = false; clearTool(); listen(false); paint(); if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } return; }
+    if (!st.tool) return;
     const tag = (e.target?.tagName || "").toLowerCase();
     if (tag === "input" || tag === "select" || tag === "textarea") return;
     if (e.key === "Enter") makeShape();

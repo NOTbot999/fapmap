@@ -6,12 +6,13 @@
 //   tour = {name, line: [[lat, lon] …], pts: [[e, n] …], s: [m from the start], h: [m | null], long, up, down}      a point every ≥ 20 m, at most 1500
 //   askWay(view, [[lat, lon] …]) -> Promise<{line, ways: [{long, tags}]}>      a walk between places (BRouter, hiking-mountain); throws when there is none
 //   make(name, line, h) -> tour (pure);  even(line, most) -> the line with steps of the same length (pure)
-//   walk(tour, i, j, pace = 1) -> hours from the point i to j (also back): 4.5 km/h and 1 h for 600 m of climb, as 🧭 Navigacija counts (pure);  pace 1.2 = a fifth faster
+//   walk(tour, i, j, pace = 1) -> hours from the point i to j (also back), by DIN 33466 as »Umik pred nevihto« (pure);  pace 1.2 = a fifth faster
+//        4 km/h on the flat, 300 m up or 500 m down an hour; the longer of the two and half of the other. Descents take time too: without them the hour to turn back was too late
 //   steps(tour, i, j) -> [hours after the start of every point between] (pure)
 import { btn, row, h, keeper, num } from "/shared/modkit.js";
 import { wgs84ToD96 } from "/shared/coords.js";
 
-const MOST = 1500, KMH = 4.5, UP = 600;
+const MOST = 1500, KMH = 4, UP = 300, DOWN = 500;
 const flat = (a, b) => Math.hypot((b[0] - a[0]) * 111320, (b[1] - a[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
 export function even(line, most = MOST) {
   const s = [0]; for (let i = 1; i < line.length; i++) s.push(s[i - 1] + flat(line[i - 1], line[i])); const long = s.at(-1), n = Math.max(1, Math.min(most - 1, Math.ceil(long / 20))), out = []; let k = 0;
@@ -26,7 +27,7 @@ export function make(name, line, z) {
   return { name, line, pts: line.map(([a, b]) => { const p = wgs84ToD96(a, b); return [p.e, p.n]; }), s, h: soft, long: s.at(-1), up, down, gaps: g.filter((v) => v === null).length / g.length };
 }
 export function steps(t, i, j, pace = 1) {
-  const out = [0], d = j >= i ? 1 : -1; let x = 0; for (let k = i; k !== j; k += d) { const up = t.h[k + d] === null || t.h[k] === null ? 0 : Math.max(0, t.h[k + d] - t.h[k]); x += (Math.abs(t.s[k + d] - t.s[k]) / 1000 / KMH + up / UP) / pace; out.push(x); } return out;
+  const out = [0], d = j >= i ? 1 : -1; let x = 0; for (let k = i; k !== j; k += d) { const dh = t.h[k + d] === null || t.h[k] === null ? 0 : t.h[k + d] - t.h[k], flat = Math.abs(t.s[k + d] - t.s[k]) / 1000 / KMH, steep = dh > 0 ? dh / UP : -dh / DOWN; x += (Math.max(flat, steep) + Math.min(flat, steep) / 2) / pace; out.push(x); } return out;
 }
 export const walk = (t, i, j, pace = 1) => steps(t, i, j, pace).at(-1);
 export async function askWay(view, places) {
