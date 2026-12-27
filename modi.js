@@ -1,6 +1,6 @@
 // The library of mods: a click shows the whole mod. ?vrsta=, ?mod= and ?isci= can be linked to.
-import { IME } from "./vrste.js?v=7c24b1a9de";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=7c24b1a9de";
+import { IME } from "./vrste.js?v=1b7c4ef505";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=1b7c4ef505";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
 let by = new Map(), list = null;
 

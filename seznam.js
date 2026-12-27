@@ -5,8 +5,8 @@
 //   things(mod, link(mod) -> <a>) -> [elements]: the objects in the mod with their pictures (»Predmeti 3D«), [] for every other mod
 //   browse({mods, item(mod) -> <li>, page?}) -> {draw(), show(mod): the mod is in the list drawn now, remember(id?): the address of the page says the search and the open mod}
 //        needs #isci, #filtri, #koliko, #modi, #vec on the page;  ?vrsta= and ?isci= are read
-import { framed } from "./modframe.js?v=7c24b1a9de";
-import { VRSTE, IME } from "./vrste.js?v=7c24b1a9de";
+import { framed } from "./modframe.js?v=1b7c4ef505";
+import { VRSTE, IME } from "./vrste.js?v=1b7c4ef505";
 export const $ = (id) => document.getElementById(id);
 export const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ");

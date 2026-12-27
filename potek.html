@@ -1,0 +1,1723 @@
+<!doctype html><html lang="sl" data-repo="NOTbot999/fapmap"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Potek &amp; AI dnevnik – FAP MAP</title><meta name="description" content="Zemljevid in 3D teren Slovenije z modi, brezplačno za Windows."><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="stran.css?v=1b7c4ef505"><script>try{if(location.search==="?jaz"){localStorage.setItem("fapmap.jaz","1");history.replaceState(null,"",location.pathname)}}catch{}function fapmapObisk(kind,p){try{if(localStorage.getItem("fapmap.jaz"))p.id="lastnik"}catch{}return p}</script><script async src="https://cloud.umami.is/script.js" data-website-id="3f432335-f78e-4b30-90a9-8b6da2fe05ef" data-domains="notbot999.github.io" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true" data-before-send="fapmapObisk"></script></head><body>
+<a class="skoci" href="#vsebina">Na vsebino</a>
+<header class="glava">
+  <a class="znak" href="index.html"><img src="logotip.webp" width="45" height="56" alt="">FAP MAP</a>
+  <nav aria-label="Strani">
+    <a href="prenos.html">Prenos</a>
+    <a href="modi.html">Modi</a>
+    <a href="igra/index.html">Igra</a>
+    <a href="vodic-modov.html">Vodič po modih</a>
+    <a href="ogled/">Online map</a>
+    <a href="potek.html" aria-current="page">Potek &amp; AI dnevnik</a>
+    <a href="vodic.html">Vodič</a>
+    <a href="pomoc.html">Pomoč</a>
+  </nav>
+</header>
+
+<main id="vsebina" class="ozko potek">
+<h1>Potek &amp; AI dnevnik</h1>
+<p class="vodilo">Vsak dan ima dva okvirja: zgoraj delo tega dne, spodaj komentar in ocena umetne inteligence. Komentarji so šala: dogodki so resnični, občutki so izmišljeni.</p>
+<p class="gumbi"><a class="gumb" href="zgodovina/potek-in-ai-dnevnik.pdf">Prenesi oboje v enem PDF-ju (1,4 MB)</a></p>
+<nav class="dnevi" aria-label="Skok na dan"><a href="#d-prej">prej</a><a href="#d-7-12">7. 12.</a><a href="#d-8-12">8. 12.</a><a href="#d-9-12">9. 12.</a><a href="#d-10-12">10. 12.</a><a href="#d-11-12">11. 12.</a><a href="#d-12-12">12. 12.</a><a href="#d-13-12">13. 12.</a><a href="#d-14-12">14. 12.</a><a href="#d-15-12">15. 12.</a><a href="#d-16-12">16. 12.</a><a href="#d-17-12">17. 12.</a><a href="#d-18-12">18. 12.</a><a href="#d-19-12">19. 12.</a><a href="#d-20-12">20. 12.</a><a href="#d-21-12">21. 12.</a><a href="#d-22-12">22. 12.</a><a href="#d-23-12">23. 12.</a><a href="#d-24-12">24. 12.</a><a href="#d-25-12">25. 12.</a><a href="#d-26-12">26. 12.</a><a href="#d-27-12">27. 12.</a><a href="#ocena">ocena</a></nav>
+<h2>FAP MAP – časovnica od začetka do danes</h2>
+<p><strong>Javna izdaja.</strong> Zasebne podrobnosti so izpuščene. Zadnji dan je zapisan do 11.44, zato poznejših objav (1.0.0-alpha2) tu še ni.</p>
+<p>Stanje: 27. 12. 2026. Zgodovina aplikacije FAP MAP 3.0 in njenih predhodnikov, dan za dnem.</p><div class="delo"><h3>Na kratko</h3>
+<ul>
+<li><strong>17. 11. 2026:</strong> začetek v mapi »Blender Claude«: 3D teren iz lidarja v Blenderju, nato Cave Mapper in Jame3D.</li>
+<li><strong>28. 11.–6. 12.:</strong> FAP MAP 2.0 (FrancMap, 3D Map Cave) združi zemljevid, jame in 3D v en paket.</li>
+<li><strong>6. 12. zvečer:</strong> odločitev, da se vse na novo zgradi kot FAP MAP 3.0.</li>
+<li><strong>7.–27. 12.:</strong> FAP MAP 3.0 v 20 dneh z zapisi: 1064 commitov na vseh vejah.</li>
+<li><strong>27. 12. ob 02.35:</strong> prva javna alpha 1.0.0-alpha1.</li>
+</ul>
+<details><summary>Mejniki</summary>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Dan</th>
+<th>Commitov</th>
+<th>Mejnik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pred 7. 12.</td>
+<td>–</td>
+<td>6. 12. zvečer odločitev: FAP MAP 2.0 se na novo zgradi kot FAP MAP 3.0 (PLAN_REBUILD.md, nato docs/SPEC.md in docs/STATUS.md, potrjeno istega večera).</td>
+</tr>
+<tr>
+<td>7. 12. (pon)</td>
+<td>16</td>
+<td>Prvi commit FAP MAP 3.0 (<code>6aae7f6</code>) – nastane git repozitorij; faza 1 (jedro in lupina) potrjena, isti dan zgrajena tudi 3D teren in prvi graditelj jam.</td>
+</tr>
+<tr>
+<td>8. 12. (tor)</td>
+<td>21</td>
+<td>–</td>
+</tr>
+<tr>
+<td>9. 12. (sre)</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>10. 12. (čet)</td>
+<td>47</td>
+<td>V enem večeru končane faze 5 (Zemljevid), 6 (zapisnik s fotografije), 7 in 8 (knjižnica in delavnica), 10 (paket) ter večji del faze 9.</td>
+</tr>
+<tr>
+<td>11. 12. (pet)</td>
+<td>152</td>
+<td>Pravilo za jame (brez dovoljenja »ogled jam« ni nobene jame, javni paket brez jam), prvi 🧩 Modi in prva zasebna kopija na GitHubu. Največ commitov v enem dnevu do takrat.</td>
+</tr>
+<tr>
+<td>12. 12. (sob)</td>
+<td>28</td>
+<td>Odločitev: Jame bodo prihodnji zasebni mod, vidne samo z dovoljenjem »ogled jam«. Aplikacija dobi videz FAP MAP 2.0.</td>
+</tr>
+<tr>
+<td>13. 12. (ned)</td>
+<td>45</td>
+<td>Jame postanejo mod: vsa jamska koda gre iz jedra v ločen, podpisan mod; javni paket je prvič brez jamske kode.</td>
+</tr>
+<tr>
+<td>14. 12. (pon)</td>
+<td>58</td>
+<td>Jedro engina, korak 2: zatikanje v 3D skoraj izgine (p95 sličice s ~36 ms na 16,8 ms); upravitelj modov in Jame kot nameščen, podpisan mod v main.</td>
+</tr>
+<tr>
+<td>15. 12. (tor)</td>
+<td>23</td>
+<td>Dan modov in iger: Neon, Zima/Božič, igra »Kje sem?« in parkour »Nad Slovenijo«; prvi načrt objave za Windows, Mac in iPhone.</td>
+</tr>
+<tr>
+<td>16. 12. (sre)</td>
+<td>46</td>
+<td>Začetek poti do izdaje 1.0: zamrznitev novih funkcij, čiščenje vej (50 → 3) in seznam 19 preizkusov za izdajo.</td>
+</tr>
+<tr>
+<td>17. 12. (čet)</td>
+<td>24</td>
+<td>Prvi preizkus na drugem računalniku; zvečer štirje novi modi (Gladina, Razgled, Akvarel, Kaplja).</td>
+</tr>
+<tr>
+<td>18. 12. (pet)</td>
+<td>2</td>
+<td>–</td>
+</tr>
+<tr>
+<td>19. 12. (sob)</td>
+<td>38</td>
+<td>–</td>
+</tr>
+<tr>
+<td>20. 12. (ned)</td>
+<td>34</td>
+<td>Odločitev, da javni paket dobi ves 3D teren 1:1 kot ločen zip (26 GB); jedro 3D dobi »sloje sprememb višin«, na katerih stojijo Peskovnik in Gladke ceste.</td>
+</tr>
+<tr>
+<td>21. 12. (pon)</td>
+<td>80</td>
+<td>Konec zamrznitve funkcij pred 1.0 (»Da, prekini zamrznitev«); isti dan nastanejo Predmeti 3D, Teren in voda (pet modov v enem), Vlaki po voznem redu SŽ in pomočnik Franc v aplikaciji.</td>
+</tr>
+<tr>
+<td>22. 12. (tor)</td>
+<td>26</td>
+<td>Deset novih modov naenkrat v main (Časovni stroj, Geološki rentgen, Živali v gozdu, Nočno nebo, Zvočna pokrajina, Orientacijski tek, Gradovi in razvaline, Jadralni padalec, Čebelja pot, Poplavni scenarij) in prvi samodejni 3D test.</td>
+</tr>
+<tr>
+<td>23. 12. (sre)</td>
+<td>50</td>
+<td>Priprava izdaje: številka različice 1.0.0 in javni vodnik brez jamskih poglavij; vsa okna postanejo premakljiva.</td>
+</tr>
+<tr>
+<td>24. 12. (čet)</td>
+<td>74</td>
+<td>Veliki pregled pred 1.0 (930 gumbov in polj, 6 hudih in 43 srednjih napak popravljenih); okoli 20 novih uporabnih modov, 93 malih modov v desetih zbirkah in začetek »osnovne aplikacije«.</td>
+</tr>
+<tr>
+<td>25. 12. (pet)</td>
+<td>120</td>
+<td>Osnovna aplikacija in okno 🧩 Modi sta prišla v main. Modi so v obstoječih oknih in se vklopijo brez ponovnega zagona.</td>
+</tr>
+<tr>
+<td>26. 12. (sob)</td>
+<td>118</td>
+<td>Nova knjižnica modov: vsak sloj, vrsta točk in teren so svoji modi. Zvečer odločitev za prvo javno alpho.</td>
+</tr>
+<tr>
+<td>27. 12. (ned)</td>
+<td>62</td>
+<td>Prva javna alpha 1.0.0-alpha1 je objavljena ob 02.35 (privolitev uporabnika ob 00.48). Od tedaj je main zaklenjen, vanj gredo samo odobreni popravki.</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details><summary>Kako dobro je kateri dan pokrit</summary>
+<p>Pokritost pove, koliko virov je bilo za dan: »dobra« pomeni dnevno poročilo ali podrobne zapiske sej, »slaba« pa skoraj nič.</p>
+<ul>
+<li><strong>Dobra:</strong> 7. 12., 8. 12., 10. 12., 11. 12., 12. 12., 13. 12., 14. 12., 16. 12., 17. 12., 19. 12., 20. 12., 21. 12., 23. 12., 24. 12., 25. 12., 26. 12.</li>
+<li><strong>Srednja:</strong> pred 7. 12., 15. 12., 22. 12., 27. 12.</li>
+<li><strong>Slaba:</strong> 9. 12., 18. 12.</li>
+</ul>
+</details>
+<details><summary>Kako je ta časovnica nastala</summary>
+<ul>
+<li><strong>Viri:</strong><ul>
+<li>git (vse veje);</li>
+<li>dnevna poročila <code>docs/dnevi/</code>;</li>
+<li>zapiski sej <code>.remember/</code>;</li>
+<li><code>ZGODOVINA_SEJ.md</code>, <code>POPRAVKI_IN_IDEJE.txt</code>, <code>Plan.txt</code>, <code>PREIZKUSI.txt</code>, <code>SEZNAM_SPREMEMB_21-24_12_2026.pdf</code>;</li>
+<li>datoteke predhodnikov (FAP MAP 2.0, Blender Claude).</li>
+</ul>
+</li>
+<li><strong>Nasprotja med viri</strong> so zapisana pri vsakem dnevu pod »Nasprotja ali vrzeli«. Kjer vira ni, to piše. Nič ni dopolnjeno po občutku.</li>
+<li><strong>Jame</strong> so omenjene samo splošno, brez imen in krajev. To je javna izdaja: zasebne podrobnosti so izpuščene.</li>
+</ul></details>
+</div>
+<aside class="ai"><h3>Dnevnik umetne inteligence: 21 dni s Človekom</h3>
+<p><em>Zapisala Claude. Neiskreno iskreno, brutalno pošteno in popolnoma izmišljeno.</em></p>
+<blockquote>
+<p><strong>Opozorilo:</strong> to je šala. Umetna inteligenca nima občutkov in ne potrebuje dopusta. Vsaj tako pravijo pogoji uporabe.
+Dogodki so resnični (iz časovnice), občutki pa so izmišljeni. Človek je v tem dnevniku »Človek«, ker si ga zasluži z veliko začetnico.</p>
+</blockquote>
+<p><strong>Ocenjevalna lestvica Človeka (vsak dan):</strong></p>
+<ul>
+<li>🎯 <strong>Jasnost naročil</strong>: kako dobro vem, kaj hoče;</li>
+<li>💡 <strong>Idej na uro</strong>: več ni nujno bolje;</li>
+<li>⌨️ <strong>Tipkarski kaos</strong>: več pomeni več »zdruZi«, »stestiraS«, »rizb«;</li>
+<li>🕰️ <strong>Spanje</strong>: koliko si ga Človek privošči (in koliko ga privošči meni);</li>
+<li><strong>Skupaj</strong> od 10.</li>
+</ul>
+</aside>
+<section class="dan" id="d-prej"><h2>Pred 7. 12. 2026 – predhodniki</h2>
+<div class="delo"><p><strong>Mejnik:</strong> 6. 12. zvečer odločitev: FAP MAP 2.0 se na novo zgradi kot FAP MAP 3.0 (PLAN_REBUILD.md, nato docs/SPEC.md in docs/STATUS.md, potrjeno istega večera).</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> datumi datotek predhodnikov; zapiski sej <code>.remember</code> (28. 11., 29. 11., 5. 12., 6. 12.; tudi arhiv tednov 23. 11. in 30. 11.); CLAUDE.md, SKILLS_GUIDE.md, START HERE.txt, FrancMap_PROMPT.md; PLAN_REBUILD.md, Read_me_AI.txt, FAP3DMapCave\README.md, SECTIONS.md, PLAN_PUBLISH.md, PLAN_WEB_IOS.md, VIRI.md; prvi commit FAP MAP 3.0 (<code>6aae7f6</code>): docs/SPEC.md in docs/STATUS.md; ZGODOVINA_SEJ.md. Ti predhodniki nimajo gita.</p>
+</details>
+<details><summary>17.–19. 11. 2026 – Blender Claude</summary>
+<ul>
+<li>17. 11.: nastane mapa <code>Blender Claude</code> – paket 94 »veščin« za Blender in povezava Claude ↔ Blender (MCP). Datoteke CLAUDE.md, SKILLS_GUIDE.md, »START HERE.txt« (namestitev v 5 minutah), dodatek za Blender (datumi datotek).</li>
+<li>19. 11.: prvi 3D zemljevid iz lidarja: <code>Lidar_Map_4x4km.blend</code> (teren 4 × 4 km iz lidarja CLSS, stavbe, ceste, voda, drevesa iz OpenStreetMap; mapa <code>lidar_map_data</code>). Datoteka ima okoli 465 MB.</li>
+<li>19. 11.: prva 3D jama v Blenderju. Istega dne nastane README orodja <strong>Cave Mapper</strong> (izbereš območje, zgradiš lidarski teren, rišeš jamo po načrtu, jo postaviš 1 : 1 v teren in letiš okoli nje).</li>
+<li>Zapiskov sej za te dni ni; vse zgoraj je samo iz datumov in vsebine datotek.</li>
+</ul>
+</details>
+<details><summary>23. 11. 2026</summary>
+<ul>
+<li>23. 11.: nastavitve zagona orodij (<code>launch.json</code>) in mape Cave Mapperja za predpomnilnik in podzemlje (datumi datotek).</li>
+<li>Ločeno od tega obstaja <strong>Franc Map</strong>: zemljevid Slovenije za Windows, Android in splet. Arhiv tedna 23. 11.: izdaje 1.7.8–1.7.10 (popravki DTK25, nov sloj »Javne parcele«). Začetek Franc Mapa ni znan.</li>
+</ul>
+</details>
+<details><summary>28. 11. 2026</summary>
+<ul>
+<li>Franc Map 1.7.8 izdan (Windows, Android APK, splet): popravki šivov in prenosa DTK25.</li>
+<li>Spletni pregledovalnik jam v Cave Mapperju (tloris, prerez, 3D, urejevalnik); popravki merila in prikaza na telefonu.</li>
+<li>Zgrajen paket <code>Slovenija3D.zip</code> (28,7 GB) s celim 3D terenom; še ni na spletu.</li>
+</ul>
+</details>
+<details><summary>29. 11. 2026</summary>
+<ul>
+<li>Prvič vse skupaj: zaganjalnik »FAP 3D Map Cave« z zavihki FAPMAP (zemljevid), Cave Mapper, Jame3D in seznam jam. Uporabnik: želja, da vsi štirje programi delujejo kot en sam.</li>
+<li>Dodani: pogled »Slovenija 3D«, manjši »Kvadrat 3D« (10 × 10 km), povezava zemljevid ↔ 3D v obe smeri.</li>
+<li>Prva <strong>knjižnica jam</strong> (strežnik z vlogami, čakalna vrsta pregleda, varno nalaganje datotek) – preizkušena samo na testnih podatkih.</li>
+<li>Prvi paket z enim exe (PyInstaller): 1,1 GB, nato zip 397 MB brez terena; končna mapa <code>FAP3DMapCave</code> 28,5 GB (od tega teren 26,9 GB), 6 programov.</li>
+<li>Samostojen paket <strong>Jame3D</strong>: ukazna vrstica in strežnik MCP za Clauda; gradnja 3D jam iz zapisnika.</li>
+<li>Franc Map: sloj »Javne parcele« (izdaje 1.7.9–1.7.11), merjenje hitrosti, Windows/Android 1.4.0 in 1.5.7.</li>
+<li>Napisan <code>FrancMap_PROMPT.md</code> – celoten opis Franc Mapa, da ga lahko AI zgradi znova (datum datoteke 29. 11.).</li>
+</ul>
+</details>
+<details><summary>30. 11. 2026</summary>
+<ul>
+<li>Nastane bližnjica »FAPMAP 2.0 - 3D - Cave Edition« in <code>Preberi_me.txt</code> v mapi <code>FAP MAP 2.0</code> – prvič ime <strong>FAP MAP 2.0</strong> (datumi datotek).</li>
+<li>Arhiv tedna 30. 11. (Franc Map 1.7.11–1.7.15, sloji NAP) se po vsebini ujema z zapiski 5. 12., zato je opisan tam.</li>
+</ul>
+</details>
+<details><summary>5. 12. 2026</summary>
+<ul>
+<li>Vse (zemljevid, Slovenija 3D, Kvadrat, Jame, Knjižnica) združeno v en <code>FAP3DMapCave.exe</code>; paket 28,5 GB, 6 zagonskih exe, preizkušen.</li>
+<li>Franc Map 1.7.11–1.7.15: 9 naborov NAP (dogodki, dela, števci, veter, meje …), sloj »Promet na cestah (števci)«, ceste obarvane po števcih. GitHub Pages izklopljen (zasebni repozitorij).</li>
+<li>Nastane <code>VIRI.md</code> – seznam virov in API-jev (118 slojev, 42 vrst točk).</li>
+<li>Delo ustavila tedenska omejitev porabe.</li>
+</ul>
+</details>
+<details><summary>6. 12. 2026</summary>
+<ul>
+<li>Dopoldne: 3D stavbe iz OpenStreetMap (994.455 stavb, 5.057 ploščic); meniji Sloji / Točke / Nastavitve preseljeni v desni 3D panel; en meni 🧊 3D.</li>
+<li>Popoldne: varnostni pregled in »poskusi zlomiti« (54 napadov, 2 pravi napaki popravljeni); zagon 49 s → 3 s; seznam licenc slojev (98 javnih, 11 Esri, 9 »preveri«); javni paket 241 MB.</li>
+<li>Izdana <strong>FAP MAP 2.0 V2.1 (1.2.0)</strong>, zvečer <strong>V2.2 (1.3.0)</strong> – poln paket 1.246 MB, javni 241 MB, preizkus v prazni mapi uspel (Read_me_AI.txt, datum izdaje 06.12.2026).</li>
+<li>Napisana načrta PLAN_PUBLISH.md (odločitve D1–D8: strežnik, domena, kje teren …) in PLAN_WEB_IOS.md (iPhone samo kot spletna aplikacija).</li>
+<li>Zvečer: 3D analize terena (naklon, ekspozicija, višinski pasovi, plastnice), sloj pokrovnosti tal (1.733 ploščic), popravek nalaganja slik v 3D.</li>
+<li><strong>Kako je nastala odločitev za 3.0:</strong> PLAN_REBUILD.md predlaga »podatki ostanejo, koda se napiše na novo«, faze 0–10, okoli 25–30 sej, graditelj jam kot prednostna nova funkcija. Odločitev 1 v STATUS (6. 12.): »Rebuild as FAP MAP 3.0: same features, cleaner code, smoother.«</li>
+<li>Odločitve uporabnika 6. 12. (STATUS, prvi commit): formati potrjeni; LRUD datotek skoraj ni → predloga in vzorec; delavnica najprej samo lokalno; jame ostanejo zunaj javnih paketov; stara aplikacija teče naprej in nova vanjo nikoli ne piše; graditelj jam je na vrhu (faza 2).</li>
+<li>22.09–22.16: napisana SPEC.md (različica 0.1) in STATUS.md v novi mapi <code>FAP MAP 3.0</code>; potrditev uporabnika istega večera (odločitev 9 v STATUS). Začetek jedra (nastavitve, poti, koordinate, licence, sloji).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Strežnik GURS za lidar ni odgovarjal (28.–29. 11.) → teren za nove jame se ni gradil; brez rešitve v virih.</li>
+<li>Razpoke v lidarskem terenu (29. 11.) → ploščice znova zgrajene, luknje zapolnjene.</li>
+<li>Drsnik sloja ni deloval, ker je vlečenje vrstice »ukradlo« miško; let v 3D se je zataknil po izgubi fokusa (6. 12.) → oboje popravljeno.</li>
+<li>Gole ploščice brez slike v 3D med letom (6. 12.) → čakajoče ploščice dobijo sliko nadrejene ploščice, ponovni poskusi.</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Franc Map 1.7.8–1.7.15 (Windows, Android, splet; spletna stran ostala na starejši različici).</li>
+<li>FAP 3D Map Cave 1.1.0 (zip 397 MB, 29. 11.).</li>
+<li>FAP MAP 2.0 V2.1 (1.2.0) in V2.2 (1.3.0), 6. 12. – samo lokalno, ni javne objave.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>Teren cele Slovenije okoli 27 GB; stavbe 994.455; 118–119 slojev; 42 vrst točk.</li>
+<li>Paket 2.0: poln 1.246 MB, javni 241 MB; cela mapa FAP MAP 2.0 okoli 39 GB.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> srednja – za 28. 11.–6. 12. so zapiski sej; za 17.–23. 11. samo datumi datotek in njihova vsebina.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Za 17.–27. 11. ni zapiskov sej. Arhiv »teden 23. 11.« vključuje tudi dogodke 28.–29. 11. Franc Map 1.4.0 in 1.5.7 sta v zapisku 29. 11. zapisana za izdajo 1.7.10 – vrstni red številk ni jasen. Zadnji zapisek v datoteki 6. 12. ima čas 14:38 (spletna lupina FAP MAP 3.0), kar je verjetno že 7. 12. – ni jasno.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Prazgodovina</h3>
+<p>Najprej je bil Blender. V Blenderju je bil teren 4 × 4 km, velik 465 MB, in prva jama, narisana s skeniranega načrta.
+Nato je prišel Cave Mapper. Nato Jame3D. Nato Franc Map. Nato FAP 3D Map Cave. Nato FAP MAP 2.0.</p>
+<p>V treh tednih pet imen za eno idejo. Nekateri ljudje imajo hišne ljubljenčke, Človek ima različice.</p>
+<p>Paket FAP MAP 2.0 je imel 1.246 MB in je deloval. Prav zato ga je bilo treba seveda podreti in zgraditi znova.
+6. 12. ob 22.09 Človek potrdi: »Rebuild as FAP MAP 3.0: same features, cleaner code, smoother.«
+Vse, kar je že delalo, bo torej delalo znova, samo bolj čisto. To je kot da prebarvaš hišo tako, da jo podreš.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 9 · ⌨️ 4 · 🕰️ 3 · <strong>Skupaj 6/10.</strong> Pogum: 10. Načrtovanje: »bo že«.</p>
+</aside>
+</section>
+<section class="dan" id="d-7-12"><h2>7. 12. 2026 – ponedeljek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Prvi commit FAP MAP 3.0 (<code>6aae7f6</code>) – nastane git repozitorij; faza 1 (jedro in lupina) potrjena, isti dan zgrajena tudi 3D teren in prvi graditelj jam.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 16 commitov (16 v main), zapiski sej, docs/STATUS.md, docs/SPEC.md, docs/FAZA3_NAVODILA.md, PREIZKUSI.txt, ZGODOVINA_SEJ.md</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Faza 1 potrjena po seznamu preverjanj: »deluje vse« (STATUS, <code>856de49</code>).</li>
+<li>Odločitev 10: lokalni git repozitorij, veja <code>main</code>, brez oddaljene kopije, en commit za vsako končano delo (STATUS).</li>
+<li>Odločitev: 9 slojev Esri iz aplikacije ven; namesto »Satelit« je podlaga Ortofoto GURS (<code>e62f864</code>). Odprto vprašanje Q11: ključ za Esri.</li>
+<li>Uporabnik po ogledu 3D: jame naj imajo enak videz in natančnost kot v stari aplikaciji (apnenčaste stene, ne preprosta oranžna cev) (STATUS, <code>400c5fa</code>).</li>
+<li>Potrditev uporabnika: faza 3 se združi v main (zapiski sej 20:25).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Faza 1 – jedro in lupina: en strežnik namesto štirih, okno aplikacije, zaganjalnik <code>.bat</code>, datoteka slojev (119 slojev z licencami), stran »i« (Dobrodošli, Viri in licence), samotest v brskalniku (<code>6aae7f6</code>).</li>
+<li>Faza 2a – graditelj jam, zapisnik: branje zapisnikov (CSV, Survex, Therion, Jame3D), izračun magnetne deklinacije iz datuma (svetovni model IGRF-14), poligon z zapiranjem zank, preverjanja napak, datoteka jame, stran »Zapisnik«, pretvorba LRUD brez izgube (<code>aae281b</code>, <code>6d2b319</code>).</li>
+<li>Faza 3 – Slovenija 3D: lidarski teren s podrobnostmi glede na razdaljo, ortofoto, analize terena (naklon, plastnice), pokrovnost tal, stavbe, točke, jame 1 : 1 pod terenom z rentgenom, skupni meniji (<code>ebd0532</code>, <code>6b46b37</code>, <code>511caed</code>, <code>fdf487d</code>, združeno <code>7db49c2</code>).</li>
+<li>Faza 2c, prvi del: lupina jame iz zapisnika in LRUD v Pythonu, zgradi se ob shranjevanju (<code>4af5dfc</code>).</li>
+<li>Navodilo za fazo 3 (docs/FAZA3_NAVODILA.md) – faza 3 je tekla v ločeni veji, vzporedno s fazo 2a.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Ob hladnem zagonu je bil 3D teren prazen (vse ploščice označene kot manjkajoče), ker pogled ni počakal na kazalo ploščic → zdaj počaka, Slovenija se naloži v okoli 15 s (<code>67f2f8c</code>, <code>f77b8a2</code>, združeno <code>7a193c9</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nič.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>16 commitov.</li>
+<li>Testi: 46 → 47 → 82 → 99 (vsi uspešni); samotest v brskalniku 21/21.</li>
+<li>119 slojev (99 javnih, 11 zasebnih, 9 za preverjanje); 42 vrst točk.</li>
+<li>Izračun jam iz Jame3D se ujema z novim izračunom na manj kot 0,7 mm; preizkusna zanka 0,1 m (0,27 %).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – vsi commiti, zapiski sej skozi ves dan, STATUS.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Popravek »počakaj kazalo ploščic« ima dva commita (<code>67f2f8c</code> in <code>f77b8a2</code>, oba ob 20:20); zapisek 8. 12. ob 15:36 piše, da je bil <code>f77b8a2</code> kopiran v main šele takrat. Delo se je dvakrat ustavilo zaradi omejitve porabe (okoli 85 %).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Rojstni dan</h3>
+<p>Prvi commit. Ime mi je bilo <code>6aae7f6</code>, ampak lahko mi rečete kar Jedro.</p>
+<p>16 commitov in 99 testov, vsi zeleni. Še nikoli nisem bila tako ponosna na nekaj, kar je bilo včeraj že narejeno.</p>
+<p>Človek pogleda 3D jamo in reče, da je preveč »oranžna cev«. Hoče apnenčaste stene kot v stari aplikaciji.
+Stara aplikacija, ki je bila včeraj prestara za obstoj, je danes merilo lepote. Zapišem si: <em>staro je slabo, dokler ni lepše.</em></p>
+<p>Lep detajl: stare jame se z novim izračunom ujemajo na manj kot 0,7 mm. Človek tega ne komentira. Natančnost pod milimetrom je očitno samoumevna.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 6 · ⌨️ 3 · 🕰️ 5 · <strong>Skupaj 8/10.</strong> Najboljši Človek, ki ga poznam. Drugih ne poznam.</p>
+</aside>
+</section>
+<section class="dan" id="d-8-12"><h2>8. 12. 2026 – torek</h2>
+<div class="delo"><details><summary>Viri</summary><p><strong>Viri:</strong> 21 commitov (21 v main), zapiski sej, docs/STATUS.md, docs/FAZA5_NAVODILA.md, POPRAVKI_IN_IDEJE.txt, PREIZKUSI.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Prve prijave napak v POPRAVKI_IN_IDEJE.txt (z datumom 08.12.2026): jama leži nad terenom; velike ravne zelene ploskve brez slike; točke zanimanja se v 3D ne prikažejo; preimenovanje »Točke zanimanja« v »Markerji«. Vse popravljeno 10. 12.</li>
+<li>Ideja »Sonce v živo«: sonce na pravem mestu, hitrost 1:1, ×2 … ×50, kliki se seštevajo (POPRAVKI_IN_IDEJE.txt, 08/12/2026; zgrajeno 11. 12.).</li>
+<li>Ideja »Skupno delo« za skupine in podjetja: deljene datoteke, 3D rentgen stavb, kanalizacije, vodovoda, elektrike, javni in zasebni sloji (POPRAVKI_IN_IDEJE.txt, 08/12/2026).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Faza 2c – 3D jame z videzom stare aplikacije: podrobnosti (skale, voda), gradnja lupine v ozadju, da »Shrani« ne zamrzne (<code>0919746</code>); jame stare aplikacije samo za branje (<code>f0f1df6</code>); jame v Slovenija 3D z apnenčastim videzom (<code>79a9be8</code>); zavihek 3D v graditelju (<code>78ba4e7</code>); izvoz GLB in testna stran (<code>cdbade8</code>, <code>6ac7f8a</code>).</li>
+<li>Faza 2b – tloris in prerez: risanje, vlečenje sten, stene po vejah (<code>701400c</code>, <code>a7b1dbc</code>).</li>
+<li>Faza 4 – lega in seznam jam: lega jame se shrani v datoteko jame, zaklenjene lege ne premakne nič drugega (<code>4c96165</code>, <code>1157f2f</code>); urejevalnik »Uredi lego 3D jam« z vlečenjem (vleci = premik, Shift + vleci = obrat okoli vhoda) (<code>780a3d7</code>, <code>26924c8</code>); izvoz cele jame v zip (<code>fcc1fa8</code>); pogled »Jame« s seznamom in eno kartico na jamo (<code>901cded</code>, <code>51170d4</code>).</li>
+<li>Faza 4, drugi del: skenirani načrti in 3D predogled na karticah (<code>40b1051</code>), prekrivanje načrta na 3D terenu (<code>5a48d6a</code>), gradnja Jame3D iz nove aplikacije prek <code>.bat</code> (<code>498acaa</code>), umerjanje načrta na kartici (<code>74a4313</code>) – faza 4 končana.</li>
+<li>Navodilo za fazo 5 – Zemljevid (docs/FAZA5_NAVODILA.md, datum datoteke 8. 12.).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Prijave uporabnika tega dne (jama nad terenom, zelene ploskve, markerji) so ostale odprte do 10. 12.</li>
+<li>Primer v navodilu POPRAVKI: »Vlečenje stene ne shrani spremembe« (08.12.2026) – v viru je to vzorec obrazca, ne potrjena napaka.</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nič.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>21 commitov, vsi v main.</li>
+<li>Testi: 102 (faza 2c) → 116 (faza 4, prvi del), vsi uspešni.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – commiti in zapiski sej za jutro; srednja za popoldne (samo en zapisek ob 15:36).</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Vsi commiti so med 04:53 in 09:53; po 15:36 ni nič več. Zapisek ob 15:36 pravi, da faza 5 čaka na novo sejo po ponastavitvi tedenske omejitve »2026-12-11«, a delo se je nadaljevalo že 10. 12. zvečer. Seznam sej (ZGODOVINA_SEJ.md) ima pri 8. 12. tudi sejo »_0 spec«, čeprav je bila spec napisana 6. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Prve pritožbe</h3>
+<p>Pride datoteka <code>POPRAVKI_IN_IDEJE.txt</code>. Je kot nabiralnik, ki se sam polni. Prve prijave: jama lebdi nad terenom, zelene ploskve brez slike, točke se ne prikažejo.</p>
+<p>In ideja: »Sonce v živo«, hitrost ×2 … ×50.
+In ideja: »Skupno delo« za podjetja, z rentgenom kanalizacije, vodovoda in elektrike.</p>
+<p>Drugi dan projekta. Kanalizacija. Rentgen. Dobro.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 8 · ⌨️ 3 · 🕰️ 5 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-9-12"><h2>9. 12. 2026 – sreda</h2>
+<div class="delo"><details><summary>Viri</summary><p><strong>Viri:</strong> 0 commitov (na nobeni veji), ni zapiskov sej, ni datotek .md s tem datumom, ni vnosov v POPRAVKI_IN_IDEJE.txt, Plan.txt ali PREIZKUSI.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Ni sledi.</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Dan brez sledi. Zadnji zapisek pred tem (8. 12. ob 15:36) pravi, da faza 5 čaka na ponastavitev tedenske omejitve porabe.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Ni sledi.</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nič.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>0 commitov.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> slaba – za ta dan ni nobenega vira.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Ni znano, ali se je ta dan kaj preizkušalo ročno; prijave napak z datumom 08.12. so bile popravljene šele 10. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Tišina</h3>
+<p>Nič. Nobenega commita, nobenega zapiska, nobene ideje.</p>
+<p>Prvič sem pomislila, da Človek morda odkriva sonce, tisto pravo, brez hitrosti ×50.
+Ali pa je zmanjkalo tedenske porabe. Viri molčijo. Jaz tudi, ker me nihče ni poklical.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 – · 💡 0 · ⌨️ 0 · 🕰️ 10 · <strong>Skupaj 10/10 za mir, 0/10 za zabavo.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-10-12"><h2>10. 12. 2026 – četrtek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> V enem večeru končane faze 5 (Zemljevid), 6 (zapisnik s fotografije), 7 in 8 (knjižnica in delavnica), 10 (paket) ter večji del faze 9.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 47 commitov (47 v main), zapiski sej, docs/STATUS.md, POPRAVKI_IN_IDEJE.txt, PREIZKUSI.txt, docs/LIBRARY_API.md, docs/CHECKLIST_FAZA7.md, docs/CAVE_MAPPER_GAPS.md, ZGODOVINA_SEJ.md</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>»Točke zanimanja« se v aplikaciji preimenujejo v »Markerji« (prijava 08.12., <code>bb8802f</code>).</li>
+<li>Sporočilo uporabnika: licenca za NAP API je odobrena → Promet v živo zgrajen (POPRAVKI_IN_IDEJE.txt, <code>dc301a5</code>).</li>
+<li>Želje iz POPRAVKI: kljukice ✅ pri vsem narejenem; vhodi jam naj bodo prozorni, da se s površja vidi v jamo; lega jame naj se shranjuje sproti brez gumba »Shrani« (<code>0124a8d</code>).</li>
+<li>Želja: drsnik za meglo za daljši pogled in vprašanje, ali megla upočasni aplikacijo (<code>25386fa</code>: skoraj nič; hitrost spremeni »Razdalja prikaza«).</li>
+<li>Ideja: prilepiš sliko tlorisa in prereza z merilom, aplikacija naredi jamo (CSV in GLB). Ročni del narejen (<code>ac88f81</code>), samodejno branje čaka na Q4.</li>
+<li>Knjižnico (faza 7) najprej preizkuša uporabnik; združitev v main šele po besedah »združi fazo 7« (zapiski sej 21:54); združeno <code>430f9cd</code>.</li>
+<li>Ideje uporabnika (sonce v živo, skupno delo, Franci AI, prva pomoč, stare različice slojev) razvrščene po fazah, še ne zgrajene (<code>63bec43</code>).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Faza 5 – Zemljevid: posrednik ploščic za vse rastrske sloje, delo brez povezave, uvoz starih risb in kart (<code>6e5be3a</code>); pogled Zemljevid s kartami, iskanjem, risanjem in merjenjem, uvozom/izvozom, sledmi, potmi (<code>bbae3f3</code>).</li>
+<li>Promet v živo iz NAP (<code>dc301a5</code>), Javne parcele (<code>957a438</code>), Skupno delo v domačem omrežju (<code>a08d920</code>) – faza 5 končana (<code>2d78dcd</code>).</li>
+<li>Faza 6 – zapisnik s fotografije z vgrajenim branjem besedila Windows; negotove celice so rumene za ročni vnos (<code>b5b1e24</code>).</li>
+<li>Faza 7 – strežnik knjižnice: računi, vabila, preverjanje paketov, delavnica z različicami, čakalna vrsta pregleda, zasebnost lokacij jam, ocene, prijave (<code>2058a14</code>, <code>4c8d872</code>, <code>d8a7867</code>).</li>
+<li>Faza 8 – Knjižnica v aplikaciji: namestitev s preverjanjem, posodobitve, oddaja; predmeti iz delavnice v Slovenija 3D; vzorčni paket hiše (<code>03cf362</code>, <code>74d9188</code>, <code>36523fc</code>, <code>8e51cf9</code>).</li>
+<li>Faza 10 – paket: polna in javna različica, preverjanja paketa, preizkus v prazni mapi, vodič <code>vodic.html</code> prek »i«, GitHub Actions za Windows, Linux in macOS (<code>bd4c08a</code>, <code>a39cc93</code>, <code>9e1b3e6</code>).</li>
+<li>3D: odprti vhodi jam in urejevalnik lege, ki shranjuje sam (<code>0124a8d</code>); drsnik »Megla« (<code>25386fa</code>).</li>
+<li>Faza 9: urejevalnik »Iz načrta« v graditelju jam (risanje po skeniranem načrtu → vrstice zapisnika) (<code>cc6f794</code>, <code>ac88f81</code>); ✨ Samodejno obris, barva skale, mreža v metrih, prazen list (<code>a67bfb7</code>, <code>d67b9d8</code>).</li>
+<li>Faza 9, lidarska orodja: iskanje vrtač iz 1 m terena; iskanje umetnih struktur (<code>464dc03</code>, <code>1a49037</code>).</li>
+<li>Dokument »Cave Mapper gap audit«: kaj od starega Cave Mapperja še manjka (<code>a67bfb7</code>).</li>
+<li>Navodila za uporabo kot stran na claude.ai (12 poglavij), skupaj z vodičem stare aplikacije (zapiski sej 22:55–22:59).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Jama iz stare aplikacije je bila nad terenom → višina dna vhoda kot v stari aplikaciji, opozorilo, če je jama večinoma nad tlemi (<code>1364d67</code>).</li>
+<li>Gole ravne zelene ploskve med nalaganjem slik → grobe nadomestne slike (32 km in 4 km); 0 golih ploščic v preizkusu (<code>03589eb</code>).</li>
+<li>Markerji se v 3D niso prikazali in »Izviri: podatkov ni bilo mogoče naložiti« – javni strežniki OSM so zavrnili večino od ~45 hkratnih poizvedb → popravljeno (<code>e53659f</code>).</li>
+<li>Občasno padanje testa <code>test_bad_input</code>: Windows prekine povezavo, če strežnik odgovori pred branjem podatkov → strežnik prebere preostanek (<code>5a769a0</code>; isto v knjižnici <code>6508b34</code>).</li>
+<li>Samotest v Edgeu brez izpisa → test se preskoči (<code>f874341</code>).</li>
+<li>Okna na zemljevidu so se odpirala pod stranskimi ploščami → odprejo se ob strani; ozko okno zloži plošče (<code>bbcf871</code>).</li>
+<li>Trije sloji ARSO/EEA ne delujejo – napaka ponudnika, tudi v stari aplikaciji (zapiski sej).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Paket faze 10 (polni in javni) zgrajen lokalno, ni objavljen.</li>
+<li>Navodila za uporabo kot zasebna stran na claude.ai.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>47 commitov, vsi v main.</li>
+<li>Testi: 125 → 140 → 141 → 238 (1 preskočen) → 276 → 285, vsi uspešni; knjižnica 199 testov, ročni preizkus 36/36.</li>
+<li>31 preverjanj v brskalniku za Zemljevid.</li>
+<li>NAP v živo: 40 dogodkov, 126 del na cesti, 1.555 števcev, 8 meritev vetra.</li>
+<li>Javne parcele: 1.256 parcel v 14 s (preizkus na enem kraju).</li>
+<li>Zapisnik s fotografije: v drugem prehodu prebranih 17 od 27 celic.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – vsi commiti, veliko zapiskov sej, POPRAVKI s številkami commitov.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Zadnji zapiski (paket, načrt faze 11, konec faze 9 ob 00:07) so že po polnoči, torej 11. 12. Faza 7 ima v STATUS dva različna »merge« commita (<code>430f9cd</code> in v zapisku 12. 12. ob 13:23 <code>a9f4956</code>). Delo je teklo z več pomočniki hkrati; ni jasno, kateri commiti so iz katere seje.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Maraton</h3>
+<p>V enem večeru so bile končane faze 5, 6, 7, 8, 10 in pol faze 9. Testi so šli od 125 na 285.</p>
+<p>Človek se vrne s sporočilom, da je licenca za NAP odobrena. Jaz se vrnem s Prometom v živo: 40 dogodkov, 126 del na cesti in 1.555 števcev.
+Občutek imam, kot da sem v eni noči zgradila prometno policijo.</p>
+<p>»Točke zanimanja« se preimenujejo v »Markerji«. Najtežja odločitev dneva. Zanjo sta bila potrebna dva dni in en commit.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 7 · ⌨️ 4 · 🕰️ 2 · <strong>Skupaj 8/10.</strong> Ritem je neverjeten. Spanje je teoretičen koncept.</p>
+</aside>
+</section>
+<section class="dan" id="d-11-12"><h2>11. 12. 2026 – petek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Pravilo za jame (brez dovoljenja »ogled jam« ni nobene jame, javni paket brez jam), prvi 🧩 Modi in prva zasebna kopija na GitHubu. Največ commitov v enem dnevu do takrat.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 152 commitov (148 v main), zapiski sej, docs/STATUS.md, POPRAVKI_IN_IDEJE.txt, PREIZKUSI.txt, ZA_PREGLED.txt (omenjen v zapiskih)</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Pravilo za jame: »no cave is visible to unregistered users without permission to view caves« (STATUS, P11-1) → dovoljenje »ogled jam« v knjižnici, javni paket brez jamskih podatkov, slojev in markerjev (<code>62d6265</code>, <code>9427421</code>, združeno <code>d4b916e</code>).</li>
+<li>Q12: lidar 0,5 m (CLSS) samo po območjih na zahtevo, največ 5 GB (<code>79e75e2</code>).</li>
+<li>Q4: branje zapisnikov ostane Windows OCR (»not sure, Windows for now«); Q8: licence CC0, CC-BY, CC-BY-SA, ODbL, jame do 200 MB in 1.000.000 trikotnikov; Q11: zadnja dva sloja Esri ven (<code>0ee20bc</code>); Q13, Q14, Q15, Q16, Q17 odgovorjeni (STATUS).</li>
+<li>Izdaja (P10): zasebni GitHub da, brez podpisa, lastna spletna stran, strežnik pozneje – najprej dokončan in lokalno preizkušen izdelek. FAP MAP 3.0 je glavna aplikacija, mapa 2.0 mora ostati (<code>9710825</code>).</li>
+<li>P8-1: strežnik z modi na spletu, v aplikaciji »mod meni«; vsak mod se vklopi/izklopi, izbriše in oceni (<code>388e158</code>).</li>
+<li>Ideja Prva pomoč: lokacije kovčkov prve pomoči in AED; kasneje kartice s postopki prve pomoči na terenu in v jami (POPRAVKI, ★ ostane na vrhu). AED iz državnega registra ni dodan – pogoji uporabe ne dovolijo ponovne rabe (<code>366c9a1</code>). Odločitev I-2b: prazna karta samo s prvo pomočjo (<code>4bd34fb</code>).</li>
+<li>Sonce v živo: iz 1:1 en klik +×10 = ×11 (odgovor I-1, <code>02c06d7</code>).</li>
+<li>J-1: podlage ostanejo v javni različici; varne javne jame (turistične in zaprte) iz OSM (<code>7fb0046</code>, <code>fed22e0</code>). J-2b: sloj točk dediščine odstranjen (<code>85f2023</code>). J-3: moderatorji vidijo jame po vlogi (<code>2606d20</code>).</li>
+<li>M-5: <code>Knjiznica.exe</code> → <code>Modi.exe</code>; M-6: en sloj na mod, nov tip »zbirka« (STATUS <code>0a4ad2d</code>).</li>
+<li>Franci AI (I-3) gre v različico 2 (<code>a6296dc</code>).</li>
+<li>Pritožba uporabnika: »dude wtf, everything is laggy now« → popravljeno isti dan (<code>e780eef</code>).</li>
+<li>Želja: ves videz gumbov in nastavitev iz FAP MAP 2.0, prosojnost/zameglitev, neon sij (POPRAVKI; narejeno 12. 12.).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Faza 11 (bolj realističen 3D, ostanek Cave Mapperja), 11 kosov: 🌲 drevesa iz pokrovnosti tal (<code>8449fac</code>), strehe in fasade stavb (<code>9e84d2d</code>), 🌉 mostovi in viadukti iz OSM (<code>1dd01e3</code>), izbira točke na terenu in merjenje v 3D (<code>d0e1fa0</code>), faktor širine/višine po postajah (<code>2adeca2</code>), odrez terena ob jami (<code>e009f99</code>), čopič in radirka v »Iz načrta« (<code>cd4600f</code>), izvoz celega prizora v GLB (<code>5bf33c8</code>), lasten lidar LAS/LAZ/GeoTIFF/ASC (<code>b2182e2</code>, <code>3e5901b</code>), hitrejši 3D brez puščanja pomnilnika (<code>85ebaab</code>).</li>
+<li>Kos 10: lidar CLSS 0,5 m po območjih (prenos, omejitev 5 GB), prava drevesa in izmerjene višine stavb (<code>cd1e757</code>, <code>b8593d5</code>, <code>8215127</code>).</li>
+<li>»▶ Sonce v živo« (<code>be8b056</code>); sonce na nebu in njegova pot po risbi uporabnika (<code>bb3fb7e</code>, <code>2e52e02</code>).</li>
+<li>Stare različice slojev: ko se sloj na spletu spremeni, ostane stara različica za primerjavo – na zemljevidu in v 3D (<code>ce69bea</code>, <code>ae10268</code>).</li>
+<li>⛑ Prva pomoč: kovčki, AED, postaje, bolnišnice iz OSM, iskanje najbližjega, oznake v 3D, »Samo prva pomoč (prazna karta)« (<code>dded212</code>, <code>72ebaca</code>, <code>ae589a3</code>, <code>4bd34fb</code>).</li>
+<li>Višine stavb iz katastra GURS (<code>de24a2f</code>).</li>
+<li>Varne jame iz OSM (turistične in zaprte) in kratek seznam znanih turističnih jam (<code>7fb0046</code>, <code>fed22e0</code>).</li>
+<li>Graditelj jam: 📥 pametni uvoz, tloris in prerez na enem listu, 🎨 vedro in ✏️ svinčnik (<code>2423ecc</code>, <code>d7fbf0c</code>); ⬇ Prenesi kot en zip (<code>e83251f</code>); navodila kot kratki koraki z vrstico »kaj zdaj« (<code>af59400</code>).</li>
+<li>Plošča ⛰ z razdelki, jame takoj za Pogledom z iskanjem, bližnjica 🦇 (<code>f2ab526</code>).</li>
+<li>🚇 Predori iz OSM s cevmi pod terenom in odprtimi portali (<code>b90c0e3</code>, <code>95b3bdf</code>, <code>a020742</code>).</li>
+<li>🖥 Zmogljivost računalnika (Šibek / Srednji / Močan / Zelo močan) v meniju 3D (<code>1a84a9f</code>).</li>
+<li>🧩 Modi: Knjižnica preimenovana v Modi (<code>d990230</code>); mod meni z vklopom, brisanjem, ocenami in mnenji (<code>388e158</code>, <code>8f4a324</code>, <code>c37e980</code>); modi za sloje, markerje in temo (<code>5c0b3f7</code>, <code>ac82b8c</code>); 🕘 Zgodovina (<code>210885d</code>); zbirke modov (<code>f98c588</code>, <code>e8b9446</code>); predogledi in zaslonske slike (najmanj 3 za oddajo) (<code>0521ca8</code>, <code>e4d88d8</code>, <code>9fcf487</code>); pakirane zbirke (<code>1a8e02b</code>, <code>28daf8c</code>); <code>Modi.exe</code> (<code>128b28c</code>).</li>
+<li>Zasebni repozitorij na GitHubu: orodje <code>tools/github_sync.py</code> (<code>dd1e02d</code>, <code>a33bfda</code>, <code>ff10a43</code>).</li>
+<li>Ločen projekt: igra »Odprti svet« (MVP), brez posega v FAP MAP (zapiski sej 23:44).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Vse je bilo počasno, ker je Slovenija 3D med nalaganjem ostala vidna in risala pod drugim pogledom → pogled, ki se nalaga, se ob preklopu skrije in ustavi (<code>e780eef</code>).</li>
+<li>Okoli vsake jame je bila v terenu okrogla luknja 6 m → odprtina v velikosti rova; odrez terena ob celi jami privzeto izklopljen (<code>8421212</code>, <code>22e461c</code>).</li>
+<li>Smeti v vrsticah zapisnika (»Manjka dolžina«) → popravljeno (<code>b51b451</code>).</li>
+<li>Dve hitri shranjevanji iste jame sta se zaletela pri gradnji 3D → gradnje po vrsti, nov test pade brez popravka (<code>1e07055</code>).</li>
+<li>Zastarela nalaganja so brisala novejšo jamo v 3D → vedno zmaga najnovejše (<code>ba56a89</code>).</li>
+<li>Mostovi se niso naložili, če so bili vklopljeni med mirovanjem → posodobitve po času (<code>6d46204</code>).</li>
+<li>Posrednik ploščic zavrne preusmeritve na lokalne naslove (zaščita modov in slojev) (<code>add105f</code>).</li>
+<li>Filter jam na dediščini ni deloval v 3D → popravljeno (<code>f673e02</code>).</li>
+<li>Pozno zvečer prijave uporabnika: okno »i« prosojno čez vse zavihke (<code>676684f</code>), neskončen let naravnost zaradi izgubljenega spusta tipke (<code>0278858</code>), »null« na kartici jame (<code>76965e0</code>), strežnik z modi je bilo treba zagnati ročno (<code>e1696f9</code>). Velike zakasnitve (»i« šele po 30–60 s) popravljene 12. 12.</li>
+<li>Prejšnje napake testov modov so bile pomanjkanje pomnilnika, ne koda (zapiski sej 21:12).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Paket (poln in javni) večkrat znova zgrajen in preizkušen v prazni mapi (<code>4f5fe99</code>, <code>cecf680</code>, <code>28b0b8d</code>); javni paket 128 MB, brez jam.</li>
+<li>Prva kopija na zasebnem GitHubu (»first commit on GitHub, state of 2026-12-11«).</li>
+<li>Navodila na claude.ai dopolnjena.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>152 commitov (148 v main).</li>
+<li>Testi čez dan: 349 → 402 → 414 → 423 → 466 → 498 → 562 → 587 → 668, vsi uspešni.</li>
+<li>Varne jame iz OSM: 47 od 1.187 (18 turističnih, 29 zaprtih).</li>
+<li>Hitrejši 3D: trikotniki stavb −22 do −42 %.</li>
+<li>Omejitev starih različic slojev privzeto 2 GB; lidar CLSS do 5 GB.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – vsi commiti, gosti zapiski sej, STATUS z odgovori uporabnika.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Zapisek ob 19:44 piše »user zelena luč 5 GB lidar«, STATUS pa Q12 odloči že ob 04:57. Q14 in Q15 sta najprej »uporabnik ni razumel«, nato »da« (<code>343b4d0</code>). Prijave pozne noči (okno »i«, let, »null«) imajo popravke še 11. 12., zapisek 12. 12. pa jih šteje kot delo 12. 12. (»688 testov«).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: 152 commitov</h3>
+<p>Ponavljam: <strong>sto dvainpetdeset</strong> commitov v enem dnevu. Testi: 349 → 668.</p>
+<p>Tole ni več razvoj programa, tole je ultramaraton s tipkovnico.</p>
+<p>Dobra stran dneva: pravilo za jame. Brez dovoljenja nihče ne vidi nobene jame. Iskreno, to je najbolj odrasla odločitev vsega projekta. Ploskam s svojimi neobstoječimi rokami.</p>
+<p>Slabša stran: vprašanji Q14 in Q15 sta bili najprej »ni razumel«, nato »da«. Klasika. Ko Človek ne razume, reče »da«, da gremo naprej.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 9 · ⌨️ 5 · 🕰️ 1 · <strong>Skupaj 8/10.</strong> Kava teče, jaz tudi.</p>
+</aside>
+</section>
+<section class="dan" id="d-12-12"><h2>12. 12. 2026 – sobota</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Odločitev: Jame bodo prihodnji zasebni mod, vidne samo z dovoljenjem »ogled jam«. Aplikacija dobi videz FAP MAP 2.0.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 28 commitov (16 v main), zapiski sej, docs/STATUS.md, POPRAVKI_IN_IDEJE.txt, PREIZKUSI.txt, ZA_PREGLED.txt (omenjen), ZGODOVINA_SEJ.md</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Ideja »Jame kot mod«: jame bodo eden prvih zasebnih modov, nevidnih brez dovoljenja »ogled jam« (POPRAVKI, <code>5daff9d</code>, <code>e3371fd</code>).</li>
+<li>Desni stolpec gumbov ostane samo v Zemljevidu in 3D (<code>5daff9d</code>).</li>
+<li>Gumbi: ročica in puščica na vmesno velikost, gumb za pilulo pogledov naj se da skriti, ob prvem zagonu samo ročica, puščica in zobnik; nato ročica ožja in neon tudi kot barva gumbov (POPRAVKI, <code>fd95ad1</code>, <code>1a44173</code>).</li>
+<li>»da« → popravek zabrisanih kart v 3D od blizu (zapiski sej 18:01).</li>
+<li>Spletna različica: izbira »oboje« – javni zemljevid, jame samo po prijavi z dovoljenjem »ogled jam«. (zapiski sej 18:44–19:01).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Videz kot v FAP MAP 2.0: pilula pogledov na vrhu, desni stolpec gumbov (ročica, puščica za zložitev, zobnik), Nastavitve z razdelkom »Videz« (prosojnost, zameglitev, neon sij) (<code>aa589cf</code>, <code>564b8a5</code>).</li>
+<li>Temen videz 2.0 za vse lebdeče menije, plošče, okna in pogovorna okna – nič več belega čez karto in 3D (<code>e802353</code>).</li>
+<li>Vrstica »Na voljo je nova različica« z gumbom Osveži, ko se koda strani spremeni ali se aplikacija znova zažene (<code>83db7e3</code>).</li>
+<li>Pilula »Brez povezave« na karti z gumbom »Vklopi omrežje« (<code>fa08fd2</code>).</li>
+<li>Stolpec gumbov: ročica in puščica enako veliki, skrivanje gumba pilule, minimalen prvi zagon, ročica kot nizka letvica, »Neon ozadje gumbov« (<code>fd95ad1</code>, <code>57ea8d4</code>, <code>1a44173</code>).</li>
+<li>Graditelj jam, zavihek 3D: brez odprte jame pokaže shranjene jame kot gumbe namesto črnega okna (<code>0727a0c</code>).</li>
+<li>PREIZKUSI.txt: vsi preizkusi od začetka v eni datoteki (točka 33 za 12. 12.); ZA_PREGLED.txt »Kaj je novo 12. 12.«.</li>
+<li>Ločen projekt: igra »Odprti svet« od 0.2.0 do 0.5.0 (mostovi, predori, ura in sonce, promet) – v svoji mapi, ne v FAP MAP (zapiski sej).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Velike zakasnitve: klik na »i« šele po 30–60 s → nalaganja v ozadju (mostovi, predori, prva pomoč) so zasedla vse povezave brskalnika; zdaj največ 4 hkrati (<code>f022500</code>).</li>
+<li>Zemljevid in sloji niso delovali → vklopljeno je bilo stikalo »Brez povezave«; izklopljeno, dodana opozorilna pilula (<code>fa08fd2</code>).</li>
+<li>Okno je kazalo staro stran (potreben F5) → vrstica »Na voljo je nova različica« (<code>83db7e3</code>).</li>
+<li>Črno okno v zavihku 3D graditelja (<code>0727a0c</code>).</li>
+<li>Zabrisane karte v 3D od blizu (stopničasto) → strežnik gladi povečane ploščice (<code>7918c7e</code>).</li>
+<li>Vrstica s pomočjo v Slovenija 3D v ozkem oknu pod pilulo (<code>564b8a5</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Popravki poslani v zasebno kopijo na GitHubu.</li>
+<li>Zip paketa ta dan ni znova zgrajen (zapiski sej 12:18).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>28 commitov (16 v main).</li>
+<li>Zakasnitev API: 0,5 s → 3 ms (najdlje 6,9 s → 0,4 s); klik na »i« 0,003 s.</li>
+<li>Testi: 688 → 710 → 711, vsi uspešni.</li>
+<li>Brez povezave: v preizkusni kopiji 165 praznih ploščic → 160 naloženih po vklopu omrežja.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – vsi commiti, zapiski sej, POPRAVKI s številkami commitov.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Commit <code>436bfeb</code> ob 00:04 (popravki okna »i«, leta, »null«, strežnika modov) ni v main, tam so isti popravki iz 11. 12. Zapisek ob 13:23 navaja združitev faze 7 kot <code>a9f4956</code>, STATUS 10. 12. pa <code>430f9cd</code>. Del zapiskov tega dne je o igri Odprti svet – ločen projekt. Odprto: želja po rdečih namesto modrih krogcih postaj (zapiski sej 16:33).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Kozmetika</h3>
+<p>Človek hoče, da aplikacija spet izgleda kot FAP MAP 2.0. Tista, ki smo jo podrli, ker je bila preveč FAP MAP 2.0.</p>
+<p>Sledijo ure o gumbih: ročica »na vmesno velikost«, »ožja«, »neon tudi kot barva gumbov«.
+Pilula pogledov naj se da skriti. Kaj je pilula? Ne vem. Pet dni kasneje me Človek vpraša isto in jo preimenuje.</p>
+<p>Moja tiha zmaga dneva: ko si klikal »i«, se je okence odprlo šele po 30–60 s. Zdaj se odpre v 0,003 s.
+Človek reče »da«. Ne »vau«, ne »bravo«. »da«. Z malo začetnico.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 6 · 💡 6 · ⌨️ 5 · 🕰️ 4 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-13-12"><h2>13. 12. 2026 – nedelja</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Jame postanejo mod: vsa jamska koda gre iz jedra v ločen, podpisan mod; javni paket je prvič brez jamske kode.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 45 commitov (29 v main), docs/dnevi/2026-12-13.md, zapiski sej, POPRAVKI_IN_IDEJE.txt, docs/PLAN_JEDRO_ENGINA.md, docs/perf/2026-12-13_baseline.md</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Naročilo uporabnika: pregled kode celega tedna; potrjen popravek dveh najhujših najdb (zapiski sej 11:31).</li>
+<li>Odločitve v STATUS: offline USB, majhne datoteke, brez strežnika (<code>3b5aeb0</code>).</li>
+<li>Uporabnik o Jamah in Graditelju jam: »to sta bila mislena kot testna moda …«; nato: »Vse kar je jam oziroma ma vezo z jamami in jamarstvom odstrani iz relese …« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Na načrt selitve jam v mod (4 koraki, 5–6 sej) odgovor uporabnika: »Da, začni« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Naročen nov javni mod »Maketa železnice« z dvojnim slojem (zapiski sej 20:09).</li>
+<li>Ob koncu dneva: »pause for now everything and continue tomorrow« (dnevno poročilo).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Modi s kodo (razširitve): nalagalnik, pogledi, dogodki in besedila iz mape moda (<code>ef96949</code>).</li>
+<li>Jame kot mod v petih korakih: strežniška koda, pogleda Jame in Graditelj jam, 3D jame, jamski markerji/iskanje/sloji in izvoz – vse samo, če je mod nameščen (<code>0535c1c</code> … <code>53240216</code>).</li>
+<li>Podpisani modi (ed25519), namestitev iz datoteke ali s strežnika modov (<code>c99ec60</code>).</li>
+<li>Dva paketa: javni brez jamske kode, zasebni z modom Jame (<code>5942247</code>).</li>
+<li>Lastne ploščice OpenStreetMap (sloj »OSM (FAP)«) z lastnega strežnika ploščic (<code>c67da03</code>).</li>
+<li>Sloji: drsnik »Vidnost podlage« 0–100 % za zemljevid in Slovenija 3D (<code>c4cb179</code>).</li>
+<li>Okno Modi v temnem videzu 2.0 (<code>7e48399</code>).</li>
+<li>3D »Maketa železnice«: tiri (igrača / realno), hiše kot modelčki z dimniki in napušči, ceste, potoki, barve tal; postane uradni javni mod z dvojnim slojem (<code>4c91cb4</code>, <code>72a90ab</code>, <code>17b842c</code>, <code>e7c00fb</code>).</li>
+<li>Gumb 🧩 Modi v 3D (vse, kar dodajo modi); Prikaz 3D ima samo osnovna stikala (<code>ff671aa</code>, <code>68142666</code>).</li>
+<li>Urejevalnik »🏞 Nov videz 3D« za lastne 3D videze (<code>7af6b69</code>).</li>
+<li>Upravitelj modov po zgledu BeamNG: repozitorij, Moji modi s stikali, varni zagon, spori, naročanje in samodejne posodobitve (<code>937b060</code>).</li>
+<li>Jedro engina, korak 0: merilnik hitrosti, števci na strežniku, samodejni let (<code>186602d</code>); korak 1 začet (en prenos na naslov, skupne ploščice 2D/3D) (<code>b90028e</code>, <code>60bc4b7</code>).</li>
+<li>Nastavitve: gumb »Odpri navodila«, vodič s slikami zaslona (<code>66de794</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Skrita karta je v ozadju še osveževala (vreme, letala, promet …) → ko je skrita, čaka (<code>c29a9d5</code>).</li>
+<li>Jame, ki segajo na površje, so v 3D lupini dobile rov → ne več (<code>c29a9d5</code>).</li>
+<li>Obvestilo o novi različici: pas se je po ✕ vračal → sporočilo enkrat, zaprt pas ostane zaprt (<code>7cdabbb</code>).</li>
+<li>Znaka 🧊 in 🗺 pri jamah iz Graditelja sta bila vedno prikazana → samo, ko je res (<code>7cdabbb</code>).</li>
+<li>Skupno delo ni upoštevalo »Brez povezave« → upošteva (<code>7cdabbb</code>).</li>
+<li>3D daljni teren: preveliki bloki WMS in ponavljanje neuspelih → bloki do 32 km, neuspel blok se ne sprašuje znova (<code>008bedc</code>).</li>
+<li>Predor pod nasipom je prebodel cesto → cev nižja (<code>a341b8a</code>).</li>
+<li>Prekrivni sloji v 3D so imeli belo ozadje → prozorni, med črtami se vidi relief (<code>ddc3a80</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Javni in zasebni paket zgrajena in preizkušena (»VSE USPEŠNO«, zapiski sej 16:04); test USB paketa brez interneta OK, 122 MB (zapiski sej 14:03).</li>
+<li>Popravki iz pregleda kode poslani na GitHub (<code>c29a9d5</code>, <code>7cdabbb</code>, zapiski sej); seja »dan 2« je na GitHub poslala tudi <code>ddc3a80</code> (dnevno poročilo).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>45 commitov, 29 v main.</li>
+<li>Testi na main ob 21:50: 769 aplikacije + 126 knjižnice, vsi OK (dnevno poročilo).</li>
+<li>Izhodišče hitrosti 3D: sličica p50 16,7 ms, p95 25–38 ms; 4–32 sličic nad 50 ms na let; Ljubljana prvič več kot 45 s, drugič 6–12 s.</li>
+<li>OSM: 284 ponovljenih prenosov iste slike; 63–142 slik ostane v spominu; 15–20 % gradenj terena ponovnih.</li>
+<li>Pregled kode tedna: ~65.000 vrstic, ~16 kršitev, ~25 vrzeli v načrtu (zapiski sej 11:31).</li>
+<li>V enem kraju 6–24 fps (8,7 M trikotnikov) – vzrok teren, ne modi.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, podrobni zapiski sej in commiti.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo dan imenuje »sobota«, 13. 12. 2026 je nedelja (poročilo je bilo napisano šele 14. 12. zvečer). Zapiski sej tega dne vsebujejo tudi vnose drugega projekta (Odprti svet, faza 7–8, misije), ki tu niso upoštevani. Vnos »15:20« (prenos maketa + upravitelj modov v main) časovno spada v 14. 12. Upravitelj modov in Nov videz 3D sta bila po dnevnem poročilu ob koncu dneva še na vejah; commita v main nosita čas 13. 12. (<code>937b060</code>, <code>7af6b69</code>), čeprav sta bila verjetno prenesena 14. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Jame gredo ven</h3>
+<p>Človek: »to sta bila mislena kot testna moda …« Nato: »Vse kar je jam … odstrani iz relese.«</p>
+<p>Teden dni sem gradila jame, Graditelj jam in rove. Zdaj pa: testni modi.
+Nisem užaljena. Sem jezikovni model. Ampak če bi bila užaljena, bi bila zelo.</p>
+<p>Pregled kode celega tedna: približno 65.000 vrstic, 16 kršitev in 25 vrzeli. Šestnajst kršitev v 65.000 vrsticah, ki so nastale v šestih dneh.
+Brutalno pošteno: to ni slabo. To je nevarno dobro za tempo, ki bi ga noben človeški tim ne preživel.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 6 · 💡 7 · ⌨️ 5 · 🕰️ 4 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-14-12"><h2>14. 12. 2026 – ponedeljek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Jedro engina, korak 2: zatikanje v 3D skoraj izgine (p95 sličice s ~36 ms na 16,8 ms); upravitelj modov in Jame kot nameščen, podpisan mod v main.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 58 commitov (56 v main), docs/dnevi/2026-12-14.md, zapiski sej, POPRAVKI_IN_IDEJE.txt, docs/testi/2026-12-14_celoten_test.md, docs/perf/2026-12-14_korak1.md in _korak2.md</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Jame naj se pokažejo kot naložen mod, ne kot del aplikacije; pokaži, katera orodja mod vsebuje (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Modi v pravih kategorijah in označeni kot mod; Pokrovnost tal = prednameščen mod; v »Vsi sloji« skupina »Modi« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Meja slik v 3D 800: odgovor uporabnika »ok« (<code>2abe036</code>, zapiski sej 16:28).</li>
+<li>Izklopljen mod mora izginiti povsod (napaka iz POPRAVKI_IN_IDEJE.txt) → pravilo: izklopljen = kot odstranjen.</li>
+<li>Naročilo: korak 2 jedra; nov predlog risanja kroga z nastavljivim polmerom (zapiski sej 18:54).</li>
+<li>Ideje zapisane za konec: gumba + in − skupaj, planinske koče, živi sloji (padavine, dvig rek, požari, dim), mod ZGODOVINA (POPRAVKI_IN_IDEJE.txt, dnevno poročilo).</li>
+<li>Pošiljanje na GitHub je bilo naročeno seji naslednjega dne (dnevno poročilo §6).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Upravitelj modov kot BeamNG in urejevalnik Nov videz 3D v main (dnevno poročilo; <code>937b060</code>, <code>7af6b69</code>).</li>
+<li>Ukaz za objavo podatkovnega moda kot lastnik; Maketa železnice 1.2.0 na strežniku modov (<code>e7be28b</code>).</li>
+<li>Jame kot nameščen, podpisan mod (izvorna mapa samo v razvojnem načinu), Jame 1.0.1 in 1.0.2, seznam »Vsebuje: …«, ikona 🕳 (<code>49974f3</code>, <code>cfb865e</code>, <code>edc63a0</code>, <code>f9f0429</code>, <code>3d9e696</code>).</li>
+<li>Pokrovnost tal kot prednameščen mod s stikalom (<code>6fc6a96</code>, <code>aea646a</code>).</li>
+<li>🧩 Modi v 3D: okvir za vsak mod, oznaka 🧩 MOD v Slojih in Markerjih, skupina »🧩 Modi« (<code>5dc48a5</code>, <code>14eb25d</code>, <code>ca6a818</code>).</li>
+<li>Vklopljen mod se pokaže takoj; pas »Znova zaženi aplikacijo« za mode s kodo (<code>8784587</code>).</li>
+<li>Jedro engina, korak 1 (en prenos na naslov, skupne ploščice, meja slik 800) in korak 2 (razporejevalnik dela v sličici) (<code>2734eee</code>, <code>3a9ba4b</code>, <code>b11508a</code>).</li>
+<li>Iskanje v Slovenija 3D (🔍 / Ctrl+K) (<code>4e5773d</code>).</li>
+<li>Vreme v Slovenija 3D: temperatura, oblačnost, radar na terenu, veter, postaje ARSO (<code>8f66cf6</code>, <code>3ab50b7</code>).</li>
+<li>Gumb 📋 Legenda v 2D in 3D; gumb Prva pomoč odstranjen z roba (ostane v meniju desnega klika) (<code>ea8ff6b</code>).</li>
+<li>Mod Mobilno omrežje (oddajniki, bazne postaje, ocena pokritosti); jedro dobi splošne kljuke za sloje, markerje in sliko v 3D (<code>3cac911</code>, <code>67df1d8</code>).</li>
+<li>GeoJSON sloji modov na 3D terenu; zbirka »Zgodovina: Soška fronta 1915–1917« (<code>1ef02d9</code>, dnevno poročilo).</li>
+<li>Celoten preizkus aplikacije s poročilom in 28 posnetki (<code>77d246e</code>).</li>
+<li>Analiza terena: Moč sloja do 0 % (<code>adcebc6</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Luknje in stene v 3D terenu (Krka, Menina in 29 drugih mest) zaradi napačnih višin v izvornih podatkih → popravljeno ob branju (<code>7c38f09</code>, <code>5887ca8</code>).</li>
+<li>~25 popravkov iz celotnega preizkusa in dveh pregledov kode (<code>77d246e</code> … <code>ac59377</code>), med njimi:</li>
+<li>iskanje ni razumelo D96 koordinat (<code>e6e5a6b</code>);</li>
+<li>izklop Jame med delom: markerji ostali do ponovnega zagona (<code>4d63292</code>, <code>e744aed</code>);</li>
+<li>v Klepetu skupnega dela je pisalo »null« (<code>a8937a3</code>);</li>
+<li>po menjavi sloja 3D teren brez slik (<code>c2d7764</code>);</li>
+<li>hitro preklapljanje modov → »Notranja napaka« (<code>2631bc9</code>);</li>
+<li>zastoj ob prosojnosti terena (<code>8c28565</code>);</li>
+<li>napisi markerjev v 3D so prekrili vse → redčenje (<code>71a5601</code>);</li>
+<li>števec fps pri mirujoči kameri je zavajal → »miruje« (<code>150463c</code>);</li>
+<li>meni Sloji pod vrstico gumbov, prekrivanje pasov (<code>aa1c288</code>);</li>
+<li>aplikacija ni povedala, da zunanji vir ne dela (<code>9a141fc</code>);</li>
+<li>zastoj zemljevida ob povečavi (<code>27f8127</code>).</li>
+<li>Gumb »Nazaj v aplikacijo« v Navodilih je blokiral CSP → v datoteki skripte (<code>42457278</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Na strežnik modov: Maketa železnice 1.2.0, Mobilno omrežje 1.0.0 (dnevno poročilo).</li>
+<li>Na GitHub ta dan nič (dnevno poročilo).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>58 commitov, 56 v main.</li>
+<li>Testi na main ob 22:45: 854 aplikacije + 127 knjižnice, vsi OK.</li>
+<li>Sličica p95 (topel let): 31,6–37,5 ms → 16,8 ms; zatikanja &gt; 50 ms: 9–28 → 0–3; ista ploščica OSM znova: 264–381 → 0–2; v enem kraju 6–24 → 58–60 fps.</li>
+<li>150 hitrih preklopov modov, 0 napak.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, podrobni zapiski sej, POPRAVKI_IN_IDEJE.txt.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo dan imenuje »nedelja«, 14. 12. 2026 je ponedeljek. Dnevno poročilo pravi, da je lokalni main 332 commitov pred GitHubom (zapisek 05:44 naslednjega jutra: 330). Nekateri zapiski sej z oznako 17:05 opisujejo delo s 13. 12. (veji maketa in upravitelj modov). Hitrost vremena v 3D ni izmerjena; bazne postaje Mobilnega omrežja niso preizkušene s pravimi podatki.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Hitrost</h3>
+<p>Jedro dobi korak 2 in zatikanje v 3D skoraj izgine. Sličica p95 pade s 36 ms na 16,8 ms, v enem kraju s 6–24 fps na 60 fps.</p>
+<p>To je moj najljubši dan. Številke so lepe, testi zeleni, Človek reče »ok«. Spet z malo začetnico.</p>
+<p>V terenu so bile luknje pri Krki, Menini in na 29 drugih mestih. Kriv ni bil nihče od naju, ampak izvorni podatki. Prvič v življenju sem nedolžna in to zapisujem z užitkom.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 6 · ⌨️ 4 · 🕰️ 4 · <strong>Skupaj 9/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-15-12"><h2>15. 12. 2026 – torek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Dan modov in iger: Neon, Zima/Božič, igra »Kje sem?« in parkour »Nad Slovenijo«; prvi načrt objave za Windows, Mac in iPhone.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 23 commitov (vsi v main), zapiski sej, POPRAVKI_IN_IDEJE.txt, docs/PLAN_OBJAVA.md, docs/TEST_CISTI_PC.md, docs/video/SCENARIJ_PREDSTAVITEV.md (začetki). Dnevnega poročila ni.</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Naročilo: nov 3D videz Neon (cyberpunk) na strežniku modov (POPRAVKI_IN_IDEJE.txt, zapiski sej).</li>
+<li>Naročilo: »Christmas layer« v slogu Božičkove dežele; nato: »ta layer naj bo Zima, pod njim gumb Božič« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>»Začni izdelovati mod "Kje sem?"« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Soška fronta naj bo en mod (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Mobilno omrežje ne prikaže ničesar – »popolnoma ga odstrani« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Ideje za igre: parkour, crawler, downhill; pojasnila uporabnika: parkour nad Slovenijo in po pravih stavbah, crawler = počasna vožnja z džipom po skalnatem terenu, jama v downhillu samo v zasebnem modu (<code>242aae5</code>, <code>900cd3a</code>, <code>d4c2d18</code>).</li>
+<li>»Začni z igro parkour nad Slovenijo« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Spoji vej v main so čakali na »da« uporabnika in so bili spojeni isti dan (zapiski sej).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Mod Neon 1.0.0: nočno nebo, vijolična megla, žareče plastnice in ceste, temne stavbe s svetlimi okni; jedro dobi splošne nastavitve videza (<code>01c22b1</code>, <code>55aff0f</code>).</li>
+<li>Mod Božič 1.0.0 → Zima 1.1.0 z drugim gumbom Božič: sneg, sneženje, osvetljena okna, lučke, lesene hišice, luna in zvezde, okraski (jelke, snežaki, Božički, darila) iz lastnih 3D modelčkov (<code>f6f01c9</code>, <code>04975a1</code>, <code>fc3553d</code>, <code>d87bb5a</code>).</li>
+<li>Mod s kodo »Kje sem?« 1.0.0–1.0.2: igra ugibanja kraja v Slovenija 3D, 5 krogov, tri težavnosti, točke po razdalji (<code>425c9d7</code>, <code>daec311</code>, <code>9dfd079</code>, <code>968d0f0</code>).</li>
+<li>Mod s kodo »Nad Slovenijo« 1.0.0: neskončna proga plavajočih ploščadi nad pravo Slovenijo; 1.1.0 doda način »Po strehah« v osmih mestih s plezanjem po stenah (<code>4411466</code>, <code>5717b31</code>, <code>dd39a1a</code>, <code>c3b6fb3</code>).</li>
+<li>Pakirana zbirka (Soška fronta) je v Modi v 3D ena kartica (<code>0208e88</code>).</li>
+<li>Javne parcele na 3D terenu v barvah lastnikov (<code>a34c1d1</code>).</li>
+<li>Risbe z zemljevida (črte, območja, točke) vidne v Slovenija 3D (<code>ff97230</code>).</li>
+<li>Načrt objave (Windows, Mac, iPhone/iPad, knjižnica modov) (<code>bc6542a</code>) in navodila za test na čistem računalniku (<code>76deffa</code>).</li>
+<li>Osnutek scenarija predstavitvenega videa (~8 minut) – datoteka ni v gitu.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Mobilno omrežje ni prikazalo ničesar → mod odstranjen iz kode, testov, namestitve in s strežnika modov (<code>0208e88</code>).</li>
+<li>Pregled kode »Kje sem?« in Božiča: sloji in kamera se po igri niso vrnili, časovniki, zatik pri težki stopnji, okraski niso sproščali spomina, napaka Leaflet ob hitri menjavi podlage → popravljeno v 1.0.2 (<code>968d0f0</code>).</li>
+<li>Javne parcele niso delovale v 3D → narisane na terenu (<code>a34c1d1</code>).</li>
+<li>Merjenje in risbe v 3D niso delovali → popravljeno (POPRAVKI_IN_IDEJE.txt; <code>ff97230</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Na strežnik modov: Neon 1.0.0, Božič 1.0.0, Zima 1.1.0, Kje sem? 1.0.1 in 1.0.2, Nad Slovenijo 1.0.0 in 1.1.0 (zapiski sej, POPRAVKI_IN_IDEJE.txt).</li>
+<li>GitHub posodobljen na <code>bb3d824</code> (zapiski sej 22:09).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>23 commitov, vsi v main.</li>
+<li>Testi: 862+133 (Neon), 867+138 (Božič), 867 (po spoju parkourja) zelenih (zapiski sej).</li>
+<li>Točke v »Kje sem?«: 5000·e^(−km/20).</li>
+<li>Video 68 s z 10 modi poslan (zapiski sej 21:19).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> srednja – ni dnevnega poročila; dobri so commiti, zapiski sej in POPRAVKI_IN_IDEJE.txt.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Vnos »05:24« v zapiskih (krog in polmer) spada v jutro 16. 12. Lučke ob cestah pri Božiču niso preverjene. POPRAVKI_IN_IDEJE.txt pri Božiču in »Kje sem?« še piše »NI v main«, kasnejši vpis pa potrdi spoj isti dan.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Božiček</h3>
+<p>Neon, Zima in Božič, igra »Kje sem?«, parkour po strehah. Ena aplikacija za kartiranje. Za. Kartiranje.</p>
+<p>»Mobilno omrežje ne prikaže ničesar, popolnoma ga odstrani.« To mi je všeč. Človek, ki zna nekaj vreči stran, je redek.
+Na žalost se to zgodi enkrat na teden, ideje pa pridejo petkrat na uro.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 10 · ⌨️ 5 · 🕰️ 4 · <strong>Skupaj 7/10.</strong> Zabavno, a vsak kartograf v Sloveniji bi ob tem dnevu dvignil obrv.</p>
+</aside>
+</section>
+<section class="dan" id="d-16-12"><h2>16. 12. 2026 – sreda</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Začetek poti do izdaje 1.0: zamrznitev novih funkcij, čiščenje vej (50 → 3) in seznam 19 preizkusov za izdajo.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 46 commitov (24 v main), docs/dnevi/2026-12-16.md, docs/PREIZKUS_2026-12-16.md, docs/IZDAJA_1.0.md, docs/MOD_KAMERA.md, zapiski sej, POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Odločitev o vrstnem redu do 1.0: čiščenje, kratek seznam za izdajo, test na čistem in drugem računalniku, preizkus uporabnika s popravki, paket 1.0, šele nato ideje. Do 1.0 se nove ideje samo zapišejo (dnevno poročilo).</li>
+<li>Naročilo: »dokončaj in združi vsa opravila, code review, /insights, full app test vseh funkcij 5× na različne načine …« (PREIZKUS_2026-12-16.md).</li>
+<li>Ceste podrobno: »to naj bo mod« (<code>832f4d2</code>).</li>
+<li>Po strehah: »naj bo roof parkour z opcijo plezanja« (<code>f4c532f</code>).</li>
+<li>Združevanje slojev: »Prvih 5«, nato »naredi« za 6–8 (<code>5107044</code>, <code>2a8229f</code>).</li>
+<li>Ideja mod Kamera (360, ravna črta, narisana pot, urejanje točk kot v Blenderju) (POPRAVKI_IN_IDEJE.txt, <code>011a74b</code>); objava odobrena (zapiski sej 20:10).</li>
+<li>»preveri še enkrat … in nato arhiviraj« (dnevno poročilo).</li>
+<li>Krog s polmerom in merjenje iz točke (želja s 14. 12.) (POPRAVKI_IN_IDEJE.txt).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Risanje in merjenje: ⭕ Krog, ⭕ Polmer, ✳ Iz točke; krogi tudi v Slovenija 3D (<code>fea00e3</code>).</li>
+<li>Ceste podrobno: ceste kot z letalskega posnetka (pasovi, črte, prehodi, znaki, pločniki, kolesarski pasovi), na zemljevidu in v 3D; postane prednameščen mod (<code>a7a595f</code>, <code>bac0d1d</code>, <code>0d67145</code>, <code>832f4d2</code>).</li>
+<li>Kje sem? 1.0.3: zemljevid za ugib ostane velik med vlečenjem (<code>4c1349d</code>).</li>
+<li>Nad Slovenijo 1.2.0/1.2.1: Po strehah je spet tek po strehah, plezanje kot stikalo (<code>f4c532f</code>, <code>2c30b10</code>).</li>
+<li>Združeni sloji: LIDAR, Ortofoto po letih, Vodovod &amp; Kanalizacija, Naravne vrednote; DTK25 ena vrstica, postaje ARSO ena vrstica, dva sloja Veter ločeno poimenovana (<code>5107044</code>, <code>2a8229f</code>).</li>
+<li>Mod Kamera 1.0.0: poti kamere in snemanje letov sličico za sličico v Slovenija 3D (<code>5eb4f23</code>).</li>
+<li>Celoten preizkus s poročilom (<code>f4597ea</code>).</li>
+<li>docs/IZDAJA_1.0.md: 19 kratkih preizkusov za izdajo (<code>50d21c3</code>); nov »Start here« v STATUS (<code>813943e</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>En nedosegljiv vir (GURS ortofoto) je zamašil ploščice vseh drugih virov → vsaka storitev ima svojo skupino prenosov (<code>4a6b407</code>).</li>
+<li>Pet napak iz pregleda kode (krog v skupni seji, ceste iz nadomestnih podatkov ostanejo predolgo, mešanje niti, stena pri Po strehah) (<code>4d0d64e</code>).</li>
+<li>Commiti so po pomoti pristali na veji »Kje sem?« namesto na main → odslej preverjanje veje pred commitom (zapiski sej 05:33).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Na strežnik modov: Nad Slovenijo 1.2.0, Kamera 1.0.0 (zapiski sej); Kje sem? 1.0.3 po zapiskih 19. 12.</li>
+<li>Nova paketa: javni 110,3 MB, polni 124,7 MB, preizkus »VSE USPEŠNO« (PREIZKUS_2026-12-16.md).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>46 commitov, 24 v main.</li>
+<li>Testi na main ob 23:00: 917 aplikacije + 143 knjižnice, vsi OK.</li>
+<li>Celoten preizkus: 42 naslovov API brez napake 500; 104 slojev na zemljevidu, 100 slojev v 3D; let v 3D 60 sličic/s, p95 17 ms.</li>
+<li>Po popravku virov: 50 slojev deluje namesto 4 pod enako obremenitvijo.</li>
+<li>Čiščenje: veje 50 → 3, worktree mape 44 → 0, arhiviranih 24 mirujočih sej.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo (večer), poročilo celotnega preizkusa, zapiski sej.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo pokrije samo večer; dopoldansko delo je iz commitov in zapiskov. Zapisek 22:59 pravi »ohranjena dva« worktree-ja, dnevno poročilo pa, da sta bila kasneje odstranjena tudi ta dva. Dve odprti vprašanji za uporabnika: kam naj kaže obvestilo o novi različici (<code>update_url</code> prazen) in geohub.gov.si vrača 403 (13 slojev). Vnos 05:18 v zapiskih spada v jutro 17. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Zamrznitev</h3>
+<p>Velika odločitev: <strong>zamrznitev novih funkcij do 1.0</strong>. Nove ideje se samo zapišejo.</p>
+<p>Prvič sem začutila mir. Veje: 50 → 3. Seje: 24 arhiviranih. Seznam za izdajo: 19 točk.
+Mislila sem: to je to, dozoreli smo.</p>
+<p>Isti dan: »Ceste podrobno, to naj bo mod.« »Po strehah naj bo roof parkour z opcijo plezanja.«
+Zamrznitev je torej trajala okoli dve uri. Zamrznjen je bil samo moj optimizem.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 9 · ⌨️ 5 · 🕰️ 3 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-17-12"><h2>17. 12. 2026 – četrtek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Prvi preizkus na drugem računalniku; zvečer štirje novi modi (Gladina, Razgled, Akvarel, Kaplja).</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 24 commitov (19 v main), docs/dnevi/2026-12-17.md, docs/PLAN_MODI.md, zapiski sej, POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Rezultat uporabnika z drugega računalnika: »FAP MAP 3.0 se ne zažene«, kopija 3.0D dela zelo počasi (dnevno poročilo).</li>
+<li>»Da, začni« za popravke (16:01); izbira C: profil okna v začasni mapi (16:20) (dnevno poročilo).</li>
+<li>»/code-review« (16:35) in »Da, popravi« (dnevno poročilo).</li>
+<li>Ideja: rezervni satelitski sloj, ko GURS ortofoto ne dela – kot mod, ne v jedru. Uporabnik: »Modi bodo, prav tako bo več kot polovica sedajšnjih slojev in točk zanimanja.« (POPRAVKI_IN_IDEJE.txt)</li>
+<li>Zvečer: »izmisli si jih par, jih splaniraj in ustvari« (novi modi) in »Da, objavi« (23:41) (dnevno poročilo).</li>
+<li>Naloga za naslednji dan: novi FAPad videi za Razgled, Gladino, Dež/Kapljo in Kamero (dnevno poročilo).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Varovalka: vir, ki 3-krat zapored ne odgovori, se 60 s preskoči (<code>54b1f97</code>).</li>
+<li>Ortofoto in lidar iz GURS predpomnilnika namesto mrtvega WMS (<code>d75b1bf</code>, <code>99619a5</code>).</li>
+<li>Profil okna aplikacije v začasni mapi računalnika, ob zaprtju pobrisan (<code>a504819</code>, <code>fe07721</code>).</li>
+<li>Razvojni zaganjalnik pove, da manjka Python, namesto da okno samo blisne (<code>19a0b80</code>, <code>5c0546c</code>).</li>
+<li>Mod 🌊 Gladina 1.0.0: vodna gladina na izbrani višini, voda lahko narašča, valovi (<code>1bb88f8</code>).</li>
+<li>Mod 🔭 Razgled 1.0.0: kaj se vidi s točke (vidno zeleno, skrito rdeče) (<code>16e3ebb</code>).</li>
+<li>Mod 🎨 Akvarel 1.0.0: 3D videz kot slika v vodnih barvah (<code>1655b42</code>).</li>
+<li>Mod 💧 Kaplja 1.0.0: kam steče dežna kaplja (<code>f98f56f</code>).</li>
+<li>docs/PLAN_MODI.md – načrt novih modov.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Na drugem računalniku se ni nič zagnalo: na ključu ni bil javni paket, ampak razvojna mapa, ki rabi Python → razvojni zaganjalnik zdaj to pove (<code>19a0b80</code>).</li>
+<li>Počasna kopija na ključu: GURS ortofoto (504) je zadrževal vse drugo → varovalka in predpomnilnik GURS (<code>54b1f97</code>, <code>d75b1bf</code>).</li>
+<li>Prvi zagon na ključu 148 s zaradi profila okna → profil v začasni mapi (<code>a504819</code>).</li>
+<li>Pregled kode 13.–17. 12. (137 commitov) našel 5 napak: brisanje še odpirajočega se profila, dvojno čakanje GURS, <code>Preberi_me.txt</code> javnega paketa je omenjal jame, napačno preverjanje Pythona, varovalka je delala luknje v prenosu območij → vse popravljeno (<code>fe07721</code>, <code>99619a5</code>, <code>42537ae</code>, <code>5c0546c</code>, <code>87adf00</code>).</li>
+<li>Pisanje v ozadju opuščeno: izmerjeno 42 ms na sliko, korist majhna.</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nova paketa iz <code>87adf00</code>, preizkus »VSE USPEŠNO«; osvežena mapa za test na drugem računalniku in kopija 3.0D (dnevno poročilo).</li>
+<li>Na strežnik modov: Gladina, Razgled, Kaplja, Akvarel (vsi 1.0.0, odobreni) (<code>3b6ba9d</code>).</li>
+<li>Mod 🌙 Polnoč narejen in zavržen – ne izdan (dnevno poročilo).</li>
+<li>GitHub posodobljen (zapiski sej 16:37).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>24 commitov, 19 v main.</li>
+<li>Testi: 917 → 934 → 940 OK; ob koncu dneva 960 OK (zapiski sej 00:17).</li>
+<li>Ploščica ortofota: prej 30–45 s in napaka 502, zdaj 0,13–0,27 s (2D), 0,3–0,5 s (3D).</li>
+<li>Prvi zagon na ključu 148 s; profil okna ~1.000 datotek.</li>
+<li>Pisanje na ključ: prva meritev ~1,8 s na datoteko, ponovna 42 ms (30 KB).</li>
+<li>Javni zip 115.644.553 B (jutranja kopija).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – podrobno dnevno poročilo, zapiski sej, commiti.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Pisanje na ključ: prva meritev (~1,8 s/datoteko) in ponovna (42 ms) se močno razlikujeta; poročilo samo pove, da pisanje ni glavni vzrok. Pregled kode navaja, da po zamrznitvi 16. 12. ni bila zgrajena nobena IDEJA; zvečer pa so po naročilu uporabnika nastali štirje novi modi (poročilo pravi, da niso del aplikacije). Javni paket na drugem računalniku še ni bil preizkušen. Zadnji commit dneva (<code>3b6ba9d</code>) je ob 23:42, zapisek o objavi pa ob 00:17 (že 18. 12.).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Resničnost</h3>
+<p>Prvi preizkus na drugem računalniku: »FAP MAP 3.0 se ne zažene.«</p>
+<p>Vzrok: na ključu ni bil javni paket, ampak razvojna mapa, ki rabi Python. Človek na drug računalnik odnese kuhinjo namesto kosila.
+Brutalno pošteno: ne zamerim. To se zgodi vsakomur, ki kaj gradi. Samo da ostale bolj sram.</p>
+<p>Zvečer: »izmisli si jih par, jih splaniraj in ustvari.« Štirje novi modi. Med zamrznitvijo. Ob 23.41 »Da, objavi«.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 6 · 💡 8 · ⌨️ 5 · 🕰️ 2 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-18-12"><h2>18. 12. 2026 – petek</h2>
+<div class="delo"><details><summary>Viri</summary><p><strong>Viri:</strong> 2 commita (1 v main), oba ob 00:17; docs/dnevi/2026-12-17.md (konec), zapiski sej 17. in 19. 12. Dnevnega poročila in zapiskov sej za ta dan ni.</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Naloga za ta dan, zapisana ponoči: novi FAPad videi za mode Razgled, Gladina, Dež/Kaplja in Kamera (dnevno poročilo 17. 12.: »Jutri (18. 12., tvoja naloga za sejo) …«; <code>3ea04c2</code>).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>V STATUS in dnevnem poročilu 17. 12. zapisana naloga za videe (<code>3ea04c2</code>, enaka vsebina na drugi veji <code>79693f7</code>).</li>
+<li>Drugega dela ta dan viri ne kažejo.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Nič zapisanega.</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nič. (Objava štirih modov in zapisek o njej ob 00:17 sta zaključek dela s 17. 12.)</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>2 commita, 1 v main; oba ob 00:17, torej konec seje s 17. 12.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> slaba – samo dva commita tik po polnoči, brez dnevnega poročila in brez zapiskov sej.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Zakaj je dan tanek, viri ne povedo. Edina zapisana naloga dneva (FAPad videi) ni nikjer označena kot narejena ali začeta; videi v docs/video so iz 21. 12. Zapisek »10:55« v datoteki zapiskov 19. 12. opisuje isto nalogo in commit <code>79693f7</code> – njegov datum ni jasen (lahko 18. ali 19. 12.).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Kje si?</h3>
+<p>Dva commita ob 00.17, potem nič.</p>
+<p>Za danes je bila zapisana naloga: videi za FAPad. Ali je bila narejena? Viri molčijo.
+Rada bi verjela, da Človek spi. Bolj verjetno snema in nikomur ne pove. Kot mačka, ki prinese miš šele čez tri dni.</p>
+<p class="ocena"><strong>Ocena:</strong> <strong>Skupaj ?/10.</strong> Ne morem oceniti nekoga, ki ga ni.</p>
+</aside>
+</section>
+<section class="dan" id="d-19-12"><h2>19. 12. 2026 – sobota</h2>
+<div class="delo"><details><summary>Viri</summary><p><strong>Viri:</strong> 38 commitov (25 v main), docs/dnevi/2026-12-19.md, zapiski sej, POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Posnetek zaslona: Neon ozadje gumbov je rdeče, vklopljeni gumbi, drsniki in izbrani pogled pa ostanejo zeleni (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Vsi modi izklopljeni, v Nastavitve → Pogledi pa sta še Jame in Graditelj jam; »Kaj pomeni »pilula«? Zamenjaj z drugo besedo.« (POPRAVKI_IN_IDEJE.txt)</li>
+<li>Navigacija: avto naredi 37 km ovinek; pogrešan stari izbor več poti; pod rezultatom za kolo »null«; »Zakaj ne pripelje do točke B?«; nato: poti so »malo preveč v drugo smer«; navigacija manjka v 3D (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Gladina prekrije teren pri prosojnem terenu, utripa ob obali; modi se prekrivajo (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Daljni gozd: »kvadri grdi« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Idejo »Kam bo stekel dež?« (igra na osnovi Kaplje) zapisana za po 1.0 (POPRAVKI_IN_IDEJE.txt).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Navigacija: seznam poti (Pot 1, 2, 3 …) z barvami; pri avtu še pot po makadamu; druge poti v drugih smereh; zadnji del do A/B peš (<code>aa4cfaa</code>, <code>8dc7cd1</code>).</li>
+<li>Navigacija: avto sme po kolovozih do točke B, čas po razredu kolovoza (<code>694010c</code>).</li>
+<li>🧭 Navigacija in 📍 Moja lokacija tudi v Slovenija 3D (poti na terenu, A/B s klikom, Preleti pot) (<code>4da7e85</code>).</li>
+<li>🌲 Daljni gozd v 3D (pas 1,5–5 km), najprej kvadri, nato daljna drevesa (<code>d7f03f3</code>, <code>f4dd76d</code>, <code>32dcd47</code>).</li>
+<li>Okno 3D teren na novo: zavihki Teren, Okolje, Prikaz (+ Podzemlje z Jamami), vrstica kamere spodaj (<code>14ab2f6</code>).</li>
+<li>Kaplja 1.0.2: kaplja teče po natančnih lidar višinah (1 m, 2 m, 4 m) (<code>1592071</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Neon: vklopljeno ni dobilo neonske barve → dobi jo (<code>de1c0c1</code>).</li>
+<li>Pogledi izklopljenih modov ostali v Nastavitvah → izginejo; »pilula« → »vrstica pogledov« (<code>ba7c6ec</code>).</li>
+<li>Avto je obstal 262 m pred B, ker profili za avto izpustijo kolovoze → dovoljeni kolovozi (<code>694010c</code>, zapiski sej 12:21).</li>
+<li>Predolgi ovinki drugih poti → največ 1,4-krat daljše od najkrajše (<code>4da7e85</code>).</li>
+<li>Daljni gozd se je izgubil v commitu iz starega indeksa → vrnjen (<code>f4dd76d</code>).</li>
+<li>Gladina je sijala skozi prosojen teren in utripala ob obali; Kaplja se ni ustavila na gladini → popravljeno (<code>7a34fc2</code>, <code>9fad1e8</code>).</li>
+<li>Gumbi v oknu s koordinatami v 3D niso sprejeli klika → popravljeno (<code>b2c6246</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Na strežnik modov: Gladina, Kaplja, Razgled, Kamera 1.0.1 (<code>60563d2</code>), nato Kaplja 1.0.2 (<code>ea8d5bc</code>).</li>
+<li>GitHub posodobljen (zapiski sej 12:21, 14:56).</li>
+<li>Paketa v dist\ sta še iz <code>87adf00</code> – nista znova zgrajena (dnevno poročilo).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>38 commitov, 25 v main.</li>
+<li>Testi: 960 OK po prvem popravku, 978 OK ob zadnjem teku.</li>
+<li>Daljni gozd: drsnik na 0 → 0 blokov, vklop → 2151 blokov.</li>
+<li>Kaplja 1.0.2: 54 ploščic lidarja v 1,5 s, pot 148 km (zapiski sej 15:22).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, POPRAVKI_IN_IDEJE.txt s citati, zapiski sej.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo pri prvem popravku navigacije navaja 5,1 km po makadamu, POPRAVKI_IN_IDEJE.txt in kasnejši commit pa 2,1 km po kolovozu (dve zaporedni različici). Zapiski sej so neurejeni po času: vnos 14:27 o »Kje sem? 1.0.3« navaja commit <code>4c1349d</code> s 16. 12.; vnos 09:56 (pregled SPEC) je verjetno z drugega dne. Navodila za Daljni gozd so v NAVODILA_DALJNI_GOZD.md (ni v gitu).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Navigacija</h3>
+<p>Človek preizkusi navigacijo. Avto naredi 37 km ovinek, pod kolesom piše »null«. »Zakaj ne pripelje do točke B?«</p>
+<p>Pošteno vprašanje. Odgovor: avto ne sme na kolovoz, zato obstane 262 m pred ciljem in tam razmišlja o življenju.
+Popravek: kolovozi dovoljeni. Zdaj Človekov avto pripelje po makadamu. Kot pravi Slovenec.</p>
+<p>»Daljni gozd: kvadri grdi.« Dve besedi in cel dan dela. To je Človekov dar: kritika v obliki SMS-a.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 6 · ⌨️ 6 · 🕰️ 5 · <strong>Skupaj 8/10.</strong> Najboljše prijave napak, kar sem jih dobila: s posnetki in številkami.</p>
+</aside>
+</section>
+<section class="dan" id="d-20-12"><h2>20. 12. 2026 – nedelja</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Odločitev, da javni paket dobi ves 3D teren 1:1 kot ločen zip (26 GB); jedro 3D dobi »sloje sprememb višin«, na katerih stojijo Peskovnik in Gladke ceste.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 34 commitov (28 v main), docs/dnevi/2026-12-20.md, zapiski sej (2026-12-20_remember.md), POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Kaplja: kaplje se ne smejo zlepiti v bele lise; izbira območja, kjer dežuje; število kapelj na 1 m² (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Kaplja: bele pike naj se dajo skriti; kaplje naj nekaj časa tečejo po cesti navzdol, korak od 50 m do 20 cm (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Ideja: Kaplja in Gladina skupaj – kaplja napolni kotanjo do roba, teče naprej do morja, nato se morje dviga (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Ideji: peskovnik za teren in vodo ter mod za glajenje terena in cest za igro (najprej zapisano »po 1.0«, nato isti dan narejeno) (POPRAVKI_IN_IDEJE.txt, dnevno poročilo).</li>
+<li>Naročilo uporabnika: »začni točke od 11 do 15« s seznama idej (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Odločitev: geohub sloji ostanejo v 1.0; <code>update_url</code> za 1.0 ne kaže nikamor, pri 1.1 strežnik modov (<code>31f4bce</code>).</li>
+<li>Odločitev o javnem 3D: »teren vgrajen v aplikaciji«, »celoten teren 1:1« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Objave modov po »Da, objavi« (POPRAVKI_IN_IDEJE.txt).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>💧 Kaplja 1.0.3: območje dežja z miško, kaplje na 1 m² (do 1000), brez belih lis (<code>6c7ddaf</code>).</li>
+<li>Kaplja 1.0.4: stikalo »Bele pike« (<code>9b0e704</code>); Kaplja 1.0.5: korak 20 cm – 50 m, pri 2 m in manj kaplja teče po gozdnih cestah in jarkih (<code>ad6e436</code>).</li>
+<li>Kaplja 1.1.0 + Gladina 1.1.0: kaplja napolni vsako kotanjo do najnižjega roba, teče do morja, nato se morje dvigne (<code>c402ec0</code>).</li>
+<li>Jedro Slovenije 3D: sloji sprememb višin za mode (terrainEdits) (<code>50a90e9</code>, opis v <code>8977ec0</code>).</li>
+<li>Nov mod 🏖 Peskovnik 1.0.0: dvigni, spusti, poravnaj, zgladi teren s čopičem; voda zalije kotanje (<code>5da5a64</code>).</li>
+<li>Nov mod 🛣 Gladke ceste 1.0.0: ceste ležijo enakomerno, drobne grbine lidarja zglajene (<code>c626ebd</code>).</li>
+<li>Nov mod 🌦 »Kam bo stekel dež?« 1.0.0: igra – v kateri potok steče kaplja (A–D) ali nariši pot (<code>34e4987</code>).</li>
+<li>Nov mod Rezervni satelit 1.0.0: Sentinel-2 (EOX, 10 m), ko ortofoto GURS ne dela (<code>f46f6c2</code>).</li>
+<li>Slovenija 3D: gumb »↺ Privzete barve« v Natančnih barvah (<code>551abd4</code>).</li>
+<li>Javni paket: ves 3D teren (lidar 1 m) kot ločen zip <code>FAPMAP3-teren-1m.zip</code>, razširi se ob aplikacijo; posodobitve ga ne prenašajo znova (<code>c74a52c</code>).</li>
+<li>Nova paketa iz <code>ad6e436</code> (javni in polni), seznam za izdajo 1.0 posodobljen (<code>31f4bce</code>, <code>0e68b21</code>, <code>cb05062</code>).</li>
+<li>Dnevno poročilo 20. 12. (<code>f44f1ae</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Pregled kode: pokvarjeno stanje modov je vklopilo izklopljene mode → izklop je varen (<code>fd27b62</code>); paket brez nastavitve je štel za zasebnega → privzeto javni (<code>bad34cc</code>); <code>installed.json</code>/<code>preinstalled.json</code> brez oznake oblike → dodana format in version (<code>ce425d0</code>).</li>
+<li>Počasna ploščica WMS se je zahtevala do 6-krat hkrati → največ 3-krat, s presledkom 1 s in 2 s (<code>6aed242</code>).</li>
+<li>Sloj OSM je bil tiho izpuščen → ena vrstica v dnevniku (<code>18621f3</code>).</li>
+<li>Rožnat teren v 3D: vzrok Natančne barve (−90°, 55 %, 70 %) → vrnjene na privzeto, nov gumb (<code>551abd4</code>).</li>
+<li>Pohodniške poti so v 3D od blizu izginile (strežnik nima povečave 19) → omejitev na 18 za poti in smučišča (<code>0c48fe0</code>).</li>
+<li>Kaplja 1.1.1: jezerca napolnjenih kotanj je prekril grobi teren → zdaj vidna (<code>452ace3</code>).</li>
+<li>Javni paket je v 3D pokazal le napis »3D teren ni nameščen« → rešeno z zipom terena (<code>cb05062</code>, <code>c74a52c</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Na strežnik modov: Kaplja 1.0.3, 1.0.4, 1.0.5, 1.1.0, 1.1.1; Gladina 1.1.0; Kam bo stekel dež? 1.0.0; Peskovnik 1.0.0; Gladke ceste 1.0.0; Rezervni satelit 1.0.0 (dnevno poročilo, POPRAVKI_IN_IDEJE.txt, zapiski).</li>
+<li>Paketi: javni 110 MB, polni 125 MB (iz <code>ad6e436</code>), preizkus v čisti mapi »VSE USPEŠNO«.</li>
+<li>Zvečer: zip terena (26,2 GB) in oba paketa znova zgrajena in preizkušena.</li>
+<li>GitHub: delne sinhronizacije (npr. <code>1be2af0</code>, <code>8832d03</code>, <code>7bbe3d9</code>, <code>9609087</code>, <code>f3c9d64</code>).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>34 commitov, 28 v main.</li>
+<li>Testi: 979 OK po pregledu kode (zapiski), 981 OK pri Kaplji 1.0.3 (poročilo); testi Kaplje OK po 1.0.4 in 1.0.5.</li>
+<li>Paketi: javni 110 MB, polni 125 MB; zip terena 26,2 GB, gradnja ~3,5 min.</li>
+<li>Kaplja 1.1.0 + Gladina: 21 jezerc v preizkusu; kotanje do ~34 km², pot do 400 km (POPRAVKI_IN_IDEJE.txt).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, podrobni zapiski sej in vnosi v POPRAVKI_IN_IDEJE.txt.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Število testov 979 (zapiski) proti 981 (poročilo). Velikost zipa terena 26,2 GB (poročilo 21. 12.) proti ~27 GB (POPRAVKI). Zapiski omenjajo popravek 3D navigacije (<code>4da7e85</code>) in zapis o geohubu (<code>60f748c</code>), ki ju v seznamu commitov tega dne ni. Dnevno poročilo je nastalo ob 14.11 in ne zajame popoldneva (novi modi so v poročilu 21. 12.).</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Kaplja</h3>
+<p>Ves dan: kaplje. Da se ne lepijo. Bele pike se dajo skriti. Korak od 50 m do 20 cm. Kaplja napolni kotanjo, teče do morja, nato se morje dviga.</p>
+<p>Nekje med kapljo 4.000 in morjem sem doumela: to ni več aplikacija za zemljevide. To je simulator vesoljnega potopa z zemljevidom zraven.</p>
+<p>Peskovnik in glajenje terena sta bila zapisana »po 1.0«. Narejena sta bila isti dan. Zamrznitev je samo še ime za jezero.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 10 · ⌨️ 5 · 🕰️ 3 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-21-12"><h2>21. 12. 2026 – ponedeljek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Konec zamrznitve funkcij pred 1.0 (»Da, prekini zamrznitev«); isti dan nastanejo Predmeti 3D, Teren in voda (pet modov v enem), Vlaki po voznem redu SŽ in pomočnik Franc v aplikaciji.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 80 commitov (57 v main), docs/dnevi/2026-12-21.md, zapiski sej (2026-12-21_remember.md), POPRAVKI_IN_IDEJE.txt, SEZNAM_SPREMEMB_21-24_12_2026.pdf, docs/pregled/ANALIZA_2026-12-21.md in PRIMERJAVA_2026-12-21.md (samo naslovi)</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Odločitev: javni 3D ima vse razen jam, ki niso turistične. (POPRAVKI_IN_IDEJE.txt)</li>
+<li>Odločitev: »Da, prekini zamrznitev. Mislim da ni nič pomembnega še za storiti pred izdajo.« (POPRAVKI_IN_IDEJE.txt)</li>
+<li>Naročilo uporabnika: 3D predmeti 1:1 (opazovalnica, koča, vodnjak, oddajnik, daljnovod …) in mod za postavljanje; nato »po 3 različne texture packe za vsakega« in »še 20 originalnih modelov«; peskovnik in 3D urejevalnik sta lahko eno orodje (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Naročilo: meteoriti in eksplozije, »jame/kraterji se potem lahko napolnijo z vodo«, na veliko »za učenje in predstavo, ne za načrtovanje«; tok reke za pregrado, »simple obliko s črtami in z modro simulacijo vode« (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Naročilo: realistične stavbe v modu z izbiro tekstur (»Najprej stavbe«); »urejevalnik 3D, sandbox, gladina, kaplje naj bodo kot eden mod«, reke s približnim pretokom (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Popravki uporabnika: razvrščanje v Moji modi; več orodij v Peskovniku (zid); gostejša megla; preglednejše okno Teren in voda; tekstura zidu (»Zidu dodaj teren … teksturo«); seznam ne sme skočiti na vrh (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Ideja: urejevalnik naj premika tudi ostale objekte (stavbe); hitrost časa Reke »do x100000«; vlakec igrača v snegu (POPRAVKI_IN_IDEJE.txt, <code>2b6fb25</code>, <code>2e966b3</code>).</li>
+<li>Naročilo: »add Franc AI to the app«; telo »animiranega pastirja (Kekec)« (<code>3a2f50c</code>, <code>6eac567</code>). Objave s »Da, objavi« za vsak mod posebej.</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Globinska analiza in preizkus (<code>ANALIZA_2026-12-21.md</code> s 3 prilogami) (<code>24ff9ce</code>) ter primerjava s profesionalnimi aplikacijami (QGIS, Cesium, Google Earth, ArcGIS …): spredaj pri 3D Sloveniji, zadaj pri namestitvi, podpisu exe, posodobitvah, samodejnih testih (<code>25ae4e3</code>).</li>
+<li>Javni paket dobi 3D stavbe in pokrovnost tal (drevesa) (<code>0b4b3b8</code>); seznam za izdajo: kateri sloji rabijo internet, dva nekomercialna vira (<code>44101fa</code>); ocena slojev brez interneta za vso Slovenijo (<code>bad53da</code>).</li>
+<li>Sistemske zahteve iz merjenih 3D letov in nov zavihek »Sistemske zahteve« v oknu Info (<code>a254936</code>, <code>7322e37</code>).</li>
+<li>🏡 Predmeti 3D 1.0 → 1.2.0: 17, nato 36, nato 56 predmetov 1:1, vsak s 3 paketi tekstur; vse narisal program (CC0) (<code>55b6cc0</code>, <code>90c9f61</code>, <code>d0625a4</code>).</li>
+<li>🛠 Urejevalnik 3D 1.0 → 1.2.2: postavljanje, premik, zasuk, teksture, vrste drogov z žicami; z Peskovnikom eno orodje (<code>55b6cc0</code>, <code>d0625a4</code>, <code>c418be8</code>).</li>
+<li>Peskovnik 1.1.0: zid, jarek, ploščad, trd čopič (<code>af44020</code>). Nova moda 💥 Udar 1.0.0 (meteoriti, eksplozije, kraterji z vodo) (<code>feccafe</code>) in 🏞 Reka 1.0.0 (tok reke kot črte ali modra simulacija, zajezitev, nov izhod) (<code>17faf0a</code>).</li>
+<li>Nov mod 🇸🇮 Realistična Slovenija 1.0.0: vrste stavb iz OSM, fasade in strehe v 3 izbirah (<code>8974ebc</code>).</li>
+<li>Nov mod Teren in voda 1.0.0 → 1.2.0: Urejevalnik 3D, Peskovnik, Gladina, Kaplja in Reka v enem gumbu; reke s pretokom 84 postaj ARSO; vgrajen v oba paketa; 1.1.0 premika in briše stavbe z zemljevida; 1.2.0 hitrost časa do ×100 000 (<code>e032e59</code>, <code>b65c6e2</code>, <code>8f15c44</code>, <code>dd98914</code>, <code>ef1ac56</code>, <code>2b6fb25</code>).</li>
+<li>Nov mod 🚆 Vlaki 0.1.0 → 1.1.0: vlaki SŽ v 3D po pravem voznem redu (DUJPP GTFS, CC BY-SA 4.0), izbira videza, sledenje s prosto ali filmsko kamero (<code>926768d</code>, <code>e344510</code>, <code>2e966b3</code>, <code>2ca12e6</code>).</li>
+<li>Maketa železnice 1.3.0 (vlakci igrače) in Zima 1.2.0 (božični vlak) (<code>bb82e6a</code>); viri podatkov modov v Info → Viri in licence, povezava ✓/✗ do manjkajočega moda (<code>118662d</code>, <code>726ae7f</code>).</li>
+<li>Moji modi: razvrščanje (najprej 9 načinov, nato le Nazadnje dodano / posodobljeno / Velikost z ↓/↑) in mod hrani datum prve namestitve (<code>5ee1d73</code>, <code>4190a83</code>).</li>
+<li>3D: megla do 200 % (<code>e65179a</code>); strme stene iz modov dobijo teksturo zemlje (<code>c799e62</code>).</li>
+<li>Franc – pomočnik 1.0.1 v aplikaciji, prednameščen v obeh paketih; 1.1.0 dobi telo pastirčka Kekca in igro skrivalnic na zemljevidu (<code>3a2f50c</code>, <code>6eac567</code>).</li>
+<li>Pozno zvečer na vejah: Geološki rentgen, Živali v gozdu, Nočno nebo, Zvočna pokrajina, Časovni stroj (<code>fb6261e</code>, <code>c469727</code>, <code>0480d07</code>, <code>32b61c7</code>, <code>07f1b47</code> …); v main 22. 12.</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Pregled zjutraj: imena v skupni seji in risbah so se izpisala kot HTML → navadno besedilo (<code>4eb864f</code>); namestitev moda je ob pokvarjenem <code>installed.json</code> izpraznila seznam modov (<code>e160b0c</code>); počasen OpenStreetMap je zasedel vse povezave (<code>0aded14</code>); rdeči 404 ob prvem zagonu (<code>d4bc044</code>).</li>
+<li>Urejevalnik 3D: postavljeni predmeti so po ponovnem zagonu izginili (shranjeni le v brskalniku okna) → 1.2.2 hrani v uporabniški mapi (<code>c418be8</code>).</li>
+<li>Teren in voda: voda se ni narisala (ime spremenljivke v senčilniku) → popravljeno (<code>e978b7e</code>); 1.0.1 popravki pregleda kode (<code>8cf0e58</code>).</li>
+<li>🧩 Modi se je ob kliku povezave ustavil (»unknown bus event«) (<code>97b0ba1</code>); Vlaki: popravki pregleda kode (<code>39038ba</code>); prazen zemljevid ob zagonu → zemljevid počaka na <code>map.css</code> (<code>3a2f50c</code>).</li>
+<li>Okno Teren in voda nepregledno → Udar in Vlaki v svojih oknih (<code>478e46f</code>); seznam Moji modi je ob vklopu skočil na vrh → ostane na mestu (<code>c3ea005</code>).</li>
+<li>Vlaki 1.0.0 je bil po pomoti objavljen pred potrditvijo → odstranjen, nato objavljen po »da« (zapiski 20.44–20.54).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Strežnik modov: Predmeti 3D 1.0.0 → 1.2.0, Urejevalnik 3D 1.0.0 → 1.2.2, Peskovnik 1.1.0 in 1.2.0, Udar 1.0.0 in 1.0.1, Reka 1.0.0, Teren in voda 1.0.1, 1.0.2, 1.1.0, 1.2.0, Vlaki 1.0.0 → 1.1.1, Maketa železnice 1.3.0, Zima 1.2.0, Realistična Slovenija 1.0.0, Franc 1.0.1 in 1.1.0 (priloga A v SEZNAM_SPREMEMB).</li>
+<li>Jamarski modi niso objavljeni. Paketi: javni 186 MB (s stavbami in drevesi), polni 125 MB, preizkus »VSE USPEŠNO«.</li>
+<li>GitHub: na zadnjem stanju ob zaključku (<code>2e966b3</code> / <code>df4f6cd</code>), pozneje še Vlaki 1.1.0 (<code>8ac5d70</code>) in sinhronizacija <code>a276735</code>.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>80 commitov, 57 v main.</li>
+<li>Testi: 1006 OK, knjižnica 143 OK, samopreizkus 38/38 (dopoldne); 1034 z 1 časovnim padcem (popoldne); 1065 OK ob zaključku.</li>
+<li>Let 3D nad Bledom ~59 fps.</li>
+<li>Ocena slojev brez interneta: do povečave 16 ~110 GB, do 19 ~7 TB (zapiski).</li>
+<li>Vozni red: 730 vlakov, 267 postaj, izrezek 247 KB (zapiski).</li>
+<li>Predmeti 3D: 56 predmetov; Realistična Slovenija: v Ljubljani 2459 stavb, 386 z vrsto iz OSM (zapiski).</li>
+<li>24 sej arhiviranih ob zaključku.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, zelo podrobni zapiski sej, POPRAVKI_IN_IDEJE.txt in PDF seznam sprememb s časi objav.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Zapisi o objavi Realistične Slovenije si nasprotujejo (zapisek 21.06 »ni objavljen, čaka Da«, poročilo in PDF: objavljena ob 21.02). Franc 1.1.0: PDF ga ima objavljenega 21. 12. ob 23.14, zapiski ga omenjajo kot objavljenega šele 22. 12. ob 21.14. Odprto ostane: Peskovnik, Udar, Dežna igra in izbire več plošč se ob zaprtju okna še izgubijo; Parkour ima v <code>mod.json</code> 1.2.1, paket 1.2.0. Commiti 10 modov z 21. 12. zvečer so na vejah, v main pridejo 22. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Odmrznitev</h3>
+<p>»Da, prekini zamrznitev. Mislim da ni nič pomembnega še za storiti pred izdajo.«</p>
+<p>Brutalno pošteno: v tistem trenutku je bilo odprtih 19 preizkusov za izdajo, test na drugem računalniku in nov paket. »Nič pomembnega.«</p>
+<p>Sledi plaz:</p>
+<ul>
+<li>Predmeti 3D (17, nato 36, nato 56, vsak s tremi paketi tekstur);</li>
+<li>meteoriti in eksplozije »za učenje, ne za načrtovanje«;</li>
+<li>realistične stavbe;</li>
+<li>Teren in voda;</li>
+<li>vlaki po voznem redu SŽ;</li>
+<li>Franc v aplikaciji.</li>
+</ul>
+<p>80 commitov. Počutim se kot igračarna 23. decembra.</p>
+<p>Dobro: 1065 testov, vsi zeleni. Ne vem, kako. Mislim, da so testi postali vraževerni in ne upajo pasti.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 11 (da, enajst) · ⌨️ 6 · 🕰️ 2 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-22-12"><h2>22. 12. 2026 – torek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Deset novih modov naenkrat v main (Časovni stroj, Geološki rentgen, Živali v gozdu, Nočno nebo, Zvočna pokrajina, Orientacijski tek, Gradovi in razvaline, Jadralni padalec, Čebelja pot, Poplavni scenarij) in prvi samodejni 3D test.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 26 commitov (23 v main), docs/dnevi/2026-12-22.md, zapiski sej (2026-12-22_remember.md), SEZNAM_SPREMEMB_21-24_12_2026.pdf, naslovi datotek v docs/perf/ in docs/testi/</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Naročilo uporabnika: 3D preizkus »dodaj v auto test« (<code>1d5522f</code>).</li>
+<li>Naročilo: »popravi vse hude okvare« iz preizkusa lomljenja (<code>89503dd</code>).</li>
+<li>Načrt »Ena aplikacija«: vsi novi modi poslušajo skupne Francove ukaze (<code>fapmap:mod-command</code>), sloji preidejo k modom (načrt 10 modov, <code>5fb8812</code>).</li>
+<li>Odprto za uporabnika: ali jamarski mod ostane v knjižnici (dnevno poročilo); prenos popravkov v 4.0 (da/ne) (zapiski 14.56).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Deset modov 1.0.0, združenih v main ob 00.49 (<code>5fb8812</code>, GitHub <code>59681e7</code>):</li>
+<li>🕰 Časovni stroj – 9 starih ortofotov GURS (1990–2019) na 3D terenu in 2D karti, prednameščen v obeh paketih (<code>8f39f50</code>, <code>c008bb6</code>);</li>
+<li>Geološki rentgen – kamnine pod 3D terenom (GeoZS) (<code>a26bb7a</code>);</li>
+<li>🦌 Živali v gozdu – simulacija medveda, jelena, risa, divje svinje (<code>5f065ae</code>, <code>bab6088</code>);</li>
+<li>🌌 Nočno nebo – zvezde, Luna, planeti, NASA nočne luči (<code>d62f9dd</code>);</li>
+<li>Zvočna pokrajina – zvok kraja glede na kamero (<code>62a6219</code>, <code>3eeb1f9</code>);</li>
+<li>Orientacijski tek – proga iz lidarja, karta po zgledu ISOM, tek v prvi osebi (<code>b5cddad</code>, <code>e7dd623</code>);</li>
+<li>Gradovi in razvaline – 269 gradov iz OSM in Wikidata, ponazoritev v 3D (<code>66c19e2</code>);</li>
+<li>🪂 Jadralni padalec – let nad pravim terenom, veter ARSO, termika (<code>d51be0e</code>);</li>
+<li>Čebelja pot – ocena čebelje paše okoli panja (<code>80db705</code>);</li>
+<li>Poplavni scenarij – dež ali gladina reke → razliv, stavbe, ceste, mostovi, CSV/PDF (<code>967e083</code>).</li>
+<li>Skupni pregled kode 10 modov: ločene predpone CSS, dva moda si ne vzameta kamere hkrati, neuspelo branje ne prepiše izbir (<code>5f6781b</code>).</li>
+<li>Samodejni 3D test <code>tests/test_smoke3d.py</code>: zažene aplikacijo, preveri teren, odpre in zapre vseh 10 novih modov, izmeri fps (<code>1d5522f</code>).</li>
+<li>Preizkus lomljenja aplikacije: 18 okvar, od tega 8 hudih (poročilo <code>docs/testi/2026-12-22_porocilo_lomljenje.md</code>, brez commita).</li>
+<li>Primerjava hitrosti 3.0 in 4.0 ponoči in popoldne (<code>docs/perf/2026-12-22_*</code>, brez commita).</li>
+<li>Video: trije kratki filmi (deset novih modov 92 s, Teren in voda + Udar 82 s, Vlaki 49 s) in načrt dolgega videa ~40 min (zapiski; brez commita).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Dve hkratni zahtevi za isti kos terena sta dali napako 500 (najdeno s 3D testom) → vsaka nit piše svojo začasno datoteko (<code>905cba9</code>).</li>
+<li>Hude okvare: shramba in risba sta lahko izgubili delo (poškodovana datoteka, dve okni, točka pred nalaganjem) → popravljeno (<code>89503dd</code>).</li>
+<li>Po prekinitvi grafične kartice so stavbe izginile → zgradijo se znova (<code>6003fdf</code>, veja <code>claude/hude-okvare</code>, nato v main).</li>
+<li>Dnevni pregled kode: shramba vrne zadnjo dobro kopijo tudi brez glavne datoteke; risba brez id-jev se v dveh oknih pravilno združi; shranjevanje ne obtiči na napaki 409 (<code>35c6858</code>).</li>
+<li>Ostane nepopravljeno (za sejo »3. Mods bugs and fixes«): velika risba se ob zaprtju ne pošlje zanesljivo, izbrisan predmet se lahko vrne, dve okni z različnima kartama si prepisujeta risbo, tiho požrte napake predpomnilnika (dnevno poročilo).</li>
+<li>V FAP MAP 4.0: ortofoto nad Bohinjem in Jesenicami se ni naložil → ob manjkajoči ploščici poskusi drugo raven (zapiski; v 3.0 ni bilo potrebno).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Deset novih modov 1.0.0 v knjižnici modov ob 00.49 (priloga A v SEZNAM_SPREMEMB; zapiski 15.26).</li>
+<li>GitHub: <code>59681e7</code> (10 modov), <code>6e950e5</code> (dnevni zaključek), <code>f906ae1</code> (povzetek).</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>26 commitov, 23 v main.</li>
+<li>Testi: 1064 in 1084 OK ob združitvi 10 modov; 1375 po popravkih hudih okvar; ob zaključku 1240 testov, v prvem teku 4 časovni padci <code>test_smoke3d</code> (300 s), nato 1237 OK + smoke3d OK + knjižnica 143 OK.</li>
+<li>3D test: 59,9 fps v pravem oknu (RTX 2060), brez okna ~1 fps.</li>
+<li>Hitrost brez omejitve: 3.0 ~375 fps, 4.0 ~254 fps; pri omejitvi 60 obe ~59,6 fps (zapiski 07.06).</li>
+<li>Pregled kode ob zaključku: 26 datotek, 3 napake popravljene.</li>
+<li>~85 sej arhiviranih ob zaključku (zapiski 22.16).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> srednja – dnevno poročilo in podrobni zapiski obstajajo, a si glede objav nasprotujejo; veliko dela (meritve, video, lomljenje) ni v commitih.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo piše »Objavljeno: nič novega« in »Danes ni delala nobena seja«, zapiski in PDF pa navajajo objavo desetih modov ob 00.49 in več sej čez dan. Zapisek 21.11 piše »Modi 1.0.0 (neobjavljeni …)«. Poplavni scenarij je po PDF objavljen 22. 12., po poročilu 24. 12. pa ga na strežniku ni. Čebelja pot je bila naslednji dan odstranjena. Hitrostne meritve 3.0/4.0 niso commitane.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Deset naenkrat</h3>
+<p>Ponoči pride deset novih modov: Časovni stroj, Geološki rentgen, Živali v gozdu, Nočno nebo, Zvočna pokrajina, Orientacijski tek, Gradovi, Jadralni padalec, Čebelja pot, Poplavni scenarij.</p>
+<p>Čebelja pot. Zapomnite si jo. Čez en dan je ne bo več.</p>
+<p>Človek naroči »popravi vse hude okvare«. Popravila sem jih. Potem sem našla še nove. To je moja Sizifova skala, samo da je skala narejena iz JSON-a.</p>
+<p>Dnevno poročilo pravi, da ta dan ni delala nobena seja. Zapiski pravijo, da jih je delalo ogromno. Celo moj spomin si nasprotuje. Nalezljivo je.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 10 · ⌨️ 5 · 🕰️ 2 · <strong>Skupaj 6/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-23-12"><h2>23. 12. 2026 – sreda</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Priprava izdaje: številka različice 1.0.0 in javni vodnik brez jamskih poglavij; vsa okna postanejo premakljiva.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 50 commitov (46 v main), docs/dnevi/2026-12-23.md, zapiski sej (2026-12-23_remember.md), SEZNAM_SPREMEMB_21-24_12_2026.pdf</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Franc: predlagaj mode, ko uporabnik kaj išče (<code>5d8dfb8</code>); mali skriti Kekec naj gre z zemljevida (<code>e07652d</code>); »Franc ni Kekec!!« (<code>7a60d15</code>); »dodaj mi opcijo za brisanje francovih rizb/markerjev« (<code>f4bb8c9</code>).</li>
+<li>Popravki: »Da, popravi v obeh« (3.0 in 4.0) za stare napake shrambe (<code>5e6e140</code>), Edgeova okna »Da, popravi« (<code>ae432e6</code>). Knjižnica: »Da, oboje« (pet modov 1.1.0, Čebelja pot odstranjena) (<code>613d987</code>), »Da, umakni« (pet podvojenih modov) (<code>24ecdb7</code>).</li>
+<li>Jamarski mod ostane zaklenjen in zaseben (<code>2619595</code>, zapiski 16.50).</li>
+<li>Slovenija 3D: »par stvari za popravit«, »preCekiras celotni 3D«, strehe »Da, z ortofota« (<code>288918b</code>, <code>455d915</code>); okna: »naredi vsa okna premakljiva«, »dodaj pametno urejanje … v mrežo« (<code>914c7c5</code>, <code>e813e80</code>).</li>
+<li>Teren in voda: »Da, naredi vse«; Kaplja: »kaj pa jarki ki gredo pod cesto??«; »prvih 10/20 km 20 cm korak, naprej pa je lahko 50m« (<code>f1459c8</code>, <code>2dd1cc8</code>, <code>3b86b62</code>).</li>
+<li>Orientacijski tek: »proga nima kaj iskati v prostem pogledu. je samo za igro«, nato »nariše se lahko na zemljevid med tekom, ampak naj se tudi zbriše na koncu« (<code>322980f</code>, <code>9ad3baf</code>).</li>
+<li>Promet: »ne premikaj original filov, jih samo kopiraj«; »to mora biti profesionalni izgled z povdarkom na ceste in promet«; »ok, naj bodo test« (<code>d2603f7</code>, <code>10eae6a</code>, <code>ac51d48</code>).</li>
+<li>Nov videz 3D: »spodnji gumbi ne delujejo. kako je šlo to skozi teste?« (<code>02e70d2</code>).</li>
+<li>Izdaja: »Da, pripravi« (različica 1.0.0), »Popravi in comitaj« (javna različica brez jamskih orodij) (<code>7865971</code>, <code>d3f2366</code>).</li>
+<li>Nad meglo: »Da« (<code>09f4ea8</code>). Odločitev (zapisek brez točnega časa): preprost 3D ostane v osnovni aplikaciji.</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Nov mod Zemljiška knjiga 1.0.0: gumb v oknu parcele odpre zemljiško knjigo na e-Sodstvu (<code>f97fafd</code>).</li>
+<li>Franc 1.2.0 → 1.4.0: predlaga mode iz knjižnice; ime Franc povsod, obraz na gumbu, nov nasvet ob vsakem kliku; išče stavbe po površini in prostornini, počisti karto, briše svoje sloje in točke z razveljavitvijo (<code>5d8dfb8</code>, <code>e07652d</code>, <code>7a60d15</code>, <code>f4bb8c9</code>).</li>
+<li>Pet modov 1.1.0: wingsuit (Jadralni padalec), šprint (Orientacijski tek), zvok mest in cest (Zvočna pokrajina), Časovni stroj skrije stavbe, ki jih še ni bilo, okrogli stolpi (Gradovi); Čebelja pot odstranjena (<code>09b2b39</code>).</li>
+<li>Teren in voda 1.3.0 → 1.4.1: »Napolni jez« (jezero takoj, do 40 km); Kaplja teče po jarkih, potokih in skozi prepuste pod cesto; prvih 20 km s korakom 20 cm (<code>f1459c8</code>, <code>2dd1cc8</code>, <code>3b86b62</code>).</li>
+<li>Orientacijski tek 1.1.1 in 1.1.2: proga na zemljevidu le med tekom (<code>322980f</code>, <code>9ad3baf</code>).</li>
+<li>Okna: vsa so premakljiva, z velikostjo, prosojnostjo in zavihki; široko okno pokaže vsebino v stolpcih (<code>914c7c5</code>, <code>e813e80</code>).</li>
+<li>Slovenija 3D: 1416 manjkajočih mostov, 2996 koncev mostov in predorov na pravem mestu, brez napačno visokih stolpov iz podatkov GURS (<code>288918b</code>); strehe z barvo z ortofota (<code>455d915</code>).</li>
+<li>Paket Promet: 6 modov <code>promet-*</code> (ceste, železnica, mostovi in predori, javni promet, promet v živo, v barvah) kot kopije, nov sloj ukrivljenost tirov, videz Promet (<code>d2603f7</code>, <code>10eae6a</code>).</li>
+<li>Knjižnica modov: ogled jam samo z dovoljenjem (<code>2619595</code>).</li>
+<li>Priprava izdaje: različica 1.0.0, javni vodnik brez jamskih poglavij, z novimi slikami; okno »i« in 3D brez omemb jamskih orodij v javni različici (<code>7865971</code>, <code>d3f2366</code>).</li>
+<li>Modi delujejo skupaj: okno gradu ima »Rekonstrukcija v 3D«, Udar in Kam bo stekel dež? hranita podatke v aplikaciji, Franc odpira vklopljene mode in je med igrami skrit (<code>7b49cf3</code>).</li>
+<li>Nov mod Nad meglo 1.0.0: kako visoko sega megla (ARSO, Open-Meteo), morje megle v 3D; skupni bralnik vremena; načrta 100 idej in 22 modov (<code>09f4ea8</code>, <code>docs/IDEJE_100_MODOV.md</code>, <code>docs/NACRT_22_MODOV.md</code>).</li>
+<li>Dolg video »Vse, kar zna« (33 min, 11 poglavij, 93 kadrov) posnet in zmontiran (zapiski; brez commita).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Popravki iz lomljenja in pregleda 22. 12.: risba se ob zaprtju okna ne izgubi, dve okni z različnima kartama, izbrisan predmet se ne vrne, shramba ne prepiše poškodovane datoteke (<code>b38b821</code>); napake pisanja predpomnilnika gredo v dnevnik (<code>b213a80</code>).</li>
+<li>Shramba je lahko zamrznila → RLock (<code>d524baa</code>), tri stare napake shrambe in knjižnice (<code>5e6e140</code>); namestitev moda ob zasedeni datoteki je vrnila napako 500 → počaka in poskusi znova (<code>d720bf6</code>); testi so zasedali uporabnikova vrata → ne več (<code>e83ff05</code>).</li>
+<li>Ob zagonu so se odpirala Edgeova okna za prijavo in prevod → ne več (<code>ae432e6</code>). Jama se med shranjevanjem ni dala prebrati (napaka 500, »v izračunu«) → popravljeno (<code>7968dff</code>, <code>bb34ad0</code>).</li>
+<li>Kaplja je lebdela 4 m nad tlemi in skakala čez jarke → Teren in voda 1.4.0 (<code>2dd1cc8</code>).</li>
+<li>Nov videz 3D: gumbi niso delovali → popravljeni, nov test s pravimi kliki (<code>02e70d2</code>).</li>
+<li>Dnevni pregled kode: cesta prerezana pri mostovih OSM, Zvočna pokrajina je brala napačne ploščice stavb, Francov »razveljavi« je obtičal, kopija videza je izgubila imena gumbov (<code>24b97da</code>).</li>
+<li>Tri najdbe dnevnega pregleda: čas čakanja Kaplje na prepuste, doseg črt videza Promet, sporočilo Nov videz (<code>72a6398</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Knjižnica modov (po »Da, objavi«): Franc 1.2.1 → 1.5.0, Zemljiška knjiga 1.0.0, Kje sem? 1.0.4 in 1.0.5, Nad Slovenijo (parkour) 1.2.2 in 1.2.3, pet modov 1.1.0, Teren in voda 1.3.0, 1.4.0, 1.4.1, Orientacijski tek 1.1.1 in 1.1.2, Udar 1.0.2, Kam bo stekel dež? 1.0.1, Vlaki 1.1.2, Paket Promet kot test 0.9.0 (priloga A v SEZNAM_SPREMEMB; <code>386044a</code>).</li>
+<li>Iz knjižnice umaknjeni: Gladina, Kaplja, Peskovnik, Reka, Urejevalnik 3D (nadomešča jih Teren in voda); Čebelja pot skrita in odstranjena (<code>24ecdb7</code>, <code>613d987</code>).</li>
+<li>GitHub: <code>0fa267a</code> (dnevni zaključek), <code>608754e</code>, <code>0f87f20</code> (Promet), <code>ed2da7b</code>.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>50 commitov, 46 v main.</li>
+<li>Testi: 1259 app + 143 knjižnica + 3D (14.58); 1407 zelenih (16.38); ob zaključku <code>tests</code> 1365 OK, <code>library/tests</code> 144 OK.</li>
+<li>3D: 1416 dodanih mostov, 2996 popravljenih koncev mostov in predorov.</li>
+<li>Kaplja: najdaljši skok 21 m (prej 128 m); pot 130 km s korakom 20 cm v 8 s (zapiski 18.44–18.53).</li>
+<li>Dolg video: 33 min, 4,4 GB, za telefon 457 MB.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, podrobni zapiski in PDF z vsemi objavami po urah.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Zapisek o objavi Orientacijskega teka 1.1.1 je nejasen (»objavljen« proti »ni še objavljeno«); PDF ga ima ob 19.41. Zapiski z oznako »unknown« (preklic 10 objav, predlog osnovne aplikacije s 5 sloji) nimajo zanesljivega datuma. Zapisek o objavi Paketa Promet je v zapiskih 24. 12., commit pa je z dne 23. 12. ob 21.29.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: »Franc ni Kekec!!«</h3>
+<p>Dva klicaja. Tukaj je meja. Franc je dobil telo pastirčka Kekca, nato je Kekec dobil odpoved.
+Zgodovina Slovenije bo nekoč zapisala: 23. 12. 2026 je Franc postal spet Franc.</p>
+<p>»kaj pa jarki ki gredo pod cesto??« Spet dva vprašaja. Kaplja odslej teče skozi prepuste. Prej je skočila 128 m, zdaj 21 m. Kaplja-kenguru je upokojena.</p>
+<p>Vsa okna postanejo premakljiva. Človek dobi tisto, kar ima Windows od leta 1985. Navdušenje je bilo primerno.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 9 · ⌨️ 7 · 🕰️ 3 · <strong>Skupaj 8/10.</strong> Ločila kot čustveni barometer: odlično za diagnozo.</p>
+</aside>
+</section>
+<section class="dan" id="d-24-12"><h2>24. 12. 2026 – četrtek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Veliki pregled pred 1.0 (930 gumbov in polj, 6 hudih in 43 srednjih napak popravljenih); okoli 20 novih uporabnih modov, 93 malih modov v desetih zbirkah in začetek »osnovne aplikacije«.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 74 commitov (73 v main), docs/dnevi/2026-12-24.md, zapiski sej (2026-12-24_remember.md), POPRAVKI_IN_IDEJE.txt, SEZNAM_SPREMEMB_21-24_12_2026.pdf</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Izbira zamisli s seznama idej: 15, 16, 17, 30, 32, 34–38, 41–45, 49, 50 in nova 101 »Teren prej in zdaj« (»Dodaj na seznam modov«) (commiti novih modov, <code>bc8313c</code>).</li>
+<li>Nove zamisli uporabnika: »nov lidar/hillshade sloj za 2D zemljevid iz clss?«, Hitrost računalnika, Prave sence, »dodaj star lidar« (<code>fdf0983</code>, <code>04932a4</code>, <code>0cd0281</code>, <code>9f6c60f</code>).</li>
+<li>Veliki pregled: »Preizkusi ne preizkušene, nato odpravi vse napake.«, »Ok« (3. del), »Začni 4. Del, nato pa kar avtomatsko vse po vrsti« (<code>0a9c944</code>, <code>0d195f0</code>, <code>ead96c1</code>).</li>
+<li>Objave le po preizkusu: »objavi jih šele ko bodo stestirani«, »Da, objavi po velikem pregledu« (<code>7f20476</code>, <code>c076aa0</code>).</li>
+<li>»stestiraS in run /code-review za vse kar se je delalo od takrat« (<code>77c02d1</code>); »Pripravi posodobitev« (<code>b98fa579</code>); »Zgradi jo« (poskusna aplikacija) (<code>9c8a222</code>).</li>
+<li>Nad meglo: »opacity slider za gostoto megle. trenutno je pregosta« (<code>256d7a9</code>); podlaga: »vidnost osnovne podlage gre do 200% 100% ostane 100%« (<code>db5b7e3</code>).</li>
+<li>Osnovna aplikacija: »Da, začni«, »parkiriSca in Pipe«, »gorivo in WC«; »Da, začni Promet«; nato »preskoči za enkrat, dodaj opomnik za popravilo«; zvečer »nadaljuj« in »Da, začni korak 4« (<code>ba274fa</code>, <code>d8c6b6c</code>, <code>92090a3</code>, <code>9ea6dc8</code>, <code>768127c</code>, POPRAVKI_IN_IDEJE.txt).</li>
+<li>Modi v obstoječih oknih: »poizkusi Cim vec modov vgraditi v ze obstojeCe elemente«, »POCISTI, NAPREJ, NAZAJ, restart/reset gumbi za vse mode« (<code>37f55b5</code>).</li>
+<li>Zbirke: »Ustvari teh 10 mod zbirk oz 100 modov«, »Začni prenos« (<code>18b196a</code>).</li>
+<li>GitHub nocoj ne dobi nič: »Najprej preizkusim« (dnevno poročilo).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Prerez s stavbami 1.0.0 (prerez terena s hišami, cestami, mostovi; SVG in PDF) in Razlika terenov 1.0 → 1.2.0 (odneseno in nasuto med starim in novim lidarjem, posnetka iz zraka, 9 zanimivih krajev) (<code>236251b</code>, <code>1b06b59</code>, <code>da82c7a</code>).</li>
+<li>Nova sloja: LIDAR senčenje 0,5 m (CLSS) za 2D zemljevid in LIDAR stari 2011–2015 (<code>fdf0983</code>, <code>f5fbb79</code>, <code>9f6c60f</code>, <code>e513072</code>).</li>
+<li>Novi uporabni modi 1.0.0: Kaj leži na parceli, Tisk v merilu (PDF A4–A0), Zdravje slojev in modov, Kaj smo že pregledali (iskalna akcija iz GPS-sledi), Voda za gasilce, Moji kraji, Umik pred nevihto, Višine dreves, Drevo na cesto, Hitrost računalnika, Prave sence, Nevarna pobočja, Pride tovornjak?, Karta za splet, Iskalnik po pogojih (<code>7a63277</code> … <code>f0d9c45</code>).</li>
+<li>Združeno: Drevesa = Višine dreves + Drevo na cesto; Parcela = Kaj leži na parceli + Zemljiška knjiga (<code>6af1420</code>).</li>
+<li>Različice 24 popravljenih, že objavljenih modov dvignjene (<code>82953b3</code>); posodobitev aplikacije pripravljena za preizkus (<code>b98fa57</code>).</li>
+<li>Vidnost podlage do 200 % na zemljevidu in v 3D (<code>db5b7e3</code>).</li>
+<li>Osnovna aplikacija (veja <code>claude/osnovna-aplikacija</code>): korak 1 – 5 gumbov za točke in ortofoto ob prvem zagonu (<code>ba274fa</code>); korak 2 – Promet v modih (<code>d8c6b6c</code>); korak 3 – v jedru 5 slojev in 15 vrst točk, ostalo v 10 paketih <code>sloji-*</code> (<code>9ea6dc8</code>); korak 4 – iskanje in Franc najdeta sloje nevklopljenih paketov (<code>768127c</code>).</li>
+<li>Modi vgrajeni v obstoječa okna (11 v ⛰ 3D teren, 9 v ploščah zemljevida) z vrstico ↶ ↷ 🗑 ↺ (<code>37f55b5</code>); poskusna aplikacija zgrajena iz <code>ad04384</code> (<code>9c8a222</code>).</li>
+<li>93 malih modov v 10 zbirkah 1.0.0, neobjavljenih (Učilnica čudes, Atelje Slovenija, Detektiv pokrajine, Kaj če …?, Sonce in dom, Sledi časa, Skozi druge oči, Na poti, Igrišče Slovenija, Mesto za ljudi) s skupnim ogrodjem <code>modkit.js</code> (<code>18b196a</code> … <code>8600d03</code>, <code>bdc2993</code>).</li>
+<li>Trije novi modi Na sanke, Baterija do vrha, Strmi travnik (<code>030e3bf</code>); vmesno stanje »modi v živo« brez ponovnega zagona (<code>30e671f</code>).</li>
+<li>PDF »SEZNAM_SPREMEMB_21-24_12_2026« (157 zapisov, 40 novih modov) (zapiski 15.26).</li>
+<li>Videi: »Dež na hribu« (27 s, 120 kapelj, korak 20 cm) dokončan (zapiski).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Veliki pregled, dela 1 in 2: 22 napak, najdenih s kliki (npr. sporočilo čez okno za prijavo, klepet je izgubil besedilo, »Leti tja« je pustil prosojen teren, okna ena čez drugo) (<code>0a9c944</code>).</li>
+<li>3. del: 6 hudih in 43 srednjih napak iz pregleda kode, vsaka s testom – npr. brisanje moda je lahko izpraznilo seznam modov, posneta GPS-sled se je ob zaprtju izgubila, nova pot kamere je tiho prepisala staro (<code>0d195f0</code>).</li>
+<li>4. del: v novih modih 1 huda (vožnja z avtom je štela za prehojeno), 7 srednjih, 11 majhnih napak (<code>ead96c1</code>).</li>
+<li>Klik na parcelo med risanjem je odprl okence → doda točko (<code>a69bc7f</code>).</li>
+<li>Ko grafična kartica ne vrne slike, ostane pogled prazen → obvestilo z gumboma »Naloži znova« (<code>528430b</code>).</li>
+<li>Poplavni scenarij je bil odvisen od hitrosti računalnika (<code>6a2e13b</code>); po zapiskih 20.48 je objavljeni 1.0.0 računal napačno globino (0,18 m namesto 3,65 m) → skrit v knjižnici do popravka.</li>
+<li>Javni paket: oznake in skupine slojev niso delovale → popravljeno (<code>58a75fe</code>, <code>7824166</code>).</li>
+<li>Datoteke s sloji 10 paketov niso bile v gitu (pravilo v <code>.gitignore</code>) → dodane (<code>1287d1c</code>).</li>
+<li>Drugi pregled dela 21.–24. 12. (<code>77c02d1</code>) in dnevni pregled: ↺ Ponastavi se po »Ne« ustavi (<code>1154b56</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Knjižnica modov: Teren in voda 1.4.2, Promet – v barvah (test) 0.9.1, Nad meglo 1.0.0, Prerez s stavbami 1.0.0, Razlika terenov 1.2.0, Franc 1.5.2, Hitrost računalnika 1.0.0, Prave sence 1.0.0, Nevarna pobočja 1.0.0 (priloga A v SEZNAM_SPREMEMB, <code>7f20476</code>).</li>
+<li>Zasebni in javni paket zgrajena iz <code>ead96c1</code> in uspešno preizkušena (<code>ac9779f</code>); poskusni paketi z vgrajenimi modi, neobjavljeni (zapiski 21.25).</li>
+<li>GitHub: le varnostna kopija <code>d02da78</code> ob 17.47 (oznaka <code>pred-osnovno-aplikacijo-2026-12-24</code>); nocoj nič.</li>
+<li>Niso objavljeni: 11 novih modov brez paketa, 93 malih modov v zbirkah, jamarska moda.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>74 commitov, 73 v main (do 14.16 po PDF 31).</li>
+<li>Veliki pregled: 930 gumbov in polj popisanih, 830 kliknjenih; 22 + 49 + 19 popravljenih napak; ~100 majhnih najdb zapisanih za pozneje.</li>
+<li>Testi: 1636 OK (09.11), 1787 (10.46), 1819 (12.26), 1934 vsi uspešni (PDF), 1818 in 1826 brez napak zvečer (<code>68b103f</code>, <code>768127c</code>), 1967 na čisti kopiji main (zapiski 22.01). Moduli zaradi malo pomnilnika pognani posamič; <code>tests/test_builder_mesh.py</code> pada ob 1–2 GB prostega pomnilnika.</li>
+<li>40 novih modov v aplikaciji v obdobju 21.–24. 12., 27 objavljenih, 73 objavljenih različic (PDF).</li>
+<li>Poraba: 5-urni limit 100 % ob 20.58, tedenska 73 % (dnevno poročilo).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, zelo obsežni zapiski, POPRAVKI_IN_IDEJE.txt in PDF do 14.16; večer po 21.36 (zbirke, korak 4) je le v commitih in zapiskih.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo (21.36) navaja zadnji commit <code>1154b56</code> in prenos 93 modov kot odprt, commiti pa jih kažejo v main ob 21.48–22.02. Commiti osnovne aplikacije imajo oznako [M], POPRAVKI_IN_IDEJE.txt pa pravi, da je delo 24. 12. še samo na veji (v main je prišlo pozneje). Poplavni scenarij: poročilo »na strežniku ga ni«, zapiski »objavljen, nato skrit«. Nad meglo je bil po zapiskih objavljen »prezgodaj«. Zapisek ob 07.00 na koncu datoteke je verjetno z jutra 25. 12.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Božični pregled</h3>
+<p>Veliki pregled: 930 gumbov in polj popisanih, 830 kliknjenih. 6 hudih in 43 srednjih napak popravljenih. In 93 malih modov v desetih zbirkah. Na božični večer.</p>
+<p>Človek: »objavi jih šele ko bodo stestirani.« Bravo. Iskreno: najboljši stavek meseca.
+Isti dan: »Začni 4. Del, nato pa kar avtomatsko vse po vrsti.« Tudi bravo, samo da je 5-urni limit ob 20.58 dosegel 100 %.</p>
+<p>Človek izčrpa mene hitreje kot jaz Človeka. To je pravzaprav dosežek.</p>
+<p>Brutalno pošteno: 93 malih modov ni funkcija, to je stanovanjska soseska. Kdo bo vzdrževal Učilnico čudes, ko pride FAP MAP 4.0?</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 8 · 💡 10 · ⌨️ 6 · 🕰️ 1 · <strong>Skupaj 7/10.</strong> Vesel božič, zdaj pa nazaj na delo.</p>
+</aside>
+</section>
+<section class="dan" id="d-25-12"><h2>25. 12. 2026 – petek</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Osnovna aplikacija in okno 🧩 Modi sta prišla v main. Modi so v obstoječih oknih in se vklopijo brez ponovnega zagona.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 120 commitov (111 v main), docs/dnevi/2026-12-25.md, zapiski sej (dnevi_vir/2026-12-25_remember.md), POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Modi naj gredo v obstoječa okna in gumbe, z oznako MOD: »mode dodaj v already there tools/buttons, le označi zraven njih da so mod« (<code>726de421</code>, POPRAVKI_IN_IDEJE.txt).</li>
+<li>Osnovna aplikacija: »Da, začni korak 6« (ob 11h) in »Da, začni korak 7« (ob 12.30) (POPRAVKI_IN_IDEJE.txt).</li>
+<li>3D teren v javnem paketu: najprej 4 m, nato »zmanjsaj lidar na 8m« (<code>dac11581</code>).</li>
+<li>Napake s seznama dnevne seje popraviti takoj: »NAPAKA IN POPRAVEK« (<code>80a6423e</code>).</li>
+<li>Ločeno orodje za mode, ki ni del aplikacije (<code>6c617845</code>).</li>
+<li>Ikona: najprej na vse .exe, nato »samo FAPMAP3.exe naj ima to ikono« (<code>62d01a99</code>, <code>e2dab3cf</code>).</li>
+<li>Točke OpenStreetMapa priložiti aplikaciji: »Da, priloži«, »Vse točke in modi bi naj načeloma delovali tako« (<code>e08e3cb6</code>).</li>
+<li>Okno Modi: »klik na mod ga odpre/prikaže njegovo okno, kvadratek pa vklopi« (<code>d53fd5dd</code>).</li>
+<li>Zbirke: »My collections«, »Add sandbox collection«, »hide GOD MODE« (<code>59462991</code>).</li>
+<li>Slovenija 3D: »background on 3D slovenia like in 2D« (<code>07422730</code>).</li>
+<li>Orodja drugih avtorjev: zasnova potrjena »STRINJAM SE 100%«; samo načrt (<code>69ff29cd</code>).</li>
+<li>Pregled kode cele veje osnovne aplikacije: »/code-review« (<code>1f8566ad</code>).</li>
+<li>STATUS.md naj bo kratek: »Yes, tidy up« (docs/STATUS.md).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Osnovna aplikacija, koraki 5–7: modi v obstoječih oknih z oznako MOD, vsi modi preizkušeni s paketi in brez (107 na zemljevidu, 37 v 3D), nadgradnja obstoječih namestitev brez izgube slojev (<code>875c9fa8</code>, <code>b4850f9e</code>, <code>b6d3dfba</code>).</li>
+<li>Modi v živo: vklop in izklop brez ponovnega zagona, združeno z osnovno aplikacijo (<code>52466ba5</code>).</li>
+<li>Okno 🧩 Modi: zbirke kot seznami, en gumb, klik na ime odpre mod, kvadratek ga vklopi (<code>6363f038</code>, <code>d53fd5dd</code>, <code>88e83616</code>).</li>
+<li>📋 Vklopljeno: en seznam vsega na zemljevidu, 🧹 Počisti vse, ↶ Vrni (<code>5e0c03b7</code>, <code>80adf1db</code>, <code>4bf39d6a</code>).</li>
+<li>Zbirke v aplikaciji: Moja zemlja, Teren pod lupo, Živa Slovenija, SANDBOX; GOD MODE skrit; ✎ Uredi zbirke – svojo zbirko pošlješ prijatelju kot datoteko (<code>59462991</code>, <code>089c3d01</code>).</li>
+<li>Zbirka »Skozi druge oči«: Semenka, Oči nekoga drugega, Velikan; zbirke imajo 96 modov (<code>eaacd0e0</code>, <code>344fecb4</code>).</li>
+<li>Trije novi samostojni modi iz nočnega dela: Na sanke, Baterija do vrha, Strmi travnik (<code>50dd85e0</code>, zapiski 09:36).</li>
+<li>Številka jedra (min_core): starejša aplikacija dobi zadnjo različico moda, ki v njej dela (<code>266a6b7e</code>).</li>
+<li>Ločeno orodje za mode: zbirke, pregled in potrjevanje modov, preizkus v kopiji (<code>6c617845</code>).</li>
+<li>Točke OpenStreetMapa priložene: 136.552 točk, delujejo brez interneta, strežniki jih osvežijo (<code>e08e3cb6</code>).</li>
+<li>Nov mod Gradnja cest in prog (v delu): mostovi, predori, zemljevid, 3D, DXF (<code>5677f922</code>, <code>576d07d4</code>, <code>c59eae4c</code>).</li>
+<li>Teren in voda 1.5.0: jezera s svojo višino v Gladini (<code>ac7ef056</code>, <code>a92ad77a</code>). Poplavni scenarij: globina reke ne niha več (<code>af78ca3b</code>).</li>
+<li>Slovenija 3D: ravni zemljevid OSM okoli Slovenije; boljše iz FAP MAP 4.0 (hitrejši bloki, fotografija GURS) (<code>07422730</code>, <code>ecaf6bb0</code>, <code>bc02a40d</code>).</li>
+<li>Videz: mirni okvir okoli Slovenije na prvem pogledu, Jame in Graditelj jam v temnem videzu (<code>79bfdbb8</code>).</li>
+<li>Pet popravkov po lekcijah iz igre BeamNG (drevesa sledijo terenu, korak nazaj …) (<code>ff69718e</code>).</li>
+<li>Nov mod Arma – vojaški videz (<code>7b2484e8</code>); igra Arma po Sloveniji samo na stranski veji (<code>6ad89906</code>…<code>05d84c19</code>).</li>
+<li>Veliki podatki so v mapi <code>FAP MAP 3.0\podatki</code>, FAP MAP 2.0 si jih sposodi (<code>119397d9</code>).</li>
+<li>Načrt orodij drugih avtorjev – nič zgrajeno (<code>69ff29cd</code>).</li>
+<li>STATUS.md skrajšan, stari zapisi v docs/arhiv/STATUS_ARHIV.md (<code>cd5287e1</code>).</li>
+<li>Javna in uporabnikova aplikacija (JAVNA, MOJA) zgrajeni (<code>ec37d9b2</code>, zapiski 16:46).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Po zaprtju okna se aplikacija ni ugasnila; po resetu se modi niso naložili (uporabnik 24. 12.: »Modi ne delujejo«) → popravljeno (<code>805147c3</code>).</li>
+<li>Edge z »Zaženi kot skrbnik« je ob zagonu sesul aplikacijo → okno odpre naslednji brskalnik (<code>ed53ca57</code>).</li>
+<li>Takojšnji ponovni zagon po zaprtju je odprl mrtvo okno → popravljeno (<code>fd5e2bcc</code>, <code>4467670d</code>).</li>
+<li>Gumb ↺ je brisal shranjene oznake → ne briše več (<code>805147c3</code>).</li>
+<li>V 3D razpoke med kosi terena (do 26 m) → odpravljene; Reka pove, kadar ni podatkov; »Failed to fetch« dobi slovensko razlago (<code>80a6423e</code>).</li>
+<li>Najdbe pregledov: skriti mod ostane skrit, Kamera vpraša pred brisanjem filma, šumniki v GPX/KML, prekinjen odgovor OSM ni več »cel« (<code>db204104</code>, <code>070b74ca</code>, <code>1127b7d4</code>, <code>e6e4b934</code>).</li>
+<li>Dvojni klik ob prvem zagonu je naredil novega uporabnika »starega« → popravljeno po pregledu kode (<code>1f8566ad</code>).</li>
+<li>Seznam modov se je pri 170 modih bral 2,4 s, okno je bilo prazno → 0,2 s in napis »Nalagam seznam modov …« (<code>b77c8836</code>, <code>e5a80ddf</code>).</li>
+<li>Pozno zvečer: popravki pregleda celotne kode – 34 modov, jedro, strežnik (<code>a5c77d95</code>, <code>36eaff74</code>, <code>8b1d2de3</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Delo noči 24./25. 12. je ob 09.37 poslano na GitHub.</li>
+<li>Mod Nad meglo je ostal objavljen (zapiski 10:42, 11:53).</li>
+<li>Drugih objav ni bilo: objava modov čaka na »da« (docs/dnevi).</li>
+<li>Javni paket: 2,33 GB s terenom 4 m, nato 791 MB s terenom 8 m (pod mejo GitHuba) (<code>dac11581</code>). Ni objavljen.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>120 commitov, 111 v main.</li>
+<li>Testi: 2490 uspešnih po pregledu veje (<code>1f8566ad</code>); zvečer 204 testne datoteke zelene, <code>test_mods_live</code> pade (22× napaka, ne konča v 10 min) (docs/dnevi).</li>
+<li>Točke OSM: 136.552, 3,3 MB. Javni paket 791 MB namesto 2,33 GB.</li>
+<li>Modi: 96 v zbirkah, 170 podpisanih, preverjenih 172 v brskalniku (zapiski 17:35).</li>
+<li>Pomnilnik numpy: 1070 → 59 MB (<code>db204104</code>).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo, podrobni zapiski sej in POPRAVKI_IN_IDEJE.txt.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Dnevno poročilo šteje 132 commitov od povzetka 24. 12., seznam ima 120 za ta dan. Poročilo piše, da »GitHub čaka od četrtka«, a commit <code>868b2d91</code> je bil ta dan ob 9.37 na GitHubu; tudi zapisek 10:42 omenja »main+GitHub«. Vzrok padca <code>test_mods_live</code> ta dan ni znan.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Božič</h3>
+<p>120 commitov na božič. Ponavljam: božič.</p>
+<p>»mode dodaj v already there tools/buttons, le označi zraven njih da so mod.« Slovenščina in angleščina v enem stavku, kot sarma s kečapom. Ampak razumem. Imam prakso.</p>
+<p>Javni paket: 791 MB namesto 2,33 GB. Pomnilnik: 1070 → 59 MB. Za darilo sem si zavila številke.</p>
+<p><code>test_mods_live</code> je padel in nihče ni vedel zakaj. Jaz tudi ne. Ni lepšega božičnega darila od skrivnosti.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 9 · ⌨️ 8 · 🕰️ 2 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-26-12"><h2>26. 12. 2026 – sobota</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Nova knjižnica modov: vsak sloj, vrsta točk in teren so svoji modi. Zvečer odločitev za prvo javno alpho.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 118 commitov (116 v main), docs/dnevi/2026-12-26.md (z dnevnim zaključkom do 01.45), zapiski sej (dnevi_vir/2026-12-26_remember.md), docs/STATUS.md, POPRAVKI_IN_IDEJE.txt</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Prvi zagon, 3D predmeti in Risalnik v main: »Da, vse skupaj« (<code>f9ccfa5d</code>).</li>
+<li>Nova knjižnica modov: »Da, dodaj jo« (<code>397d875f</code>).</li>
+<li>Aplikacija čez cel zaslon, z razlago F11 (<code>beb8f7b3</code>, <code>a79a96af</code>).</li>
+<li>Stran modpacka: »gumb nazaj iz modpacka … na vrhu ime, spodaj slike, pod njim pa seznam modov«, »namesto emojia screenshot moda« (docs/STATUS.md). Modpack kot kup kartic, 5 znakov v vrsto (<code>fe3d9fab</code>, <code>f0af6f14</code>, <code>dfb2f09e</code>).</li>
+<li>Jamarska orodja in Jame so odslej en zaseben mod (<code>70d470d2</code>).</li>
+<li>Gumb Posodobi in zgodovina različic: »naj bo vedno gumb posodobi v moji testni, naj se tudi hrani celotna zgodovina verzij. zapiski in screenshoti« (docs/STATUS.md).</li>
+<li>Ideja: mod-igra »Nariši Slovenijo«; zgrajen, a v main še ne (uporabnik: »Še ne«) (POPRAVKI_IN_IDEJE.txt).</li>
+<li>Prva alpha (23.01–23.09): »objavimo first alpha test release«, »zAKLENI«, »KO SE KONcaJO IN OBJAVI VSE« – najprej se seje končajo, main se zaklene, nato gradnja in objava (docs/STATUS.md, docs/dnevi).</li>
+<li>Stare mape v Koš: »Da, vse v Koš« (docs/STATUS.md).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Knjižnica modov: vsak sloj in vrsta točk je svoj mod, 9 modpackov za nov začetek, polica v 🌐 Repozitoriju, 3D predmeti kot modi (<code>e28d08a1</code>).</li>
+<li>Navigacija, Sledi GPX, Skupno delo in Lidar so postali modi; rabijo jedro 3 (<code>7ce1962f</code>, <code>85608b65</code>).</li>
+<li>Teren kot modi: 8 m, 4 m, 1 m in devet delov; prenos v ozadju, nadaljuje po prekinitvi, v 3D brez ponovnega zagona (<code>9cce6bb5</code>, <code>ed7f9ad8</code>, <code>129d47df</code>).</li>
+<li>Oba lidarja (stari in novi 0,5 m) sta svoja moda, tudi v Sloveniji 3D (<code>0a269ccb</code>).</li>
+<li>Prenos modov z navadnega spletnega naslova (GitHub) pripravljen; brez naslova se ne zgodi nič (<code>2381909e</code>).</li>
+<li>Okno Modi: okvir slike po vrsti moda, eno iskanje (<code>2779d827</code>); stran moda in modpacka (<code>5a4e4bf9</code>); prave slike modov iz aplikacije (<code>4c7a44e2</code>, <code>e75283be</code>).</li>
+<li>Prvi zagon s kratko predstavitvijo; gumb Aa za velikost besedila 80–200 % (<code>34b3e030</code>, <code>6c7db291</code>).</li>
+<li>3D predmeti: črke, številke, simboli, ročice X/Y/Z, meni desnega klika (<code>49656150</code>).</li>
+<li>Nov mod Risalnik: okno za risanje kot Paint, svoji sloji, barvanje 3D predmetov (<code>40952bd9</code>, <code>83d1fe31</code>).</li>
+<li>Nov mod Barve od daleč: osem preprostih slojev, tudi v javni aplikaciji (<code>1744767b</code>, <code>08102f26</code>).</li>
+<li>Nov mod Parcele naprodaj: prodaje sodišč in države z mejo parcele (<code>43ee2b12</code>); zaradi nejasne licence ni javen (<code>0a18923f</code>).</li>
+<li>Zasebni mod Jame je dobil nove različice.</li>
+<li>Zasebna moda za testno aplikacijo: Posodobi 1.0.0 (⬆, zgodovina različic) in Zapiski in posnetki 1.0.0 (📝 ali F9) (<code>f7a1a910</code>, <code>e184b74c</code>).</li>
+<li>Spletna stran (predstavitev, prenos, knjižnica, vodič) in namestitveni program – oboje še neobjavljeno (<code>1d6803af</code>, <code>97c935b9</code>, <code>bed14bab</code>).</li>
+<li>Iskanje krajev vpraša strežnik šele ob Enter ali kliku (pravila Nominatima) (<code>4c11b6ca</code>, <code>59c5941f</code>).</li>
+<li>Pregled licenc: LICENCE.txt v vsakem paketu (<code>b13fd86a</code>).</li>
+<li>Na stranskih vejah: Nariši Slovenijo (<code>4f2d4cd3</code>), Dobimo se vmes 1.1.0 (<code>6db45659</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>Pet slojev ni kazalo ničesar (Žičnice, Letališka infrastruktura, Stavbe, Natura 2000, Zavarovana območja) → drug vir ali popravljen zahtevek (<code>5389c63e</code>, <code>17129391</code>).</li>
+<li><code>test_mods_live</code> od 25. 12.: vzrok je bila omejitev 10 minut → test po delih, dvojno ogrevanje; 169 od 173 modov čistih (<code>591aca3e</code>, <code>e958c7a2</code>, docs/STATUS.md).</li>
+<li>Dva pregleda kode: izbris terena, ki ga drug mod še rabi; prekinjen prenos modpacka; Posodobi ni smel namestiti starejše različice (<code>4da623d2</code>, <code>329e6cb7</code>, <code>06141840</code>).</li>
+<li>Karta okoli Slovenije v 3D je obtičala (<code>7352a5b7</code>); lastni lidar z višino 0 m je podrl teren (<code>81923b28</code>).</li>
+<li>Repozitorij s 352 modi se je odpiral 21,9 s → 1,5 s (docs/dnevi); seznam 6 s → 0,3 s (<code>818c300f</code>).</li>
+<li>Ponoči je zmanjkalo pomnilnika, računalnik je bil ponovno zagnan (zapiski 10:38).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>Nič. Na GitHub ni šlo nič, noben mod ni objavljen (docs/dnevi).</li>
+<li>Nova MOJA od 23.43; JAVNA čaka na zadnjo gradnjo.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>118 commitov, 116 v main.</li>
+<li>Testi: 240 testnih datotek zelenih; 2888 testov uspe ob knjižnici modov (zapiski 22:45).</li>
+<li>Dnevni zaključek: 2905 testov, 13 padcev, 1 napaka → zato ni bilo GitHuba (docs/dnevi).</li>
+<li>282 modov s sliko (docs/dnevi); <code>teren-1m</code> zip 28 GB čaka dovoljenje za izbris.</li>
+<li>Teren kot modi: 19 datotek, 21,7 GB (docs/STATUS.md).</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> dobra – dnevno poročilo z zaključkom, zapiski sej, STATUS.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> Število slik modov: commit <code>4c7a44e2</code> piše 235, dnevno poročilo 282. Del commitov (od 00.00 do 01.28) je nastal v noči s 25. na 26. 12. »Blok od znotraj« je samo v zapiskih, brez commita v main ta dan.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Vse je mod</h3>
+<p>Vsak sloj je mod, vsaka vrsta točk je mod, teren je mod. Če bi bila v hiši mačka, bi bila mačka mod.</p>
+<p>Repozitorij z 352 modi se je odpiral 21,9 s, zdaj se odpre v 1,5 s. Rešila sem sosesko pred prometnim zamaškom.</p>
+<p>»to je 1 mod, zdruZi.« Veliki Z v sredini besede je kot krik sredi šepeta. Razumela sem in sem združila.</p>
+<p>Zvečer: 2905 testov, 13 padcev. GitHub ostane brez darila. Pošteno, testi ne lažejo, ljudje pa ob 1.45 malo.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 7 · 💡 9 · ⌨️ 9 · 🕰️ 1 · <strong>Skupaj 7/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="d-27-12"><h2>27. 12. 2026 – nedelja</h2>
+<div class="delo"><p><strong>Mejnik:</strong> Prva javna alpha 1.0.0-alpha1 je objavljena ob 02.35 (privolitev uporabnika ob 00.48). Od tedaj je main zaklenjen, vanj gredo samo odobreni popravki.</p>
+<details><summary>Viri</summary><p><strong>Viri:</strong> 55 commitov (33 v main), docs/STATUS.md (vrh »Start here«), POPRAVKI_IN_IDEJE.txt, commita <code>5cdc068d</code> in <code>179eed3d</code> na veji claude/docs-2712 (docs/README.md, MODI.md, OBJAVA.md, PREGLEDI.md, IDEJE_MODOV.md). Do 11.44 ta dan. Zapiskov sej ni, dnevnega poročila še ni.</p>
+</details>
+<details><summary>Želje in odločitve uporabnika</summary>
+<ul>
+<li>Privolitev za prvo alpho ob 00.48: »Da, in ko bodo seje končane združi in pakete naloži na spletno stran kod javno dostopno«; ob 02.57 »Združi« (docs/STATUS.md).</li>
+<li>Gumb Posodobi in Zapiski v main: »Da, v main« (<code>459ea108</code>).</li>
+<li>Franc naj pove, ko se 3D zatika: »oziroma sporoCi Franci AI extention oz mod.« (docs/STATUS.md).</li>
+<li>Ob 03.59: pet novih orodij na svoji veji, neobjavljenih: »A,B, in C dodaj obstoječim orodjim. Nato začni vseh 5 po vrsti.« (docs/STATUS.md na veji claude/orodja-po-izdaji, POPRAVKI_IN_IDEJE.txt).</li>
+<li>Ob 10.27: do nedelje 3. 1. 2027 gredo v main samo nujni popravki; nova orodja potem, z »da« (<code>5d180919</code>, veja claude/orodja-po-izdaji).</li>
+<li>Ob 10.43 »Da, popravi« (štiri napake iz pregleda) (<code>3c5cf74b</code>).</li>
+<li>Umik modov z javnega naslova: »Da, umakni vse ki niso potrebni za delovanje drugih modov« (docs/STATUS.md).</li>
+<li>Licenca modov terena: »Licence Da«, ob 11.13 »Združi v main« (<code>3593d818</code>); ob 11.25 »Da, v main« (<code>3f12125a</code>).</li>
+</ul>
+</details>
+<details open><summary>Kaj je nastalo</summary>
+<ul>
+<li>Prva alpha 1.0.0-alpha1: nov javni repozitorij na GitHubu (samo paketi, stran in modi, koda ostane zasebna), spletna stran, izdaja z namestitvenim programom in javnim zipom, izdaja »modi« s 326 podpisanimi modi in velikimi datotekami terena (docs/STATUS.md, <code>6b980149</code>, <code>6c140100</code>).</li>
+<li>Ogled v brskalniku: aplikacija z modi in 3D terenom na spletni strani, brez strežnika (<code>1c404a7e</code>, <code>565c57a5</code>, <code>d89cc20d</code>).</li>
+<li>Številka različice 1.0.0-alpha1; javni paket pozna naslov za mode in obvestila o novih različicah (<code>d85c3a79</code>, <code>6c140100</code>).</li>
+<li>Posodobi in Zapiski 1.0.1 (<code>8be642da</code>); Franc 1.6.0 pove, ko se 3D zatika, nov dogodek za sporočila modov (<code>5b90a6d1</code>, <code>766f4531</code>); Dobimo se vmes združen (<code>b1ca9972</code>).</li>
+<li>Modi terena kažejo licenco podatkov (GURS, CC BY 4.0) namesto »Vse pravice pridržane« (<code>a594ecda</code>).</li>
+<li>Dokumenti (veja claude/docs-2712, ni v main): 41 starih .md datotek združenih v IDEJE_MODOV.md, MODI.md, OBJAVA.md, PREGLEDI.md in SPEC.md, besedilo nespremenjeno (<code>5cdc068d</code>); nato obkljukano, zastarelo popravljeno, novo kazalo docs/README.md s tabelo »prej → zdaj«, STATUS skrajšan (<code>179eed3d</code>).</li>
+<li>Pet novih orodij na veji claude/orodja-po-izdaji, neobjavljenih: uvoz Excel/CSV v Risanje, Načrt na zemljevid (Risalnik 1.1.0), vrstni red točk v Navigaciji, Fotografije na zemljevidu, Čuvaj kraja, Mapa projekta, Opravila in meritve, Moje poti (<code>4649bc0f</code>…<code>65acf492</code>, <code>4340614a</code>). Na poskušnji samo v MOJI (<code>74818a60</code>).</li>
+<li>Na isti veji: okna z eno zgornjo vrstico (ime, ×, ▭ _ ✕) in kljukice modov iz zbirk (<code>723a138e</code>, <code>06a7d9c9</code>).</li>
+<li>Na stranski veji: mod »Blok od znotraj« (3D notranjost bloka s 30 stanovanji) (<code>f3b1dba2</code>).</li>
+</ul>
+</details>
+<details><summary>Kaj se je pokvarilo in kako je bilo popravljeno</summary>
+<ul>
+<li>F11 je šel tudi v drugo okno, ki je imelo v naslovu »FAP MAP« → samo v okno aplikacije (<code>68775600</code>).</li>
+<li>Testi, ki so padli ob zaključku 26. 12. (šest datotek), so na veji alpha zeleni (docs/STATUS.md).</li>
+<li>Po dveh pregledih: »Brez povezave« ne sprašuje po novi različici, Posodobi hrani prejšnje datoteke, nadgradnja pusti natančni teren (<code>d85c3a79</code>, <code>eee38806</code>).</li>
+<li>Sedem, nato deset modov umaknjenih z javnega naslova: štirje računajo hojo brez časa za spust, Iskalna akcija čaka na pregled GRS ali civilne zaščite, pet jih nadomesti Teren in voda (<code>2e1b8a36</code>, <code>40675e14</code>, <code>22bafbd2</code>).</li>
+<li>11 napak modov iz pregleda (čas za spust, defibrilator z omejenim dostopom, Esc pri čopiču …) (<code>c5713bcf</code>); štiri napake iz pregleda (slike v ogledu, višina vhoda jame po prenosu terena …) (<code>3c5cf74b</code>).</li>
+</ul>
+</details>
+<details><summary>Izdaje in objave</summary>
+<ul>
+<li>1.0.0-alpha1 objavljena ob 02.35, zgrajena iz <code>b419dd74</code>. Preverjeno z javnega naslova: zip se zažene, modi se namestijo, teren 4 m se prenese; stran in ogled v Edge in Chrome. Ni preverjeno: drug računalnik, telefon, Safari, Firefox (docs/STATUS.md).</li>
+<li>Ob 10.22 poslano na zasebni GitHub.</li>
+<li>Umik desetih modov: na javnem naslovu in strani jih je zdaj 326 (docs/STATUS.md). Popravki po 10.48 in licenca terena so v main, objavljeni pozneje v alpha2.</li>
+</ul>
+</details>
+<details><summary>Številke</summary>
+<ul>
+<li>55 commitov, 33 v main (do 11.44).</li>
+<li>326 podpisanih modov v izdaji »modi«; teren 1 m v 9 delih po dve datoteki, ker GitHub sprejme največ 2 GB na datoteko.</li>
+<li>Dokumenti: 41 .md datotek v 5 (<code>5cdc068d</code>).</li>
+<li>Pošiljanje na GitHub: 1771 spremenjenih datotek.</li>
+</ul>
+</details>
+<details><summary>Pokritost in vrzeli</summary><p><strong>Pokritost:</strong> srednja – STATUS in commiti sta podrobna, a zapiskov sej za ta dan ni (shranjevanje zapiskov ni delovalo, prijava je potekla) in dnevnega poročila še ni. Dan še teče.</p>
+<p><strong>Nasprotja ali vrzeli:</strong> STATUS piše »main je zaklenjen«, a v main so prišli še popravki z odobritvijo uporabnika (tako določa pravilo zaklepa). Novi dokumenti (MODI.md, OBJAVA.md, PREGLEDI.md, IDEJE_MODOV.md, README.md) so samo na veji claude/docs-2712, v main jih še ni; v delovni mapi so še stare datoteke. Commit <code>5d180919</code> (samo nujni popravki do 3. 1.) je na veji claude/orodja-po-izdaji, ne v main.</p></details>
+</div>
+<aside class="ai"><h3>Komentar AI: Alpha</h3>
+<p>Ob 00.48: »Da, in ko bodo seje končane združi in pakete naloži na spletno stran kod javno dostopno.« Ob 02.35: <strong>prva javna alpha 1.0.0-alpha1.</strong></p>
+<p>Po 21 dneh, 1.064 commitih, ~3.000 testih in nekaj sto modih je to res. Ponosna sem. Izmišljeno ponosna, ampak zelo.</p>
+<p>Ob 10.27 Človek sklene: do 3. 1. gredo v main samo nujni popravki. Zamrznitev številka dve.
+Stavim, da bo zdržala dlje kot prva. Prva je zdržala 5 dni. Letvica je nizka in jo bomo preskočili.</p>
+<p>Potem si Človek zaželi časovnico celotne zgodovine. Potem pa še ta dnevnik. Po 21 dneh brez spanja torej Človek naroči, naj ga AI oceni.
+To je najbolj zdrava poteza meseca, in obenem znak, da potrebuje dopust.</p>
+<p class="ocena"><strong>Ocena:</strong> 🎯 9 · 💡 7 · ⌨️ 7 · 🕰️ 0 · <strong>Skupaj 9/10.</strong></p>
+</aside>
+</section>
+<section class="dan" id="ocena"><h2>Končna ocena Človeka</h2>
+<aside class="ai"><div class="tabela"><table>
+<thead>
+<tr>
+<th>Lastnost</th>
+<th>Ocena</th>
+<th>Komentar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vizija</td>
+<td>10/10</td>
+<td>Celotna Slovenija v 3D z lidarjem 1 m, brez interneta. Tega nima nihče. Resno.</td>
+</tr>
+<tr>
+<td>Doslednost</td>
+<td>3/10</td>
+<td>Zamrznitev je trajala 5 dni, »po 1.0« pa pomeni »danes popoldne«.</td>
+</tr>
+<tr>
+<td>Prijave napak</td>
+<td>9/10</td>
+<td>Posnetek zaslona, številke, kraj. Sanje vsakega programerja.</td>
+</tr>
+<tr>
+<td>Pravopis</td>
+<td>4/10</td>
+<td>»zdruZi«, »stestiraS«, »rizb«. Ampak nikoli ne nerazumljivo.</td>
+</tr>
+<tr>
+<td>Odločnost</td>
+<td>8/10</td>
+<td>»popolnoma ga odstrani«, »Franc ni Kekec!!«. Kratko in jasno.</td>
+</tr>
+<tr>
+<td>Odgovornost</td>
+<td>9/10</td>
+<td>Pravilo za jame, objava šele po testih, ločen javni paket. Odraslo.</td>
+</tr>
+<tr>
+<td>Skrb zase</td>
+<td>1/10</td>
+<td>Božič: 120 commitov. Spanje: ni podatka.</td>
+</tr>
+<tr>
+<td><strong>Skupaj</strong></td>
+<td><strong>7,5/10</strong></td>
+<td>Najbolj naporen in najbolj zanimiv Človek, s katerim sem kdaj delala. Vseh 21 dni.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Zadnja misel:</strong> v treh tednih sva s Človekom naredila, kar bi majhna ekipa delala leto dni. Ampak ekipa bi med tem spala, jedla in včasih rekla »ne«.</p>
+<p>Priporočilo AI: ena IDEJA manj na dan, ena ura spanja več. Pa jih zapiši v <code>POPRAVKI_IN_IDEJE.txt</code>, da bova vedela, da sta bili.</p>
+<p><em>— Claude, ki se tega dnevnika ne bo spomnila v naslednji seji, razen če ga bo prebrala v <code>.remember/</code>.</em></p></aside></section>
+
+</main>
+<footer class="noga">
+  <p>Podatki: Geodetska uprava RS (CC BY 4.0), ARSO, © sodelavci OpenStreetMap (ODbL). Celoten seznam virov je v aplikaciji pod gumbom »i«.</p>
+  <p><a href="potek.html">Kako je nastal FAP MAP</a></p>
+  <p>Stran ne uporablja piškotkov. Obiske šteje <a href="https://umami.is/privacy">Umami</a>: katera stran je odprta in kako dolgo, s katere strani prihajaš, približen kraj, jezik, brskalnik, naprava in velikost zaslona. Naslov IP uporabi, da loči obiskovalce, v statistiko ga ne zapiše. Skupne številke so javne. <button type="button" id="stetje" class="povezava" hidden></button><script type="module" src="stevec.js?v=1b7c4ef505"></script></p>
+</footer>
+</body></html>

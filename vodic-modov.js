@@ -1,6 +1,6 @@
 // The guide to the mods, from the same list as the library (modi.json, "guide" by tools/mod_guide.py). ?mod= opens a mod, ?vrsta= and ?isci= as in the library.
-import { IME } from "./vrste.js?v=7c24b1a9de";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=7c24b1a9de";
+import { IME } from "./vrste.js?v=1b7c4ef505";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=1b7c4ef505";
 const wanted = new URLSearchParams(location.search).get("mod"), open = new Set();
 let by = new Map(), sets = new Map(), list = null;
 
