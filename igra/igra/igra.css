@@ -14,7 +14,7 @@
 .ns-btn.main { background: #0b6b4b; border-color: transparent; color: #fff; padding-inline: 24px; font-size: 1.08rem; min-height: 50px; }
 .ns-btn.main:hover { filter: brightness(1.12); }
 .ns-play[data-pen=reka] .main { background: #1f5fd0; } .ns-play[data-pen=meja] .main { background: #c01d28; } .ns-play[data-pen=mesto] .main { background: #1a7f37; } .ns-play[data-pen=gore] .main { background: #a54f00; } .ns-play[data-pen=obcina] .main { background: #7b3fa0; }
-.ns :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ns h2:focus { outline: none; }
+.ns :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ns h1:focus, .ns h2:focus { outline: none; }
 .ns-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* the row on top: the rounds, each as high as it was good; a gap where the help moves to the second map */
@@ -35,13 +35,13 @@
 .ns-map { position: relative; display: block; width: 100%; aspect-ratio: var(--shape); margin-top: 8px; padding: 0; border: 2px solid var(--pen); border-radius: 6px; background: #c3d0d4; overflow: hidden; cursor: zoom-in; } .ns .ns-map canvas { cursor: inherit; pointer-events: none; }
 /* enlarged it lies over the sheet, as large as there is place for the whole of it */
 .ns-play:has(.ns-map.big) .ns-help { grid-area: desk; z-index: 2; align-self: stretch; padding: 10px; container-type: size; pointer-events: none; } .ns-play .ns-map.big { pointer-events: auto; width: min(100cqw, 720px, 100cqh * var(--shape)); margin: 0; cursor: zoom-out; box-shadow: 0 6px 24px rgb(8 18 16 / .35); } .ns-play:has(.ns-map.big) .ns-carry { display: none; } @container (min-width: 700px) { .ns-play .ns-map.big { width: min(50cqw, 720px, 100cqh * var(--shape)); } }
-.ns-choose { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .seen .ns-task .ns-choose { display: none; }
+.ns-choose { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .ns-choose .ns-choose { margin: 0; } .seen .ns-task .ns-choose { display: none; }
 /* who made the real map stands on it */
 .ns-by { z-index: 3; position: absolute; left: 176px; bottom: 12px; margin: 0; padding: 2px 8px; border-radius: 4px; background: rgb(251 253 253 / .82); color: #14231d; font-size: .78rem; pointer-events: none; } .ns-by:empty { display: none; }
 .tight .ns-by { left: 10px; bottom: 3px; max-width: calc(100% - 20px); box-sizing: border-box; padding: 0 6px; font-size: .68rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ns .tight .nsl-zoom { bottom: 26px; }
 /* which part of the country the sheet is */
 .ns-where { position: absolute; right: 10px; top: 8px; width: 104px; margin: 0; padding: 4px 6px 3px; box-sizing: border-box; border: 1px solid #9fb1b8; border-radius: 6px; background: #fbfdfd; color: #14231d; font-size: .8rem; font-weight: 600; line-height: 1.3; text-align: center; pointer-events: none; }
-.ns-where[hidden], .ns-where.bare svg { display: none; } .ns-where svg { display: block; width: 100%; height: auto; } .ns-where svg * { fill: none; vector-effect: non-scaling-stroke; } .ns-where .net { stroke: #8fa9b3; stroke-width: 1; } .ns-where:not(.strong) .net { display: none; } .ns-where .land { stroke: #4c5f66; stroke-width: 1.2; } .ns-where .field { stroke: var(--pen); stroke-width: 2; fill: var(--pen); fill-opacity: .14; } .ns-where .now { stroke: #14231d; stroke-width: 1.5; stroke-dasharray: 3 2; } .ns-where [hidden] { display: none; } .ns-choose button { font: inherit; font-size: .92rem; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 38px; cursor: pointer; } .ns-choose [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.ns-where[hidden], .ns-where.bare svg { display: none; } .ns-where.off { visibility: hidden; } .ns-where svg { display: block; width: 100%; height: auto; } .ns-where svg * { fill: none; vector-effect: non-scaling-stroke; } .ns-where .net { stroke: #8fa9b3; stroke-width: 1; } .ns-where:not(.strong) .net { display: none; } .ns-where .land { stroke: #4c5f66; stroke-width: 1.2; } .ns-where .field { stroke: var(--pen); stroke-width: 2; fill: var(--pen); fill-opacity: .14; } .ns-where .now { stroke: #14231d; stroke-width: 1.5; stroke-dasharray: 3 2; } .ns-where [hidden] { display: none; } .ns-choose button { font: inherit; font-size: .92rem; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 38px; cursor: pointer; } .ns-choose [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 .ns-kind { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; } .ns-kind svg { width: 104px; height: 22px; animation: ns-pen .35s ease-out; }
 @keyframes ns-pen { from { transform: translateX(-40px); opacity: 0; } }
 .ns-task h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin: 6px 0 8px; } .ns-how, .ns-off { color: var(--muted); font-size: .95rem; } .ns-how { margin-top: 4px !important; } .ns-two { color: var(--muted); font-size: .92rem; } .ns-play.seen :is(.ns-ask, .ns-how, .ns-two) { display: none; }
@@ -73,6 +73,9 @@
 @keyframes ns-draw { from { clip-path: inset(0 100% 0 0); } }
 .ns-data { color: var(--muted); font-size: .88rem; padding-top: 24px; }
 .ns-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px; align-items: start; } .ns-end > div { display: grid; gap: 16px; } .ns-pic { width: 100%; height: auto; display: block; border: 1px solid #9fb1b8; } .ns-kinds { display: grid; gap: 8px; } .ns-kinds .ns-bar { grid-template-columns: 10em 1fr 3.6em; }
+.ns-send { display: grid; gap: 8px; } .ns-send .ns-btn { border-color: var(--ink); color: var(--ink); } .ns-sent { display: grid; gap: 8px; font-weight: 600; } :is(.ns-sent, .ns-given, .ns-send):empty { display: none; } .ns-send .ns-off a { color: inherit; } .ns-news { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.ns-sent input { font: 14px/1.4 ui-monospace, Consolas, monospace; width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.ns-list summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; align-content: center; } .ns-list ul { list-style: none; margin: 0 0 12px; padding: 0; } .ns-list li { justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
 .ns-sum { font-size: 1.15rem; } .ns-sum b { font: 600 2.6rem/1 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; } .ns-data a { color: inherit; }
 
 @media (max-width: 1000px) { .ns-play { grid-template-columns: 290px minmax(0, 1fr); } }

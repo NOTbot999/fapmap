@@ -245,3 +245,18 @@ export function checked(doc, known = () => true) {
   }
   return out;
 }
+
+// the kept drawings with those of a file: what is new comes in; a drawing that is there and has grown since is filled up (its player drew on),
+// an earlier one (by the day, on the same day with fewer things) only gives what is missing, and one's own drawing stays as it is.   -> {list, added, grown}
+export function taken(list, got) {
+  const out = [...list], at = new Map(out.map((d, i) => [d?.id, i])); let added = 0, grown = 0;
+  for (const d of got) {
+    const i = at.get(d.id), old = out[i];
+    if (i === undefined) { if (out.length < LIMIT.drawings) { at.set(d.id, out.length); out.push(d); added++; } continue; }
+    if (old.own) continue;
+    const size = (x) => Object.keys(x.things).length, before = d.day < old.day || (d.day === old.day && size(d) < size(old)), things = before ? { ...d.things, ...old.things } : { ...old.things, ...d.things };
+    if (JSON.stringify(things) === JSON.stringify(old.things) || Object.values(things).flat().reduce((n, q) => n + q.length / 2, 0) > LIMIT.points) continue;
+    out[i] = { ...old, day: d.day > old.day ? d.day : old.day, help: old.help || d.help, things }; grown++;
+  }
+  return { list: out, added, grown };
+}

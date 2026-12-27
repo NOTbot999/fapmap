@@ -2,20 +2,20 @@
 // on the site) use the same one, so nothing here comes from the app.
 //
 // Contract:
-//   const P = createPaper({parent, words: {sheet, in, out, whole, hand?, net?}, onStroke(points), onUndo(), onStrong?(on), room?() -> {left, right, top, low, foot = low} (px kept free; foot: below the sheet, low: below the scale), button? (class of the buttons), still? (a map to look at only: no buttons, no hand),
-//     ground?(g, {px, k, W, H, q}) -> bool      draws what lies under everything (a real map); true: there is no paper over it});
+//   const P = createPaper({parent, words: {sheet, in, out, whole, hand?, net?}, onStroke(points), onUndo(), onStrong?(on), room?(box: the part of the sheet that is to be shown | null) -> {left, right, top, low, foot = low} (px kept free; foot: below the sheet, low: below the scale), button? (class of the buttons), still? (a map to look at only: no buttons, no hand),
+//     ground?(g, {px, k, W, H, q}) -> bool|(() => void)      draws what lies under everything (a real map); true: there is no paper over it; a function: called when the paper is there, for a map on a part of it});
 //   P.show() / P.hide();   P.drop()
-//   P.draw(fn)      fn({line(points, {colour, width, closed, dash, alpha, halo}), area(points, {colour, alpha, hatch}), dot(point, {colour, r, text, shape: "dot"|"peak"|"lake", ring}), circle(point, metres, {colour}), text(line, words, {colour, alpha}), zoomed (how much larger than at the start of the round),
+//   P.draw(fn)      fn({line(points, {colour, width, closed, dash, alpha, halo}), area(points, {colour, alpha, hatch}), dot(point, {colour, r, text, shape: "dot"|"peak"|"lake", ring, shy (no name where there is no free place for it)}), circle(point, metres, {colour}), brush(points, {colour, width}) (see P.pen), text(line, words, {colour, alpha}), zoomed (how much larger than at the start of the round),
 //     keep(point, {r, text})      the place of a dot and its name that are drawn later: no other name is put there})
 //        is what stands on the sheet; called again at every change of the view
-//   P.pen = {on, dot, colour, dash}      on: the hand draws; dot: a click gives one point
-//   P.paint();   P.look(box | null, rim = 0) the sheet is this part of the country (null = all of it): drawn on and seen by the button ⤢; rim: how much of the window stays free around it, for the real map;   P.whole() goes back to it
-//   P.sees(points) -> bool      all of them are in the shown part of the sheet;   P.part() -> [e0, n0, e1, n1]      the part of the sheet that is shown now
+//   P.pen = {on, dot, colour, dash, width}      width: a see-through brush of so many pixels, always the same however large the sheet is, with its thin middle line, which is what is kept;   on: the hand draws; dot: a click gives one point
+//   P.paint();   P.look(box | null) the sheet is this part of the country (null = all of it): drawn on and seen by the button ⤢;   P.near(box) shows this part of the sheet, which stays the same;   P.close -> that part, while it is shown;   P.whole() goes back to all of it
+//   P.sees(points) -> bool      all of them are in the shown part of the sheet (measured anew: the panel beside it may just have grown);   P.part() -> [e0, n0, e1, n1]      the part of the sheet that is shown now
 //   P.strong(on)      the net of squares is drawn strongly, over a real map too (the button words.net does the same and tells onStrong)
 //   P.settle()      a line that is being drawn is finished as it is (its end may never come)
 //   P.refit()      the free room (room) has changed: fits the sheet in again, if the player has not moved it
 //   h(tag, {props, onclick …}, ...kids) -> element
-//   STYLE[kind of a thing] = {colour, dash, shape, hatch}: a colour AND a pattern for everything, so nobody has to tell them apart by colour alone
+//   STYLE[kind of a thing] = {colour, dash, shape, hatch}: a colour AND a pattern for everything that stands on the sheet together, so nobody has to tell them apart by colour alone (the brush has only the colour: it draws one thing)
 // The wheel, + − and two fingers zoom. The sheet is moved by two fingers, the right or the middle button, and by one finger or the left button where nothing is drawn with it: when a dot is asked
 // (a tap is the dot), when the pen is off, and when the button with the arrows (words.hand) is pressed.
 export const FRAME = [370000, 28000, 630000, 198000];
@@ -44,14 +44,17 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
   const canvas = h("canvas", { ...(still ? {} : { tabindex: "0" }), role: "img", "aria-label": words.sheet }), el = h("div", { class: "nsl-paper", hidden: true }, canvas, still ? "" :
     h("div", { class: "nsl-zoom" }, hand, squares, b("+", words.in, () => zoom(1.4)), b("−", words.out, () => zoom(1 / 1.4)), b("⤢", words.whole, () => P.whole())));
   const g = canvas.getContext("2d"), fingers = new Map();
-  let W = 0, H = 0, Z = 1, view = { k: 0.004, x: 0, y: 0 }, content = () => {}, held = null, two = null, own = true, home = FRAME, fit = 0.004, around = 0, moving = false, strong = false;      // px of the window; Z: how much larger the user wants the text (Aa); own: the view follows the size of the window; home: the sheet; fit: its size when all of it is seen; moving: the button with the arrows; strong: the net is easy to see
+  let W = 0, H = 0, Z = 1, view = { k: 0.004, x: 0, y: 0 }, content = () => {}, held = null, two = null, own = true, home = FRAME, close = null, fit = 0.004, moving = false, strong = false;      // px of the window; Z: how much larger the user wants the text (Aa); own: the view follows the size of the window; home: the sheet; close: the part of it that is shown; fit: its size when all of it is seen; moving: the button with the arrows; strong: the net is easy to see
   const px = ([e, n]) => [(e - view.x) * view.k, (view.y - n) * view.k], place = (x, y) => [view.x + x / view.k, view.y - y / view.k];
   // in the app the panel of the mod stands on the left, the buttons of the map on the right
-  const margins = () => free?.() || (W > 800 * Z ? { left: 385 * Z, right: 75 * Z, top: 60 * Z, low: 20 } : { left: 12, right: 12, top: 60 * Z, low: 20 });
+  const margins = (part) => free?.(part) || (W > 800 * Z ? { left: 385 * Z, right: 75 * Z, top: 60 * Z, low: 20 } : { left: 12, right: 12, top: 60 * Z, low: 20 });
   function fitTo(box) {
-    const { left, right, top, low, foot = low } = margins(), w = Math.max(80, W - left - right), t = Math.max(80, H - top - foot), free = 1 - 2 * around, k = Math.min((w * free) / (box[2] - box[0]), (t * free) / (box[3] - box[1]));
-    fit = k; view = { k, x: (box[0] + box[2]) / 2 - (left + w / 2) / k, y: (box[1] + box[3]) / 2 + (top + t / 2) / k };
+    const { left, right, top, low, foot = low } = margins(box === home ? null : box), w = Math.max(80, W - left - right), t = Math.max(80, H - top - foot), k = Math.min(w / (box[2] - box[0]), t / (box[3] - box[1]));
+    view = { k, x: (box[0] + box[2]) / 2 - (left + w / 2) / k, y: (box[1] + box[3]) / 2 + (top + t / 2) / k };
+    return k;
   }
+  const fitIn = () => { fit = fitTo(home); if (close) fitTo(close); };
+  const measure = () => { const was = view; fit = fitTo(home); view = was; };          // how small the whole sheet is now, for who has his own view
   function size() {
     if (el.hidden) return;
     const r = el.getBoundingClientRect(), q = window.devicePixelRatio || 1;
@@ -59,7 +62,7 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
     // a panel beside the sheet that grows does not move what the player is looking at
     const at = W ? place(W / 2, H / 2) : null;
     W = r.width; H = r.height; Z = canvas.currentCSSZoom || 1; canvas.width = Math.round(W * q); canvas.height = Math.round(H * q); g.setTransform(q, 0, 0, q, 0, 0);
-    if (own || !at) fitTo(home); else { view.x = at[0] - W / 2 / view.k; view.y = at[1] + H / 2 / view.k; }
+    if (own || !at) fitIn(); else { measure(); view.x = at[0] - W / 2 / view.k; view.y = at[1] + H / 2 / view.k; }
     P.paint();
   }
   const limit = (k) => Math.max(fit * 0.6, Math.min(0.4, k));
@@ -72,10 +75,11 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
   const path = (p, closed) => { g.beginPath(); p.forEach((q, i) => { const [x, y] = px(q); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); if (closed) g.closePath(); };
   let taken = [];        // the boxes of the names already written in this picture
   const kept = new Map(), NAME = () => `600 ${12.5 * Z}px "Segoe UI", system-ui, sans-serif`;
-  const spotOf = (x, y, r, w) => { const side = [[x + r + 6, y + 4], [x - r - 6 - w, y + 4], [x - w / 2, y - r - 7], [x - w / 2, y + r + 3 + 12 * Z]]; return side.find((q) => free4(...q, w)) || (still ? null : x + r + 6 + w > edge[2] - 4 ? side[1] : side[0]); };
+  const spotOf = (x, y, r, w, shy = still) => { const side = [[x + r + 6, y + 4], [x - r - 6 - w, y + 4], [x - w / 2, y - r - 7], [x - w / 2, y + r + 3 + 12 * Z]]; return side.find((q) => free4(...q, w)) || (shy ? null : x + r + 6 + w > edge[2] - 4 ? side[1] : side[0]); };
   let edge = [0, 0, 0, 0];          // where names may stand: the window, on paper the sheet
   const free4 = (x, y, w) => x > edge[0] + 4 && x + w < edge[2] - 4 && y > edge[1] + 14 * Z && y < edge[3] - 6 && !taken.some(([a, b, c, d]) => x < c + 3 && x + w > a - 3 && y - 12 * Z < d && y + 4 > b);
   const tools = {
+    brush(p, { colour, width }) { tools.line(p, { colour, width, alpha: 0.45 }); tools.line(p, { colour, width: 1.6, halo: 0.8 }); },
     line(p, { colour = "#111", width = 2, closed = false, dash = [], alpha = 1, halo = 0, rim = "#fff" } = {}) {
       if (p.length < 2) return;
       g.save(); g.globalAlpha = alpha; g.lineJoin = g.lineCap = "round"; path(p, closed);
@@ -99,7 +103,7 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
       const [x, y] = px(p); taken.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]);
       if (text) { g.save(); g.font = NAME(); const w = g.measureText(text).width, s = spotOf(x, y, r, w); g.restore(); if (s) { kept.set(text, s); taken.push([s[0], s[1] - 12 * Z, s[0] + w, s[1] + 4]); } }
     },
-    dot(p, { colour = "#111", r = 5, text = "", alpha = 1, shape = "dot", ring = false, rim = "" } = {}) {
+    dot(p, { colour = "#111", r = 5, text = "", alpha = 1, shape = "dot", ring = false, rim = "", shy = still } = {}) {
       const [x, y] = px(p);
       g.save(); g.globalAlpha = alpha; g.fillStyle = ring ? "#fff" : colour; g.strokeStyle = rim || (ring ? colour : "#fff"); g.lineWidth = ring || rim ? 3 : 1.5; g.lineJoin = "round"; g.beginPath();
       if (shape === "peak") { g.moveTo(x, y - r * 1.25); g.lineTo(x + r * 1.2, y + r * 0.85); g.lineTo(x - r * 1.2, y + r * 0.85); g.closePath(); }
@@ -108,8 +112,8 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
       g.fill(); g.stroke();
       if (text) {
         g.font = NAME(); g.lineWidth = 3.5; g.strokeStyle = "#fff"; g.fillStyle = rim || colour;
-        const w = g.measureText(text).width, spot = kept.get(text) || spotOf(x, y, r, w);
-        if (!spot) { g.restore(); return; }          // on the small map no name rather than one over another
+        const w = g.measureText(text).width, spot = kept.get(text) || spotOf(x, y, r, w, shy);
+        if (!spot) { g.restore(); return; }          // (shy, and everywhere on the small map: no name rather than one over another)
         const [at, low] = spot; taken.push([at, low - 12 * Z, at + w, low + 4]); g.strokeText(text, at, low); g.fillText(text, at, low);
       }
       g.restore();
@@ -149,18 +153,18 @@ export function createPaper({ parent, words, onStroke, onUndo, onStrong = null, 
   // a finger tells of more places than the screen shows pictures: the sheet is drawn once for each picture, so the page stays quick
   // While a line grows nothing else changes: all the rest is kept as one picture (still_)
   let due = 0, all = false, still_ = null; const soon = (line = false) => { all ||= !line; due ||= requestAnimationFrame(() => { const whole = all; due = 0; all = false; if (el.hidden) return; if (whole || !still_ || !held?.points) P.paint(); else { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(still_, 0, 0); g.restore(); growing(); } }); };
-  const growing = () => { const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]); g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); for (const l of pieces(held)) tools.line(l, { colour: P.pen.colour, width: 4, dash: P.pen.dash }); g.restore(); };
+  const growing = () => { const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]); g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); for (const l of pieces(held)) if (P.pen.width) tools.brush(l, P.pen); else tools.line(l, { colour: P.pen.colour, width: 4, dash: P.pen.dash }); g.restore(); };
   const forget = () => { held = two = null; fingers.clear(); };
   const P = {
     el, soon, pen: { on: true, dot: false, colour: "#111", dash: [] },
     show() { if (!el.hidden) return; el.hidden = false; parent.classList?.add("nsl-on"); size(); }, hide() { el.hidden = true; forget(); parent.classList?.remove("nsl-on"); },
-    draw(fn) { content = fn; P.paint(); }, look(box, rim = 0) { home = box || FRAME; around = rim; own = true; moving = false; forget(); size(); }, whole() { own = true; if (W) fitTo(home); P.paint(); }, refit() { if (own) P.whole(); }, part() { const [e0, n1] = place(0, 0), [e1, n0] = place(W, H); return [Math.max(e0, home[0]), Math.max(n0, home[1]), Math.min(e1, home[2]), Math.min(n1, home[3])]; }, sees: (points) => points.every((p) => { const [x, y] = px(p); return x > 0 && x < W && y > 0 && y < H; }),
+    draw(fn) { content = fn; P.paint(); }, look(box) { home = box || FRAME; close = null; own = true; moving = false; forget(); size(); }, get close() { return own ? close : null; }, near(box) { close = box; own = true; if (W) fitIn(); P.paint(); }, whole() { P.near(null); }, refit() { if (own) P.near(close); }, part() { const [e0, n1] = place(0, 0), [e1, n0] = place(W, H); return [Math.max(e0, home[0]), Math.max(n0, home[1]), Math.min(e1, home[2]), Math.min(n1, home[3])]; }, sees: (points) => size() || points.every((p) => { const [x, y] = px(p); return x > 0 && x < W && y > 0 && y < H; }),
     paint() {
       if (el.hidden || !W) return;
       g.fillStyle = "#c3d0d4"; g.fillRect(0, 0, W, H);
-      const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]), bare = ground?.(g, { px, k: view.k, W, H, q: window.devicePixelRatio || 1 });
+      const [x0, y0] = px([home[0], home[3]]), [x1, y1] = px([home[2], home[1]]), under = ground?.(g, { px, k: view.k, W, H, q: window.devicePixelRatio || 1 }), bare = under === true;
       edge = bare ? [0, 0, W, H] : [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)]; tools.zoomed = view.k / fit; g.save();
-      if (!bare) { g.fillStyle = "#fbfdfd"; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); }
+      if (!bare) { g.fillStyle = "#fbfdfd"; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); if (typeof under === "function") under(); }
       const bar = net(x0, y0, x1, y1, bare); taken = []; kept.clear(); content(tools);
       g.restore(); if (bare) { g.strokeStyle = "rgb(20 35 29 / .5)"; g.lineWidth = 4; g.strokeRect(x0, y0, x1 - x0, y1 - y0); } g.strokeStyle = bare ? "#fff" : "#5d7680"; g.lineWidth = bare ? 1.8 : 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
       if (hand) { hand.hidden = !P.pen.on || P.pen.dot; hand.setAttribute("aria-pressed", String(moving)); }
