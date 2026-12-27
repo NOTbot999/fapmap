@@ -6,12 +6,13 @@
 //   G.state() -> what is on the screen (never an answer);   G.drop()
 // The answer of a round is read from the data only when the round is over (P.truth in runde.js). A game is {v, game, data, seed, level, points, rounds: [{task, key, strokes, tips, ms, hit,
 // cover, mark, off, points}]}: enough for a server to count it again (recount in runde.js), docs/NACRT_LESTVICA.md.
-import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=5e34cc78d8";
-import { joined, kindOf, length, pairs } from "../map/model.js?v=5e34cc78d8";
-import { LEVELS, ROUNDS, TIPS, aids, open, plan, small, wayOf, worth } from "./runde.js?v=5e34cc78d8";
-import { LICENCES, T } from "./besede.js?v=5e34cc78d8";
+import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=27f792428e";
+import { joined, kindOf, length, pairs } from "../map/model.js?v=27f792428e";
+import { LEVELS, ROUNDS, TIPS, aids, around, base, geometry, open, plan, small, tells, tipCost, worth } from "./runde.js?v=27f792428e";
+import { KARTE, RIM, createKarte } from "./karte.js?v=27f792428e";
+import { LICENCES, T } from "./besede.js?v=27f792428e";
 
-const GAME = "1.1", STROKES = 60, KINDS = ["reka", "meja", "mesto", "gore", "obcina"], PEN = { jezero: "reka", breg: "reka", vrh: "gore" }, pen = (key) => { const k = key.split(":")[0]; return PEN[k] || k; };
+const GAME = "1.2", STROKES = 60, KINDS = ["meja", "reka", "gore", "mesto"], CHART = { meja: "satelit", reka: "osm", jezero: "osm", gore: "relief", vrh: "dtk", mesto: "osm" }, TRUE = "#ffd60a", INK = "#14231d", PEN = { jezero: "reka", breg: "reka", vrh: "gore" }, pen = (key) => { const k = key.split(":")[0]; return PEN[k] || k; };
 const newSeed = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join("");
 const num = (v, d = 0) => new Intl.NumberFormat("sl-SI", { maximumFractionDigits: d, minimumFractionDigits: d }).format(v), km = (m) => num(m / 1000, m < 9950 ? 1 : 0);
 const svg = (tag, props, ...kids) => { const el = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) el.setAttribute(k, v); el.append(...kids); return el; };
@@ -20,7 +21,7 @@ const svg = (tag, props, ...kids) => { const el = document.createElementNS("http
 // a felt-tip pen that lies on the sheet, its point to the left at (x, y)
 const felt = (x, y) => svg("g", { transform: `translate(${x} ${y})`, class: "ns-felt" }, svg("path", { d: "M0 0 L16 -7 V7 Z", class: "ns-tip" }), svg("path", { d: "M16 -10 h10 v20 h-10 Z", class: "ns-neck" }), svg("path", { d: "M26 -14 h118 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 h-118 Z", class: "ns-body" }), svg("path", { d: "M52 -14 h12 v28 h-12 Z", class: "ns-band" }));
 const SAMPLE = {
-  reka: ["M8 40 C40 12 62 62 98 38 S150 16 190 36 S262 58 300 32", 300, 32], meja: ["M8 34 L40 22 L66 40 L104 26 L138 42 L176 24 L214 36 L236 32", 236, 32], mesto: ["", 180, 32], gore: ["M8 48 L42 14 L66 40 L92 20 L124 48 L160 16 L196 48 L262 32", 262, 32], obcina: ["M204 32 C196 8 150 14 118 12 C76 8 20 10 16 32 C12 56 64 52 104 54 C150 58 210 56 204 32", 204, 32],
+  reka: ["M8 40 C40 12 62 62 98 38 S150 16 190 36 S262 58 300 32", 300, 32], meja: ["M8 34 L40 22 L66 40 L104 26 L138 42 L176 24 L214 36 L236 32", 236, 32], mesto: ["", 180, 32], gore: ["M8 48 L42 14 L66 40 L92 20 L124 48 L160 16 L196 48 L262 32", 262, 32],
 };
 function legend() {
   return h("ul", { class: "ns-pens", "aria-label": T("legend") }, ...KINDS.map((k) => {
@@ -31,29 +32,45 @@ function legend() {
   }));
 }
 
-export async function mount(root, { data, close = null, both = false }) {
+export async function mount(root, { data, close = null, both = false, wgs = null }) {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let P = null, G = null, phase = "", ask = null, seen = null, A = null, last = null, since = 0, shown = 1, frame = 0, live = true, screen = "home", chosen = "lahka", sure = "", way = "list", picked = null, big = false, recent = [], ratedAt = 0;
+  let P = null, G = null, phase = "", ask = null, seen = null, A = null, last = null, since = 0, shown = 1, frame = 0, live = true, screen = "home", chosen = "lahka", sure = "", way = "list", picked = null, big = false, recent = [], ratedAt = 0, B = null, rim = null, ground = "satelit", chart = null, repaint = null;      // B: what stands on every sheet; rim: the map around the field; ground: the map under the solution
   root.classList.add("ns");
   const top = h("header", { class: "ns-top" }), page = h("div", { class: "ns-page" }), task = h("section", { class: "ns-task" }), side = h("section", { class: "ns-help" }), act = h("section", { class: "ns-act" }), desk = h("div", { class: "ns-desk" }), play = h("div", { class: "ns-play", hidden: true }, task, desk, side, act), said = h("p", { class: "ns-said", role: "status" });
   desk.append(said); root.replaceChildren(top, play, page);
   let hush = 0; const say = (text = "") => { said.textContent = text; said.hidden = !text; clearTimeout(hush); if (text) hush = setTimeout(() => say(), 5000); };
   const button = (text, onclick, cls = "") => h("button", { type: "button", class: `ns-btn ${cls}`, onclick }, text);
-  const paper = createPaper({ parent: desk, button: "ns-small", words: { sheet: T("sheet"), in: T("in"), out: T("out"), whole: T("whole") }, room, onUndo: () => undo(), onStroke(points) {
+  // everything drawn since the page was opened, over all the games: the player's own map of Slovenia. It stays on the sheet and can be saved after a game; a thing is on it once, as it was drawn best; nothing is kept by the page
+  const layer = [];
+  const karte = createKarte(new URL("karte1/", new URL(data, location.href)), () => { paper.soon(); repaint?.(); }), by = h("p", { class: "ns-by" });
+  // the real map: around the field while it is drawn on, under everything when the round is over
+  const traced = () => phase === "draw" && !!LEVELS[G.level].under, chartNow = () => chart || CHART[P.kind(G.open.task)] || "osm";
+  const mapNow = () => (screen !== "play" || !G ? null : traced() ? chartNow() : phase === "seen" && ground !== "list" ? ground : rim), grown = (b) => { const d = (b[2] - b[0]) * RIM; return [b[0] - d, b[1] - d, b[2] + d, b[3] + d]; };
+  let over = false;          // the real map has come and lies under everything: it is drawn over (lahka), or the round is over. Until then the white sheet stays
+  const paper = createPaper({ parent: desk, button: "ns-small", ground(g, v) { const m = mapNow(), drawn = !!m && karte.draw(g, v, m, phase === "draw" && !traced() && KARTE[m].names ? grown(A.box) : null), who = drawn ? KARTE[m].by : ""; if (by.textContent !== who) by.textContent = who; over = drawn && (traced() || (phase === "seen" && ground !== "list")); const under = over ? ground : "list"; if (root.dataset.ground !== under) root.dataset.ground = under; return over; }, words: { sheet: T("sheet"), in: T("in"), out: T("out"), whole: T("whole"), hand: T("hand"), net: T("net") }, room, onStrong(on) { map.strong(on); where.classList.toggle("strong", on); }, onUndo: () => undo(), onStroke(points) {
     if (phase !== "draw") return;
     if (G.open.strokes.length >= STROKES) { say(T("many")); paper.paint(); return; }
     if (kindOf(keyLike()) === "point") G.open.strokes = [small(points)]; else G.open.strokes.push(small(points));
     say(); buttons(); paper.paint();
   } });
-  const fade = h("input", { type: "range", min: 10, max: 100, step: 5, value: 60, oninput: () => paper.paint() });
+  // which part of the country the sheet is: its outline (what is asked of it is left out), the field, and what is seen of it when the sheet is made larger
+  const outline = svg("path", { class: "land" }), field = svg("rect", { class: "field" }), shownPart = svg("rect", { class: "now" }), named = h("span", {}), where = h("p", { class: "ns-where" }, svg("svg", { viewBox: "0 0 260 170", "aria-hidden": "true" }, svg("path", { class: "net", d: "M30 0V170M80 0V170M130 0V170M180 0V170M230 0V170M0 48H260M0 98H260M0 148H260" }), outline, field, shownPart), named);          // (net: the lines at every 50 km, the same as on the sheet)
+  const onMap = ([e, n]) => [((e - FRAME[0]) / 1000).toFixed(1), ((FRAME[3] - n) / 1000).toFixed(1)], put = (el, [e0, n0, e1, n1]) => { const [x, y] = onMap([e0, n1]); for (const [k, v] of Object.entries({ x, y, width: Math.max(1, (e1 - e0) / 1000), height: Math.max(1, (n1 - n0) / 1000) })) el.setAttribute(k, v); };
+  function place() {
+    where.hidden = phase !== "draw"; if (where.hidden) return;
+    named.textContent = T(A.box ? "w_part" : "w_whole"); const land = B.border;
+    where.classList.toggle("bare", !land.length); outline.setAttribute("d", land.map((l) => `M${l.filter((_, i) => i % 3 === 0 || i === l.length - 1).map((p) => onMap(p).join(" ")).join("L")}`).join("")); put(field, A.box || FRAME);
+  }
+  desk.append(by, where);
+  const fade = h("input", { type: "range", min: 10, max: 100, step: 5, value: 80, oninput: () => paper.paint() });
   const card = h("button", { type: "button", class: "ns-map", onclick: () => enlarge(!big) }), map = createPaper({ parent: card, still: true, words: { sheet: T("map") }, room: () => ({ left: 5, right: 5, top: 5, low: 5 }) });
   const keyLike = () => (P.kind(G.open.task) === "meja" && !whole() ? "meja:x" : P.kind(G.open.task) === "meja" ? "meja" : `${P.kind(G.open.task)}:x`), whole = () => P.tasks.find((t) => t.id === G.open.task).whole;
 
   // ------------------------------------------------------------ the pages around the game
-  function show(name) { screen = name; play.hidden = name !== "play"; page.hidden = name === "play"; root.dataset.screen = name; if (name === "play") paper.show(); else { paper.hide(); map.hide(); } say(); sure = ""; }
+  function show(name) { screen = name; repaint = null; play.hidden = name !== "play"; page.hidden = name === "play"; root.dataset.screen = name; if (name === "play") paper.show(); else { paper.hide(); map.hide(); } say(); sure = ""; }
   function head() {
     const done = G && screen === "play" ? G.rounds : [], now = done.length - (phase === "draw" ? 0 : 1), bars = h("div", { class: "ns-strip", role: "img", "aria-label": G ? T("round", { n: now + 1, m: ROUNDS }) : "" });
-    if (screen === "play") for (let i = 0; i < ROUNDS; i++) bars.append(h("i", { "data-pen": done[i] ? pen(done[i].key) : null, class: [i === now ? "now" : "", i && wayOf(i) !== wayOf(i - 1) ? "turn" : ""].join(" ").trim() || null, style: `--m:${done[i]?.mark ?? 0}%` }));
+    if (screen === "play") for (let i = 0; i < ROUNDS; i++) bars.append(h("i", { "data-pen": done[i] ? pen(done[i].key) : null, class: i === now ? "now" : null, style: `--m:${done[i]?.mark ?? 0}%` }));
     top.replaceChildren(h("button", { type: "button", class: "ns-name", onclick: () => (G?.rounds.length >= ROUNDS ? end() : home()) }, T("title")), bars, screen === "play" ? h("b", { class: "ns-total" }, T("total", { n: num(G.points) })) : "", close ? h("button", { type: "button", class: "ns-x", title: T("close"), "aria-label": T("close"), onclick: () => close() }, "✕") : "");
     top.classList.toggle("quiet", screen !== "play");
   }
@@ -68,7 +85,7 @@ export async function mount(root, { data, close = null, both = false }) {
     const fresh = button(T(old ? "start_new" : "start"), () => { if (old && sure !== "new") { sure = "new"; fresh.textContent = T("sure_new"); return; } begin(); }, old ? "quiet" : "main");
     page.replaceChildren(h("div", { class: "ns-hero" }, h("div", { class: "ns-hello" }, h("h1", {}, T("title")), h("p", { class: "ns-lead" }, T("lead", { n: ROUNDS })),
       old ? h("p", {}, T("go_on_say", { n: old.rounds.length + 1, m: ROUNDS, p: num(old.points) })) : null, old ? h("div", { class: "ns-row" }, button(T("go_on"), () => round(), "main")) : null,
-      pick, h("div", { class: "ns-row" }, fresh)), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=5e34cc78d8", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
+      pick, h("div", { class: "ns-row" }, fresh), layer.length ? h("p", {}, T("layer_say", { n: layer.length })) : null, layer.length ? h("div", { class: "ns-row" }, ...saves(() => picture(h("canvas"), 1300))) : null), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=27f792428e", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
     page.scrollTop = 0;
   }
 
@@ -82,33 +99,43 @@ export async function mount(root, { data, close = null, both = false }) {
   function round() {
     const i = G.rounds.length, id = G.plan[i];
     if (G.open?.task !== id) G.open = { task: id, strokes: [], tips: 0, ms: 0 };
-    ask = P.ask(id); A = aids(P, id, { seed: G.seed, round: i, level: G.level, later: G.plan.slice(i + 1) }); seen = null; phase = "draw"; since = Date.now(); last = null; way = picked || wayOf(i); big = false;
+    ask = P.ask(id); A = aids(P, id, { seed: G.seed, round: i, level: G.level, later: G.plan.slice(i + 1) }); B = base(P, id, { level: G.level, later: G.plan.slice(i + 1) }); rim = around(P, id, { seed: G.seed, round: i, level: G.level, later: G.plan.slice(i + 1) }); karte.again(); seen = null; phase = "draw"; since = Date.now(); last = null; way = (LEVELS[G.level].rivers && picked) || "list"; big = false;
     show("play"); head();
     const kind = P.kind(id), point = kindOf(keyLike()) === "point", line = kindOf(keyLike()) === "line" || whole(), s = styleOf(kind);
     play.dataset.pen = pen(kind); play.classList.remove("seen");
     const choice = (w) => h("button", { type: "button", "aria-pressed": String(way === w), onclick: () => { picked = way = w; choose.replaceChildren(choice("list"), choice("karta")); help(); paper.refit(); paper.paint(); } }, T(`way_${w}`)), choose = h("div", { class: "ns-choose", role: "group", "aria-label": T("way") });
-    if (both) choose.append(choice("list"), choice("karta"));
-    task.replaceChildren(h("p", { class: "ns-kind" }, svg("svg", { viewBox: "-3 -16 156 32", "aria-hidden": "true" }, felt(0, 0)), T(`k_${kind}`)), h("h2", { tabindex: "-1" }, ask.name), h("p", { class: "ns-ask" }, ask.say), h("p", { class: "ns-how" }, T(point ? "how_dot" : line ? "how_line" : "how_ring")), i < 2 && matchMedia("(pointer: coarse)").matches ? h("p", { class: "ns-two" }, T("two")) : "", both ? choose : "");
+    if (both && LEVELS[G.level].rivers) choose.append(choice("list"), choice("karta"));
+    task.replaceChildren(h("p", { class: "ns-kind" }, svg("svg", { viewBox: "-3 -16 156 32", "aria-hidden": "true" }, felt(0, 0)), T(`k_${kind}`)), h("h2", { tabindex: "-1" }, ask.name), h("p", { class: "ns-ask" }, ask.say), h("p", { class: "ns-how" }, T(traced() ? (point ? "under_dot" : line ? "under_line" : "under_ring") : point ? "how_dot" : line ? "how_line" : "how_ring"), point ? ` ${T("move")}` : ""), i < 2 && matchMedia("(pointer: coarse)").matches ? h("p", { class: "ns-two" }, T("two")) : "", both && LEVELS[G.level].rivers ? choose : "");
     paper.pen = { on: true, dot: point, colour: s.colour, dash: s.dash || [] };
-    buttons(); help(); paper.look(A.box); paper.draw(sheet); task.querySelector("h2").focus({ preventScroll: true });
+    buttons(); place(); help(); paper.look(A.box, rim ? 0.07 : 0); paper.draw(sheet); task.querySelector("h2").focus({ preventScroll: true });
   }
   // where the help stands: on the sheet itself, see-through, or on a small second map from which the place is carried over by eye
   function help() {
     play.dataset.way = way; side.hidden = phase !== "draw";
     if (phase !== "draw") { map.hide(); return; }
-    if (way === "list") { map.hide(); side.replaceChildren(h("label", { class: "ns-fade" }, T("fade"), fade)); return; }
+    if (way === "list") {
+      const names = A.marks.length || A.rivers.length ? h("label", { class: "ns-fade" }, T("fade"), fade) : "", under = (m) => h("button", { type: "button", "aria-pressed": String(chartNow() === m), onclick: () => { chart = m; karte.again(); help(); side.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); paper.paint(); } }, T(`g_${m}`));
+      map.hide(); side.hidden = !names && !traced(); side.replaceChildren(traced() ? h("div", { class: "ns-choose", role: "group", "aria-label": T("ground") }, ...["satelit", "osm", "dtk", "relief"].map(under)) : "", names); return;
+    }
     const box = A.box || FRAME;
     card.style.setProperty("--shape", (box[2] - box[0]) / (box[3] - box[1])); side.replaceChildren(h("p", { class: "ns-carry" }, T("carry")), card);
-    map.show(); map.look(A.box); map.draw((g) => { const names = card.clientWidth > 210; aid(g, 1, names); tipsOn(g, names); }); enlarge(big);
+    map.show(); map.look(A.box); map.draw((g) => { always(g, 1); const names = card.clientWidth > 210; aid(g, 1, names); tipsOn(g, names); }); enlarge(big);
   }
   function enlarge(on) { big = on; card.classList.toggle("big", on); card.setAttribute("aria-expanded", String(on)); card.setAttribute("aria-label", T(on ? "map_small" : "map_big")); paper.refit(); }
-  // on a phone the small map lies over the sheet's upper margin: the sheet moves below it when there is place for both
+  // what lies over a corner of the desk (the outline of the country, the small map) never covers the sheet: it is fitted in under it or beside it, where it stays larger. And it stands above the buttons,
+  // for a line that begins under a button cannot be drawn; only a very low screen has no place for that
   function room() {
-    const free = { left: 10, right: 10, top: 10, low: 10 };
-    if (phase !== "draw" || way !== "karta" || side.hidden) return free;
-    const c = card.getBoundingClientRect(), d = desk.getBoundingClientRect(), box = A.box || FRAME, high = ((d.width - 20) * (box[3] - box[1])) / (box[2] - box[0]), under = c.bottom - d.top + 8;
-    if (c.width && c.right > d.left + 1 && c.top < d.bottom && d.height - under - 10 > high * 0.8) free.top = under;
-    return free;
+    const d = desk.getBoundingClientRect(), box = A.box || FRAME, shape = (box[2] - box[0]) / (box[3] - box[1]), size = (f) => Math.min(d.width - f.left - f.right, (d.height - f.top - f.foot) * shape), larger = (a, b) => (size(a) >= size(b) ? a : b);
+    const above = fitted(62), over_ = fitted(10); return size(above) > size(over_) * 0.75 ? above : over_;
+    function fitted(foot) {
+      const free = { left: 10, right: 10, top: 10, low: 10, foot };
+      if (phase !== "draw") return free;
+      const w = where.getBoundingClientRect(), f = larger({ ...free, top: w.bottom - d.top + 6 }, { ...free, right: d.right - w.left + 6 });
+      if (way !== "karta" || side.hidden) return f;
+      const c = card.getBoundingClientRect(); if (!c.width || c.right <= d.left + 1 || c.top >= d.bottom) return f;
+      const m = larger({ ...f, top: Math.max(f.top, c.bottom - d.top + 8) }, { ...f, left: c.right - d.left + 8 });
+      return size(m) > size(f) * 0.4 ? m : f;          // (made large on a phone it takes the whole desk until it is tapped again)
+    }
   }
   function undo() { if (phase !== "draw" || !G.open.strokes.length) return; G.open.strokes.pop(); buttons(); paper.paint(); }
   function tip() { if (phase !== "draw" || G.open.tips >= TIPS.length) return; G.open.tips++; buttons(); if (way === "karta" && card.clientWidth < 210) enlarge(true); map.paint(); paper.paint(); }
@@ -119,22 +146,26 @@ export async function mount(root, { data, close = null, both = false }) {
     const skip = button(T("skip"), () => { if (sure !== "skip") { sure = "skip"; skip.textContent = T("skip_sure"); return; } rate(true); }, "quiet");
     act.replaceChildren(h("div", { class: "ns-row" }, button(T("rate"), () => rate(), "main"), skip), h("div", { class: "ns-row" }, h("button", { type: "button", class: "ns-btn quiet", "data-do": "undo", disabled: !n, onclick: undo }, T("undo")),
       kindOf(keyLike()) === "point" ? null : h("button", { type: "button", class: "ns-btn quiet", "data-do": "wipe", disabled: !n, onclick: () => { G.open.strokes = []; buttons(); paper.paint(); } }, T("wipe")),
-      t < TIPS.length ? h("button", { type: "button", class: "ns-btn quiet", "data-do": "tip", onclick: tip }, T("tip", { n: TIPS[t] * 100 })) : null), ...tips().map((x) => h("p", { class: "ns-tiptext" }, x.say)));
+      t < TIPS.length ? h("button", { type: "button", class: "ns-btn quiet", "data-do": "tip", onclick: tip }, T("tip", { n: Math.round(tipCost(G.level, t) * 100) })) : null), ...tips().map((x) => h("p", { class: "ns-tiptext" }, x.say)));
     // the pressed button was made anew: who goes by keys stays on it while it can be pressed, everybody else is back at the task, where Enter and Ctrl+Z work
     if (held) (act.querySelector(`[data-do="${stay}"]:enabled`) || task.querySelector("h2")).focus({ preventScroll: true });
   }
   function rate(skip = false) {
     if (phase !== "draw") return;
+    if (!skip) paper.settle();
     const { task: id, strokes, tips: used } = G.open;
     if (!skip && !strokes.length) { say(T("nothing")); return; }
     const w = worth(P, id, G.level, skip ? [] : strokes, used); seen = P.truth(id); phase = "seen"; play.classList.add("seen"); last = w; ratedAt = performance.now();
     G.rounds.push({ task: id, key: w.key, strokes: skip ? [] : strokes, tips: used, ms: Math.min(864e5, G.open.ms + Date.now() - since), hit: w.hit, cover: w.cover, mark: w.mark, off: w.off === null ? null : Math.round(w.off), points: w.points });
-    G.points += w.points; G.open = null; say(); head(); help(); paper.pen = { ...paper.pen, on: false };
+    if (strokes.length && !skip) { const x = { task: id, key: w.key, name: ask.name, level: G.level, hit: w.hit, cover: w.cover, mark: w.mark, strokes }, old = layer.findIndex((y) => y.task === id); if (old < 0) layer.push(x); else if (x.mark >= layer[old].mark) layer[old] = x; }
+    G.points += w.points; G.open = null; say(); head(); place(); help(); paper.pen = { ...paper.pen, on: false };
     const bar = (name, v) => h("div", { class: "ns-bar" }, h("span", {}, T(name)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`));
     const text = skip ? T("skipped") : w.off === null ? "" : w.cover === null && w.off < 1000 ? T("exact") : T(w.cover === null ? "off_dot" : "off_line", { n: km(w.off) });
     const on = button(T(G.rounds.length < ROUNDS ? "next" : "finish"), () => next(), "main");
+    const under = (m) => h("button", { type: "button", "aria-pressed": String(ground === m), onclick: () => { ground = m; karte.again(); grounds.replaceChildren(...["satelit", "osm", "list"].map(under)); grounds.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); paper.paint(); } }, T(`g_${m}`)), grounds = h("div", { class: "ns-choose", role: "group", "aria-label": T("ground") });
+    grounds.append(...["satelit", "osm", "list"].map(under));
     act.replaceChildren(h("div", { class: "ns-row" }, on, h("p", { class: "ns-got" }, h("b", {}, T("got", { n: num(w.points) })), " ", T("got_say"))), skip ? "" : bar("hit", w.hit), skip || w.cover === null ? "" : bar("cover", w.cover), h("p", { class: "ns-off", role: "status" }, text, " ", seen.fact),
-      h("p", { class: "ns-key" }, h("span", { class: "mine" }, T("mine")), h("span", { class: "truth" }, T("truth"))));
+      h("p", { class: "ns-key" }, h("span", { class: "mine" }, T("mine")), h("span", { class: "truth" }, T("truth"))), grounds);
     if (paper.sees([...seen.line, ...G.rounds.at(-1).strokes.flatMap(pairs)])) paper.refit(); else paper.whole();          // a player who came close still sees the whole answer
     on.focus({ preventScroll: true });
     if (calm()) { shown = 1; paper.paint(); return; }
@@ -146,57 +177,98 @@ export async function mount(root, { data, close = null, both = false }) {
   function next() { if (phase !== "seen" || performance.now() - ratedAt < 400) return; if (G.rounds.length >= ROUNDS) end(); else round(); }
 
   // ------------------------------------------------------------ what stands on the sheet: quiet things to find one's way, the player's lines, and at the end the true ones
+  // the country itself: its border, the rivers and the lakes. The rivers get names when the sheet is made larger
+  function always(g, alpha) {
+    for (const l of B.lakes) g.area(l, { colour: "#5f8db8", alpha: 0.55 * alpha });
+    for (const r of B.rivers) g.line(r.line, { colour: "#8fb3d1", width: 1.6, alpha });
+    for (const l of B.border) g.line(l, { colour: "#4c5f66", width: 2, alpha });
+  }
   function aid(g, alpha, names) {
     for (const p of A.hills) g.area(p, { colour: "#8a7348", alpha: 0.28 * alpha });
     for (const r of A.rivers) g.line(r.line, { colour: "#5f8db8", width: 2, alpha });
+    for (const m of A.marks) g.keep(m.at);
     for (const m of A.marks) g.dot(m.at, { colour: "#33433e", r: m.kind === "vrh" ? 4.5 : 4, text: names ? m.name : "", shape: styleOf(m.kind).shape, alpha });
     if (names && phase === "draw") for (const r of A.rivers) g.text(r.line, r.name, { colour: "#2f5b83", alpha });
   }
+  // the other rivers have names when the sheet is made larger
+  function called(g, alpha) { if (g.zoomed >= LEVELS[G.level].names) for (const r of B.rivers) if (r.name && !layer.some((x) => x.name === r.name) && !(way === "list" && A.rivers.some((x) => x.name === r.name))) g.text(r.line, r.name, { colour: "#5d7f9e", alpha }); }
   function tipsOn(g, names) {
     const { colour } = styleOf(P.kind(G.open.task));
     for (const t of tips()) { if (t.ring) g.circle(t.ring, t.ring[2], { colour }); for (const [e, n, name] of t.dots || []) g.dot([e, n], { colour, r: 6, ring: true, text: (names && name) || "" }); }
   }
+  // what was drawn in the rounds and games before stays on the sheet, only not what would give away what is asked now or later
+  function before(g, id) {
+    const later = G.plan.slice(G.rounds.length + (phase === "draw" ? 1 : 0));
+    const told = (n) => A.marks.some((m) => m.name === n) || A.rivers.some((r) => r.name === n);
+    const alpha = phase === "seen" ? 0.35 : 0.75;
+    for (const x of layer) {
+      if (tells(P, id, { level: G.level, later }, x)) continue;
+      const s = styleOf(x.key), l = x.strokes.map(pairs);
+      if (kindOf(x.key) === "point") g.dot(l[0][0], { colour: s.colour, r: 5, shape: s.shape, alpha, text: told(x.name) ? "" : x.name }); else { for (const q of l) g.line(q, { colour: s.colour, width: 2.5, dash: s.dash, alpha, halo: over ? 1.5 : 0 }); if (!x.key.startsWith("meja") && !told(x.name)) g.text(l[0], x.name, { colour: s.colour, alpha }); }
+    }
+  }
   function sheet(g) {
     if (!G || screen !== "play") return;
     const now = phase === "seen" ? G.rounds.at(-1) : G.open, key = phase === "seen" ? now.key : keyLike(), s = styleOf(key), shape = kindOf(key), strokes = now.strokes.map(pairs);
-    if (phase === "seen") aid(g, 0.45, true); else if (way === "list") { aid(g, fade.value / 100, true); tipsOn(g, true); }
+    // on a real map nothing of the sheet is needed, only the two lines side by side
+    const mine_ = over ? { halo: 2.5 } : {}, true_ = over ? { colour: TRUE, width: 3.5, halo: 1.8, rim: INK } : { colour: INK, width: 2, halo: 1.5 };
+    if (phase === "draw") { const p = paper.part(), all = g.zoomed < 1.15; shownPart.toggleAttribute("hidden", all); if (!all) put(shownPart, p); }
+    if (phase === "seen" && !over && shape === "point") { if (strokes[0]) g.keep(strokes[0][0], { r: 8 }); g.keep(seen.line[0], { r: 7, text: ask.name }); }          // the names around leave the solution its place
+    if (!over) always(g, phase === "seen" ? 0.6 : 1);
+    if (phase === "draw" || !over) before(g, now.task);
+    if (phase === "seen") { if (!over) aid(g, 0.45, true); } else if (way === "list") { aid(g, fade.value / 100, true); tipsOn(g, true); called(g, fade.value / 100); } else called(g, 1);
     if (shape === "point") {
       const mine = strokes[0]?.[0];
-      if (phase === "seen") { const to = seen.line[0]; if (mine) g.line([mine, [mine[0] + (to[0] - mine[0]) * shown, mine[1] + (to[1] - mine[1]) * shown]], { colour: "#14231d", width: 2, dash: [5, 5] }); if (mine) g.dot(mine, { colour: s.colour, r: 8, shape: s.shape }); if (!mine || shown === 1) g.dot(to, { colour: "#14231d", r: 7, ring: true, text: ask.name }); }
+      if (phase === "seen") { const to = seen.line[0]; if (mine) g.line([mine, [mine[0] + (to[0] - mine[0]) * shown, mine[1] + (to[1] - mine[1]) * shown]], { colour: over ? "#fff" : INK, width: 2, dash: [5, 5] }); if (mine) g.dot(mine, { colour: s.colour, r: 8, shape: s.shape }); if (!mine || shown === 1) g.dot(to, over ? { colour: TRUE, rim: INK, r: 8, text: ask.name } : { colour: INK, r: 7, ring: true, text: ask.name }); }
       else if (mine) g.dot(mine, { colour: s.colour, r: 8, shape: s.shape });
       return;
     }
     if (shape === "ring" && key !== "meja" && strokes.length) g.area(strokes.length === 1 ? strokes[0] : joinedOnce(now.strokes), { colour: s.colour, alpha: 0.13, hatch: s.hatch });
-    for (const q of strokes) g.line(q, { colour: s.colour, width: 4.5, dash: s.dash });
-    if (phase === "seen") { const l = shape === "ring" ? [...seen.line, seen.line[0]] : seen.line; g.line(shown < 1 ? part(l, shown) : l, { colour: "#14231d", width: 2, halo: 1.5 }); }
+    for (const q of strokes) g.line(q, { colour: s.colour, width: 4.5, dash: s.dash, ...mine_ });
+    if (phase === "seen") { const l = shape === "ring" ? [...seen.line, seen.line[0]] : seen.line; g.line(shown < 1 ? part(l, shown) : l, true_); }
   }
   const part = (l, t) => { const all = length(l) * t; let s = 0; for (let i = 1; i < l.length; i++) { s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (s > all) return l.slice(0, i); } return l; };
   let joinedFor = null, joinedLine = null;
   const joinedOnce = (strokes) => { if (joinedFor !== strokes || joinedLine?.n !== strokes.length) { joinedFor = strokes; joinedLine = Object.assign(joined(strokes.map(pairs)), { n: strokes.length }); } return joinedLine; };
 
   // ------------------------------------------------------------ the end
-  function picture(canvas, wide) {
+  // the player's own map: everything of all the games, on white or on a real map
+  function picture(canvas, wide, under = null) {
     const k = wide / (FRAME[2] - FRAME[0]), g = canvas.getContext("2d"), at = ([e, n]) => [(e - FRAME[0]) * k, (FRAME[3] - n) * k], f = wide / 640;
-    canvas.width = wide; canvas.height = Math.round((FRAME[3] - FRAME[1]) * k); g.fillStyle = "#fbfdfd"; g.fillRect(0, 0, canvas.width, canvas.height); g.lineJoin = g.lineCap = "round";
+    canvas.width = wide; canvas.height = Math.round((FRAME[3] - FRAME[1]) * k); g.fillStyle = under ? "#c3d0d4" : "#fbfdfd"; g.fillRect(0, 0, canvas.width, canvas.height); g.lineJoin = g.lineCap = "round";
+    const drawn = under && karte.draw(g, { px: at, k, W: canvas.width, H: canvas.height, q: 1 }, under);
     const draw = (p, closed) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...at(q)) : g.moveTo(...at(q)))); if (closed) g.closePath(); };
-    g.strokeStyle = "#b9c6ca"; g.lineWidth = 1.2 * f; draw(P.border(), true); g.stroke();
-    for (const x of G.rounds) {
+    if (!drawn) { g.strokeStyle = "#b9c6ca"; g.lineWidth = 1.2 * f; draw(P.border(), true); g.stroke(); }
+    for (const x of layer) {
       const s = styleOf(x.key);
       for (const q of x.strokes.map(pairs)) {
-        g.strokeStyle = g.fillStyle = s.colour; g.lineWidth = 2.6 * f; g.setLineDash((s.dash || []).map((v) => v * 0.7 * f));
-        if (q.length > 1) { draw(q); g.stroke(); continue; }
-        const [cx, cy] = at(q[0]), r = 4.2 * f; g.beginPath(); if (s.shape === "peak") { g.moveTo(cx, cy - r * 1.2); g.lineTo(cx + r * 1.2, cy + r * 0.9); g.lineTo(cx - r * 1.2, cy + r * 0.9); g.closePath(); } else if (s.shape === "lake") g.ellipse(cx, cy, r * 1.4, r * 0.8, 0, 0, 7); else g.arc(cx, cy, r, 0, 7); g.fill();
+        if (q.length > 1) { if (drawn) { g.setLineDash([]); g.strokeStyle = "#fff"; g.lineWidth = 4.4 * f; draw(q); g.stroke(); } g.setLineDash((s.dash || []).map((v) => v * 0.7 * f)); g.strokeStyle = s.colour; g.lineWidth = 2.6 * f; draw(q); g.stroke(); continue; }
+        const [cx, cy] = at(q[0]), r = 4.2 * f; g.setLineDash([]); g.beginPath(); if (s.shape === "peak") { g.moveTo(cx, cy - r * 1.2); g.lineTo(cx + r * 1.2, cy + r * 0.9); g.lineTo(cx - r * 1.2, cy + r * 0.9); g.closePath(); } else if (s.shape === "lake") g.ellipse(cx, cy, r * 1.4, r * 0.8, 0, 0, 7); else g.arc(cx, cy, r, 0, 7);
+        g.fillStyle = s.colour; g.strokeStyle = "#fff"; g.lineWidth = 1.2 * f; g.stroke(); g.fill();
+        g.font = `600 ${8.5 * f}px "Segoe UI", system-ui, sans-serif`; g.lineWidth = 2.4 * f; g.strokeText(x.name, cx + r + 3 * f, cy + 3 * f); g.fillText(x.name, cx + r + 3 * f, cy + 3 * f);
       }
     }
+    // the picture goes out into the world: who made what lies under the drawing stands on it
+    const who = drawn ? KARTE[under].by : T("outline_by"); g.setLineDash([]); g.font = `${7 * f}px "Segoe UI", system-ui, sans-serif`; g.lineWidth = 2 * f; g.strokeStyle = "#fff"; g.fillStyle = "#3c4f55"; g.strokeText(who, 6 * f, canvas.height - 6 * f); g.fillText(who, 6 * f, canvas.height - 6 * f);
     return canvas;
   }
+  // the same as a file that any map can read (GeoJSON, WGS84); it says what was drawn and how well, nothing about who drew it
+  function geojson() {
+    const at = ([e, n]) => { const { lat, lon } = wgs(e, n); return [+lon.toFixed(6), +lat.toFixed(6)]; };
+    return { type: "FeatureCollection", name: T("title"), features: layer.map((x) => ({ x, geometry: geometry(x.key, x.strokes, at) })).filter((f) => f.geometry).map(({ x, geometry: shape }) => ({ type: "Feature", properties: { ime: x.name, vrsta: T(`k_${x.key.split(":")[0]}`), barva: styleOf(x.key).colour, tezavnost: T(x.level), natancnost: x.hit, pokritost: x.cover }, geometry: shape })) };
+  }
+  function save(name, blob) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+  const saves = (canvas) => (layer.length ? [button(T("save_pic"), () => canvas().toBlob((b) => b && save("moja-slovenija.png", b)), "quiet"), wgs ? button(T("save_layer"), () => save("moja-slovenija.geojson", new Blob([JSON.stringify(geojson())], { type: "application/geo+json" })), "quiet") : ""] : []);
   function end() {
     phase = ""; show("end"); head();
-    const by = new Map(), most = ROUNDS * 100 * LEVELS[G.level].times;
+    const by = new Map(), most = ROUNDS * 100 * LEVELS[G.level].times, pic = h("canvas", { class: "ns-pic", role: "img", "aria-label": T("end") }); let under = "list";
     for (const x of G.rounds) by.set(pen(x.key), [...(by.get(pen(x.key)) || []), x.mark]);
-    page.replaceChildren(h("div", { class: "ns-end" }, h("div", {}, h("h1", {}, T("end")), h("p", { class: "ns-sum" }, h("b", {}, num(G.points)), " ", T("end_say", { m: num(most) })), picture(h("canvas", { class: "ns-pic", role: "img", "aria-label": T("end") }), 1200)),
-      h("div", {}, h("h2", {}, T("by_kind")), h("div", { class: "ns-kinds" }, ...KINDS.filter((k) => by.has(k)).map((k) => { const v = Math.round(by.get(k).reduce((s, x) => s + x, 0) / by.get(k).length); return h("div", { class: "ns-bar", "data-pen": k }, h("span", {}, T(`l_${k}`)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`)); })),
-        h("div", { class: "ns-row" }, button(T("again"), () => home(), "main")))));
+    const who = h("p", { class: "ns-off" }), redraw = () => { picture(pic, 1300, under === "list" ? null : under); who.textContent = under === "list" ? T("outline_by") : KARTE[under].by; }, choose = h("div", { class: "ns-choose", role: "group", "aria-label": T("ground") });
+    const pick = (m) => h("button", { type: "button", "aria-pressed": String(under === m), onclick: () => { under = m; karte.again(); fill(); choose.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); redraw(); } }, T(`g_${m}`)), fill = () => choose.replaceChildren(...["list", "satelit", "osm"].map(pick));
+    fill(); repaint = redraw; redraw();
+    page.replaceChildren(h("div", { class: "ns-end" }, h("div", {}, h("h1", {}, T("end")), pic, choose, who),
+      h("div", {}, h("p", { class: "ns-sum" }, h("b", {}, num(G.points)), " ", T("end_say", { m: num(most) })), h("p", {}, T("layer_say", { n: layer.length })), h("div", { class: "ns-row" }, button(T("again"), () => home(), "main"), ...saves(() => pic)),
+        h("h2", {}, T("by_kind")), h("div", { class: "ns-kinds" }, ...KINDS.filter((k) => by.has(k)).map((k) => { const v = Math.round(by.get(k).reduce((s, x) => s + x, 0) / by.get(k).length); return h("div", { class: "ns-bar", "data-pen": k }, h("span", {}, T(`l_${k}`)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`)); })))));
     page.scrollTop = 0; page.querySelector(".main").focus({ preventScroll: true });
   }
 
@@ -217,5 +289,5 @@ export async function mount(root, { data, close = null, both = false }) {
     catch (e) { console.error("narisi-slovenijo", e); if (live) { page.replaceChildren(h("div", { class: "ns-hello" }, h("p", { class: "ns-lead", role: "alert" }, T("failed")), h("div", { class: "ns-row" }, button(T("retry"), () => load(true), "main")))); if (again) page.querySelector(".main").focus(); } }
   }
   head(); await load();          // (with ✕: the way out is there also when the data does not come)
-  return { drop, state: () => ({ screen, phase, way, big, round: G ? G.rounds.length : 0, points: G?.points ?? 0, level: G?.level ?? chosen, strokes: G?.open?.strokes.length ?? 0, tips: G?.open?.tips ?? 0, last: last && { hit: last.hit, cover: last.cover, points: last.points } }) };
+  return { drop, state: () => ({ screen, phase, way, big, round: G ? G.rounds.length : 0, points: G?.points ?? 0, level: G?.level ?? chosen, strokes: G?.open?.strokes.length ?? 0, tips: G?.open?.tips ?? 0, last: last && { hit: last.hit, cover: last.cover, points: last.points }, layer: layer.length }) };
 }
