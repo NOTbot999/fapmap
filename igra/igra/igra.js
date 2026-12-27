@@ -6,10 +6,10 @@
 //   G.state() -> what is on the screen (never an answer);   G.drop()
 // The answer of a round is read from the data only when the round is over (P.truth in runde.js). A game is {v, game, data, seed, level, points, rounds: [{task, key, strokes, tips, ms, hit,
 // cover, mark, off, points}]}: enough for a server to count it again (recount in runde.js), docs/NACRT_LESTVICA.md.
-import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=6bba9041bf";
-import { joined, kindOf, length, pairs } from "../map/model.js?v=6bba9041bf";
-import { LEVELS, ROUNDS, TIPS, aids, open, plan, small, wayOf, worth } from "./runde.js?v=6bba9041bf";
-import { LICENCES, T } from "./besede.js?v=6bba9041bf";
+import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=5e34cc78d8";
+import { joined, kindOf, length, pairs } from "../map/model.js?v=5e34cc78d8";
+import { LEVELS, ROUNDS, TIPS, aids, open, plan, small, wayOf, worth } from "./runde.js?v=5e34cc78d8";
+import { LICENCES, T } from "./besede.js?v=5e34cc78d8";
 
 const GAME = "1.1", STROKES = 60, KINDS = ["reka", "meja", "mesto", "gore", "obcina"], PEN = { jezero: "reka", breg: "reka", vrh: "gore" }, pen = (key) => { const k = key.split(":")[0]; return PEN[k] || k; };
 const newSeed = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join("");
@@ -68,7 +68,7 @@ export async function mount(root, { data, close = null, both = false }) {
     const fresh = button(T(old ? "start_new" : "start"), () => { if (old && sure !== "new") { sure = "new"; fresh.textContent = T("sure_new"); return; } begin(); }, old ? "quiet" : "main");
     page.replaceChildren(h("div", { class: "ns-hero" }, h("div", { class: "ns-hello" }, h("h1", {}, T("title")), h("p", { class: "ns-lead" }, T("lead", { n: ROUNDS })),
       old ? h("p", {}, T("go_on_say", { n: old.rounds.length + 1, m: ROUNDS, p: num(old.points) })) : null, old ? h("div", { class: "ns-row" }, button(T("go_on"), () => round(), "main")) : null,
-      pick, h("div", { class: "ns-row" }, fresh)), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=6bba9041bf", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
+      pick, h("div", { class: "ns-row" }, fresh)), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=5e34cc78d8", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
     page.scrollTop = 0;
   }
 

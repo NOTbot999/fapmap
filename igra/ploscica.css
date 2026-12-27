@@ -1,6 +1,6 @@
 /* The tile of the game on the front page: as large as the screenshots beside it, and plainly not one of them (user 27. 12. 2026) */
 .igraj { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px; box-sizing: border-box; aspect-ratio: 1350 / 781; width: 100%; padding: clamp(12px, 5%, 28px); overflow: hidden;
-  border: 5px solid #ffb21a; border-radius: 14px; color: #fff; text-decoration: none; background: linear-gradient(68deg, rgb(10 22 19 / .9) 18%, rgb(10 22 19 / .5) 46%, rgb(10 22 19 / 0) 72%), #12221e url("ploscica.webp?v=6bba9041bf") center / cover; container-type: inline-size; }
+  border: 5px solid #ffb21a; border-radius: 14px; color: #fff; text-decoration: none; background: linear-gradient(68deg, rgb(10 22 19 / .9) 18%, rgb(10 22 19 / .5) 46%, rgb(10 22 19 / 0) 72%), #12221e url("ploscica.webp?v=5e34cc78d8") center / cover; container-type: inline-size; }
 .igraj-znak { position: absolute; top: clamp(10px, 4%, 20px); left: clamp(12px, 5%, 28px); font-size: .95rem; font-weight: 700; line-height: 1; color: #14231d; background: #ffb21a; border-radius: 6px; padding: 7px 11px; }
 .igraj-vrsta { display: flex; align-items: center; gap: clamp(10px, 3cqw, 20px); }
 .igraj-vrsta b { font: 700 clamp(2.9rem, 17cqw, 6.4rem)/.95 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; letter-spacing: .01em; }

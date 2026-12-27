@@ -4,19 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nariši Slovenijo, igra · FAP MAP</title>
 <meta name="description" content="Na prazen list po spominu narišeš reke, meje, kraje, gore in občine Slovenije. Vsaka runda je takoj ocenjena. Brezplačna igra v brskalniku, brez prijave.">
-<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="igra/igra.css?v=6bba9041bf">
+<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="igra/igra.css?v=5e34cc78d8">
 <style>
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; height: 100dvh; overscroll-behavior: none; background: #e4ebed; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
 .nazaj { padding: 12px 24px; } .nazaj a { color: #14231d; font-weight: 600; text-decoration: none; } .nazaj a:hover { text-decoration: underline; }
 body:has(#igra[data-screen=play]) .nazaj { display: none; }
 #igra { flex: 1; min-height: 0; }
-@media (prefers-color-scheme: dark) { body { background: #15201f; } .nazaj a { color: #e6eeec; } }
+details.nazaj { color: #14231d; font-size: 14px; max-height: 50dvh; overflow: auto; box-sizing: border-box; flex: none; } details.nazaj summary { cursor: pointer; } details.nazaj p { max-width: 80ch; margin: 8px 0 0; }
+@media (prefers-color-scheme: dark) { body { background: #15201f; } .nazaj a, details.nazaj { color: #e6eeec; } }
 </style>
-</head>
+<script>try{if(location.search==="?jaz"){localStorage.setItem("fapmap.jaz","1");history.replaceState(null,"",location.pathname)}}catch{}function fapmapObisk(kind,p){try{if(localStorage.getItem("fapmap.jaz"))p.id="lastnik"}catch{}return p}</script><script async src="https://cloud.umami.is/script.js" data-website-id="3f432335-f78e-4b30-90a9-8b6da2fe05ef" data-domains="notbot999.github.io" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true" data-before-send="fapmapObisk"></script></head>
 <body>
 <header class="nazaj"><a href="../index.html">FAP MAP: nazaj na stran</a></header>
 <main id="igra"><noscript>Igra potrebuje JavaScript. Vklopi ga in osveži stran.</noscript></main>
-<script type="module" src="zagon.js?v=6bba9041bf"></script>
+<script type="module" src="zagon.js?v=5e34cc78d8"></script>
+<details class="nazaj"><summary>Obiski te strani se štejejo</summary><p>Stran ne uporablja piškotkov. Obiske šteje <a href="https://umami.is/privacy">Umami</a>: katera stran je odprta in kako dolgo, s katere strani prihajaš, približen kraj, jezik, brskalnik, naprava in velikost zaslona. Naslov IP uporabi, da loči obiskovalce, v statistiko ga ne zapiše. Skupne številke so javne. <button type="button" id="stetje" class="povezava" hidden></button><script type="module" src="../stevec.js?v=d5fc676082"></script> Risb in rezultatov igra ne pošilja nikamor.</p></details>
 </body>
 </html>

@@ -12,8 +12,8 @@
 //   worth(P, id, level, strokes, tips) -> {key, hit, cover, mark, off, points}      strokes: [[e, n, e, n …] …] as they are kept (small(…)), tips = how many hints were used
 //   small(points) -> [e, n …]      a stroke as it is kept and measured: whole metres, without the points a line does not need
 //   recount(P, game) -> {points, rounds: [{points}]}      a kept game counted anew from its strokes alone
-import { flat, grade, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=6bba9041bf";
-import { FRAME } from "../map/paper.js?v=6bba9041bf";
+import { flat, grade, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=5e34cc78d8";
+import { FRAME } from "../map/paper.js?v=5e34cc78d8";
 
 export const TIPS = [0.15, 0.25];
 export const LEVELS = { lahka: { times: 1, ease: 1.4, help: 1, tier: -0.7 }, srednja: { times: 1.5, ease: 1, help: 0, tier: 0 }, tezka: { times: 2, ease: 0.7, help: -1, tier: 0.7 } };
