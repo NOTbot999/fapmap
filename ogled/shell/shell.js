@@ -28,7 +28,8 @@ import { loadTheme } from "../library/theme.js";
 import { showLine, start as startModUpdates } from "../library/autoupdate.js";
 import { startPacks } from "../shared/terrainpacks.js";
 import { openInfo } from "./info.js";
-import { seedFirst, guideWaits } from "./firststate.js";
+import { fitPhone, seedFirst, guideWaits } from "./firststate.js";
+import { startPhone } from "./phone.js";
 import { openTour } from "./guide.js";
 import { startF11 } from "./f11.js";
 import { applyLook } from "./look.js";
@@ -296,7 +297,9 @@ export async function start() {
   await attachHooks("shell", { bus, api, state });       // e.g. the mod Jame's marker source and search (sources.js)
   const { view, solo } = viewFromUrl();
   await state.load();
+  startPhone();
   if (!solo) await seedFirst(state, api);                 // a window of one view (Slovenija 3D.exe) has no guide, so no first look either
+  fitPhone(state);
   applySize(state.get("settings").ui?.textSize);            // before anything is drawn: no jump
   loadTheme(api, document.documentElement.style);
   bus.on("workshop:installed", () => loadTheme(api, document.documentElement.style));

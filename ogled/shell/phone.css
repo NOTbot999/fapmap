@@ -1,0 +1,58 @@
+/* The page on a phone (phone.js puts "phone" on <html>; never on a computer). Loaded after shell.css; map.css and terrain3d.css come later, so html.phone in
+   front of every rule also outweighs them. */
+
+/* two fingers belong to the map and to the terrain, not to the page */
+html.phone :is(.m-wrap, .t3-view, #topbar) { touch-action: pan-x pan-y; }
+
+/* the row of views on the left, beside the column of buttons */
+html.phone body.pill-float #topbar { top: calc(8px + var(--updatebar-h, 0px)); left: 8px; transform: none; max-width: calc(100vw - var(--fab-size, 48px) - 30px); }
+html.phone body:not(.pill-float) #topbar { padding: 0 8px; justify-content: flex-start; }
+html.phone .view-pill { max-width: 100%; }
+html.phone .view-btn { min-height: 40px; padding: 6px 12px; }
+html.phone .info-btn { width: 40px; height: 40px; }
+html.phone body.pill-float:not(.pill-off) { --pill-space: 60px; }
+
+/* the buttons: a column at the edge, nothing to drag */
+html.phone .fab-col { top: 8px; right: 6px; }
+html.phone .fab-col > .fab-grip { display: none; }
+html.phone .fab.fab-fold { width: var(--fab-size, 48px); height: 40px; }
+
+/* every window: over the whole width, from the bottom up. --sheet: how high at most (the bar is dragged, windows.js) */
+html.phone .fw-win { position: fixed !important; inset: auto 0 0 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important;
+  max-height: min(var(--sheet, 58%), calc(100% - 70px)) !important; margin: 0 !important; transform: none !important; border-radius: 0 !important; box-sizing: border-box !important; }
+html.phone .fw-win:not(.shared-menu, .ui-panel, .m-panel) { overflow-y: auto; }
+html.phone .fw-bar { position: fixed; border-radius: 14px 14px 0 0; }
+html.phone .fw-bar::before { content: ""; position: absolute; inset: -16px 0 0; z-index: -1; }      /* easier to take hold of */
+html.phone .fw-size { display: none; }
+html.phone .m-panels { z-index: 860; }                                                /* its windows over the buttons too */
+html.phone .m-map .leaflet-bottom { z-index: 700; }                                    /* the sources under them */
+html.phone .m-search { left: 8px; right: calc(var(--fab-size, 48px) + 14px); width: auto; transform: none; }
+html.phone .fw-win :is(.x, .ui-x), html.phone .fw-win.m-panel h3 button { min-width: 40px; min-height: 40px; }
+html.phone .shared-menu .menu-head { min-height: 36px; padding-right: 44px; }
+
+html.phone .t3-help { max-width: calc(100vw - var(--fab-size, 48px) - 30px); box-sizing: border-box; }
+html.phone .tour { left: 8px; right: 8px; width: auto; bottom: 36px; }
+html.phone .tour :is(.ui-btn, .tour-skip) { min-height: 40px; }
+
+/* a finger needs 40 px: 🧩 Modi (web/library), the menus and the small buttons of the windows */
+html.phone #view-library :is(.b-btn, .l-tab, .search, select, .l-facet summary) { min-height: 40px; }
+html.phone #view-library .l-facet summary { display: flex; align-items: center; gap: 6px; }
+html.phone #view-library .l-facet summary::before { content: "▸"; }                 /* library.css turns it when open */
+html.phone #view-library :is(.l-facet-all button, .l-facet-more) { min-width: 44px; min-height: 40px; }
+html.phone #view-library .l-facet-row { min-height: 40px; align-items: center; }
+html.phone #view-library .l-facet-row input { width: 22px; height: 22px; }
+html.phone #view-library .l-mrow .l-switch { margin-block: 8px; }
+html.phone #view-library .l-mrow .l-switch::after { content: ""; position: absolute; inset: -8px 0; }
+html.phone .shared-menu .menu-item { min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 8px; }
+html.phone .shared-menu .menu-item small { flex-basis: 100%; }
+html.phone .shared-menu :is(summary, .menu-small, .menu-clear, .menu-seg button, .menu-search), html.phone .shown-off, html.phone .fw-win :is(.ui-btn, .modi-edit) { min-height: 40px; }
+html.phone .shared-menu summary { line-height: 30px; }
+html.phone .shown-off { width: 40px; }
+html.phone .fw-win :is(input[type=checkbox], input[type=radio]):not(.modi-tick) { width: 20px; height: 20px; }
+html.phone .fw-bar button.fw-tab { height: 36px; padding: 0 14px; }
+html.phone .fw-bar button.fw-more { width: 44px; }
+html.phone .t3-view .t3-pin .x { min-width: 40px; min-height: 40px; }
+html.phone .t3-toast { top: calc(66px + var(--pill-space, 0px)); width: max-content; max-width: calc(100vw - var(--fab-size, 48px) - 40px); left: 10px; transform: none; box-sizing: border-box; }
+html.phone .t3-cambar { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
+html.phone .t3-cambar button { min-height: 40px; flex: none; padding: 5px 9px !important; }
+@media (max-width: 370px) { html.phone .t3-cambar button { padding: 5px 6px !important; font-size: 12px; } }

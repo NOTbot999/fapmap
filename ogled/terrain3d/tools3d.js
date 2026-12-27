@@ -112,13 +112,14 @@ export async function attachTools(v, t) {
   // ---- clicks: a short click (not a drag) is a point; a short right click ends the measuring
   let down = null;
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.button === 0 || e.button === 2) down = [e.button, e.clientX, e.clientY, performance.now()];
+    if (e.isPrimary === false) down = null;                   // two fingers move the picture
+    else if (e.button === 0 || e.button === 2) down = [e.button, e.clientX, e.clientY, performance.now()];
   }, true);
   canvas.addEventListener("pointerup", (e) => {
     if (!down || down[0] !== e.button) return;
     const [, x, y, t0] = down;
     down = null;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 5 || performance.now() - t0 > 600) return;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > (e.pointerType === "touch" ? 12 : 5) || performance.now() - t0 > 600) return;
     if (e.button === 2) {
       if (measure.active) { e.fapHandled = true; measure.end(); }
       return;

@@ -1,16 +1,17 @@
 // The pin: a clicked spot with its GPS and D96/TM coordinates and height, a copy button and "Zemljevid"
 // (the same spot on the map). It follows the spot on the screen.
-// Contract: const pin = new Pin({layer, engine, heightAt, t, onMap, onChange}); pin.show(E, N, title?, info[]); pin.hide(); pin.draw()
-//   pin.at -> {E, N, z, lat, lon, title, info} or null;   onChange()  it came or went
+// Contract: const pin = new Pin({layer, engine, heightAt, rough, t, onMap, onChange}); pin.show(E, N, title?, info[]); pin.hide(); pin.draw()
+//   pin.at -> {E, N, z, lat, lon, title, info} or null;   onChange()  it came or went;   rough() -> true: the last height came from a far level (tiles.js coarsest), the exact one is asked
 
 import { h } from "../shell/dom.js";
 import { d96ToWgs84, formatWgs84 } from "../shared/coords.js";
 
 export class Pin {
-  constructor({ layer, engine, heightAt, t, onMap, onChange = () => {} }) {
+  constructor({ layer, engine, heightAt, rough = () => false, t, onMap, onChange = () => {} }) {
     this.eng = engine;
     this.onChange = onChange;
     this.heightAt = heightAt;
+    this.rough = rough;
     this.t = t;
     this.at = null;
     const P = (k) => t(`terrain3d.pin.${k}`);
@@ -36,7 +37,11 @@ export class Pin {
     this.info.replaceChildren(...info.map((x) => h("div", {}, x)));
     this.ll.textContent = formatWgs84(lat, lon);
     this.d96.textContent = `D96/TM e ${E.toFixed(1)} n ${N.toFixed(1)}`;
-    this.z.textContent = z !== null ? this.t("terrain3d.pin.height", { h: z.toFixed(1) }) : "";
+    const say = (v) => { this.z.textContent = v !== null ? this.t("terrain3d.pin.height", { h: v.toFixed(1) }) : ""; }, at = this.at;
+    if (z !== null && this.rough()) {
+      say(at.z = null);
+      fetch(`/api/terrain/height?e=${E}&n=${N}`).then((r) => (r.ok ? r.json() : null)).then((a) => { if (a && this.at === at) { say(at.z = a.h); this.eng.markDirty(); } }).catch(() => {});
+    } else say(z);
     this.copyBtn.textContent = this.t("terrain3d.pin.copy");
     this.box.hidden = this.dot.hidden = false;
     this.eng.markDirty();

@@ -34,6 +34,7 @@
   "hud_above": " ({d} m nad tlemi)",
   "hud_below": " ({d} m POD tlemi)",
   "help": "Desni klik + vleci = gledanje · WASD premik · Q/E dol/gor · Shift hitreje · kolešček hitrost · Tab orbita · N noclip · klik na teren = koordinate",
+  "help_touch": "En prst premika · dva: ščip približa, zasuk obrne, skupaj gor ali dol nagne · dotik = koordinate",
   "panel": {
     "title": "3D teren",
     "close": "Zapri",

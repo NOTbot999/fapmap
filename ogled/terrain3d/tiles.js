@@ -13,6 +13,7 @@
 //   tiles.nodeHeight(k, E, N) -> height of the level-k node at (E, N) or null
 //   tiles.finest               the finest level this terrain has (the public package: 3 = 8 m). get() of a finer level still
 //                              gives heights: the server makes them from the finest one (has() says only what is real)
+//   tiles.coarsest             the coarsest level: 5 (32 m); 8 in the browser, where far patches come from small far levels (tools/viewer_terrain.py)
 //   tiles.evict(keep)          drops the least recently used ready tiles above keep, never one used in the last
 //                              TILE_KEEP_MS; "used" = tiles.now (ms, set by the terrain each frame) when a patch was
 //                              built from it or a height was read from it (heightAt, levelAt, nodeHeight)
@@ -70,6 +71,7 @@ export class TileStore {
     this.now = 0;                      // performance.now() of the frame (the terrain sets it): "used" stamps
     this.levels = null;
     this.finest = 0;
+    this.coarsest = 5;
     this.overlay = { version: 0, keys: new Set() };
     this.packs = { tag: "", below: 0 };                // the terrain of mods: the levels under `below` change with the tag
     this.worker = new Worker(new URL("./fmdt-worker.js", import.meta.url));
@@ -121,6 +123,7 @@ export class TileStore {
   _index(j) {
     this.levels = Object.fromEntries(Object.entries(j.levels || {}).map(([k, v]) => [k, new Set(v)]));
     this.finest = j.finest || 0;
+    this.coarsest = Math.max(5, ...Object.keys(this.levels).filter((k) => this.levels[k].size).map(Number));
     const keys = new Set();
     for (const [k, v] of Object.entries(j.overlay?.levels || {})) for (const xy of v) keys.add(`${k}/${xy}`);
     this.overlay = { version: j.overlay?.version || 0, keys };
@@ -215,12 +218,12 @@ export class TileStore {
   }
 
   levelAt(E, N) {
-    for (let k = 0; k <= 5; k++) if (this._ready(k, E, N)) return k;
+    for (let k = 0; k <= this.coarsest; k++) if (this._ready(k, E, N)) return k;
     return null;
   }
 
   heightAt(E, N, use = true) {
-    for (let k = 0; k <= 5; k++) {
+    for (let k = 0; k <= this.coarsest; k++) {
       const t = this._ready(k, E, N, use);
       if (!t) continue;
       const T = TILE(k), sp = 2 ** k, n = t.n, h = t.h;

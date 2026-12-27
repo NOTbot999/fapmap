@@ -1,5 +1,6 @@
 // Moving the camera: free flight and orbit.
 //   right-drag = look around · WASD = move · Q/E = down/up · Shift = 5× faster · wheel = flight speed
+//   touch: one finger moves, two zoom, move, turn and tilt (touch.js, OrbitControls; a mouse afterwards gets the free flight back)
 //   Tab = orbit / free · N = noclip (fly under the terrain)
 // The camera moves only while a key is really held: there is no speed that goes on by itself (no momentum; the
 // flight speed is a number clamped to 2 … 5000 m/s, and the engine clamps a frame's time to 0.1 s).
@@ -26,10 +27,14 @@
 //   release(code), releaseAll(), syncModifiers({shiftKey}), move() -> {x, y, z, fast} or null, held(), size
 
 import { Euler, Vector3 } from "./three.js";
+import { pickGround } from "./pick.js";
+import { TwoFingers } from "./touch.js";
 import { OrbitControls } from "../vendor/three/examples/jsm/controls/OrbitControls.js";
 
 const EYE = 1.7;                     // the camera never goes lower than this above ground (unless noclip)
 const LOOK_SPEED = 0.0025;
+const TOUCH_FAR = 300000;            // m
+const FINGERS = { ONE: 1, TWO: 2 };  // three.js TOUCH.PAN, TOUCH.DOLLY_PAN
 export const SPEED_MIN = 2, SPEED_MAX = 5000;
 export const clampSpeed = (v) => (Number.isFinite(v) ? Math.max(SPEED_MIN, Math.min(SPEED_MAX, v)) : 120);
 const SHIFTS = ["ShiftLeft", "ShiftRight"];
@@ -96,12 +101,21 @@ export class Controls {
     this.looking = false;
     this._eul = new Euler(0, 0, 0, "YXZ");
     this._v = new Vector3();
+    const first = (e) => this._pointer(e);                            // before OrbitControls hears it
+    element.addEventListener("pointerdown", first, true);
+    this._off = [() => element.removeEventListener("pointerdown", first, true)];
+    const finger = (e) => { if (e.pointerType === "touch" && this._touched) this.fingers[e.type === "pointermove" ? "move" : "up"](e); };
+    for (const ev of ["pointermove", "pointerup", "pointercancel"]) {
+      element.addEventListener(ev, finger, true);
+      this._off.push(() => element.removeEventListener(ev, finger, true));
+    }
     this.orbit = new OrbitControls(this.cam, element);
+    this.orbit.touches = FINGERS;
+    this.fingers = new TwoFingers(this.orbit, this.cam, () => element.clientHeight || 1);
     this.orbit.enabled = false;
     this.orbit.enableDamping = true;
     this.orbit.maxPolarAngle = Math.PI * 0.49;
     this.orbit.addEventListener("change", () => engine.markDirty());
-    this._off = [];
     const on = (target, ev, fn, opts) => { target.addEventListener(ev, fn, opts); this._off.push(() => target.removeEventListener(ev, fn, opts)); };
     const release = () => this.releaseAll();
     on(element, "contextmenu", (e) => e.preventDefault());           // no browser menu over the 3D view
@@ -118,6 +132,7 @@ export class Controls {
       engine.markDirty();
     });
     on(element, "wheel", (e) => {
+      this._leaveTouch();
       if (this.mode !== "free") return;
       e.preventDefault();
       this.speed = clampSpeed(this.speed * (e.deltaY < 0 ? 1.2 : 0.83));
@@ -140,14 +155,41 @@ export class Controls {
     }
     this.ks.syncModifiers(e);
     const did = this.ks.press(e.code, { enabled: this.enabled, typing: typing(), modal: modalOpen(), repeat: e.repeat });
-    if (did === "tab") { e.preventDefault(); this.setMode(this.mode === "free" ? "orbit" : "free"); return; }
+    if (did === "tab") { e.preventDefault(); this._leaveTouch(this.mode); this.setMode(this.mode === "free" ? "orbit" : "free"); return; }
     if (did === "noclip") { this.setNoclip(!this.noclip); return; }
-    if (did) this.eng.markDirty();
+    if (did) { this._leaveTouch(); this.eng.markDirty(); }
   }
 
   releaseAll() {
     this.ks.releaseAll();
     this.looking = false;
+  }
+
+  _pointer(e) {
+    if (!this.enabled) return;
+    if (!e.isPrimary) { if (e.pointerType === "touch" && this._touched) this.fingers.down(e); return; }
+    if (e.pointerType !== "touch") {
+      this._leaveTouch();
+      return;
+    }
+    if (this.mode === "orbit" && !this.orbit.enabled) return;         // a mod's tool holds the picture still
+    this.cam.updateMatrixWorld();                                      // moved since the last picture
+    const r = this.el.getBoundingClientRect(), g = pickGround(this.eng, this.heightAt, r.left + r.width / 2, r.top + r.height / 2);
+    if (!this._touched) this._before = this.mode;
+    if (this.mode !== "orbit") this.setMode("orbit");
+    if (g) this.orbit.target.copy(this.eng.frame.toWorld(g.E, g.N, g.z));
+    this._touched = true;
+    this.fingers.down(e);
+    Object.assign(this.orbit, { screenSpacePanning: false, minDistance: 5, maxDistance: TOUCH_FAR });       // along the ground, never out of sight of Slovenia
+  }
+
+  // the mouse, a key, the wheel or a mod takes the camera again: as it was before the fingers
+  _leaveTouch(mode = this._before) {
+    if (!this._touched) return;
+    this._touched = false;
+    this.fingers.reset();
+    Object.assign(this.orbit, { screenSpacePanning: true, minDistance: 0, maxDistance: Infinity });
+    if (this.mode !== mode) this.setMode(mode);
   }
 
   setMode(m) {
@@ -172,6 +214,7 @@ export class Controls {
   }
 
   look(pos, target, speed) {
+    this._leaveTouch();
     this.cam.position.copy(pos);
     this.cam.lookAt(target);
     this.orbit.target.copy(target);
@@ -181,6 +224,7 @@ export class Controls {
   }
 
   _syncAngles() {
+    this._leaveTouch();                               // a mod put the camera back (Kamera after a preview)
     const e = new Euler().setFromQuaternion(this.cam.quaternion, "YXZ");
     this.yaw = e.y;
     this.pitch = e.x;

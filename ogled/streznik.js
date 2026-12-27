@@ -326,10 +326,11 @@ async function layer(id) {
 }
 // The relief (layer lidar_hillshade) from the terrain that lies here: always when a pixel is FAR metres or more, closer only when GURS does not answer.
 // at(col, row) -> [e, n] of a corner of the picture; w × w pixels
+// Far away it comes ready: as pictures on the map (relief/, tools/viewer_terrain.py), in 3D from the far levels of the terrain.
 const RELIEF = "lidar_hillshade", FAR = 8;
 async function relief(at, w) {
   const I = await index(), c = [at(0, 0), at(w, 0), at(0, w), at(w, w)], step = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]) / w;
-  const k = near(Math.floor(Math.log2(step)), I.finest, 5), S = 1000 * 2 ** k, es = c.map((q) => q[0]), ns = c.map((q) => q[1]), have = new Map();
+  const k = near(Math.floor(Math.log2(step * (step > 40 ? 1.2 : 1))), I.finest, Math.max(5, ...Object.keys(I.have).map(Number))), S = 1000 * 2 ** k, es = c.map((q) => q[0]), ns = c.map((q) => q[1]), have = new Map();
   for (let x = Math.floor((Math.min(...es) - step) / S); x <= Math.floor((Math.max(...es) + step) / S); x++) for (let y = Math.floor((Math.min(...ns) - step) / S); y <= Math.floor((Math.max(...ns) + step) / S); y++) {
     if (I.have[k]?.has(`${x}_${y}`)) have.set(`${x}_${y}`, await heights(k, x, y));
   }
@@ -355,7 +356,10 @@ async function tile(p, req) {
   const [, , , , id, z, x, y] = p.split("/"), l = await layer(id), n = [z, x, y].map(Number);
   if (!l || !n.every(Number.isInteger)) return no(404, "Tega sloja ni.");
   const own = async () => new Response(await (await relief((c, r) => corner(n[0], n[1] + c / 256, n[2] + r / 256), 256)).convertToBlob({ type: "image/webp", quality: 0.9 }), { headers: { "Content-Type": "image/webp" } });
-  if (id === RELIEF && (2 * HALF * 0.69) / 2 ** n[0] / 256 >= FAR) return own();                // 0.69: metres on the ground at 46° in one of Mercator
+  if (id === RELIEF && (2 * HALF * 0.69) / 2 ** n[0] / 256 >= FAR) {
+    const r = (await said()).relief?.includes(n[0]) ? await fetch(`${BASE}relief/${n.join("/")}.webp`).catch(() => null) : null;
+    return r?.ok ? new Response(r.body, { headers: { "Content-Type": "image/webp" } }) : own();
+  }                // 0.69: metres on the ground at 46° in one of Mercator
   let url = l.type === "xyz" ? xyzUrl(l, ...n) : mapUrl(l, 3857, mercator(...n), 256, 256);
   if (l.type === "wms" && l.params?.crs === "EPSG:3794") {          // as the app: the box around the tile in D96
     const c = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => corner(n[0], n[1] + i, n[2] + j)), e = c.map((q) => q[0]), m = c.map((q) => q[1]);
@@ -448,9 +452,9 @@ const index = () => (tiles ||= fetch(`${BASE}terrain/index.json`, { cache: "no-c
 const squeeze = async (bytes, how) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(how)).arrayBuffer());
 
 async function decode(buf) {                                         // FMDT v1 (app/terrain/fmdt.py)
-  const dv = new DataView(buf), n = dv.getUint16(6, true), from = dv.getInt32(16, true), len = dv.getUint32(24, true), h = new Float32Array(n * n);
+  const dv = new DataView(buf), per = dv.getUint8(5) > 5 ? 10 : 100, n = dv.getUint16(6, true), from = dv.getInt32(16, true), len = dv.getUint32(24, true), h = new Float32Array(n * n);
   const d = new Int16Array((await squeeze(new Uint8Array(buf, 28, len), new DecompressionStream("deflate"))).buffer);
-  for (let r = 0, start = 0; r < n; r++) { start += d[r * n]; for (let c = 0, v = start; c < n; c++) { if (c) v += d[r * n + c]; h[r * n + c] = (v + from) / 100; } }
+  for (let r = 0, start = 0; r < n; r++) { start += d[r * n]; for (let c = 0, v = start; c < n; c++) { if (c) v += d[r * n + c]; h[r * n + c] = (v + from) / per; } }
   if (dv.getUint8(20) & 1) { const m = await squeeze(new Uint8Array(buf, 28 + len), new DecompressionStream("deflate")); for (let i = 0; i < n * n; i++) if ((m[i >> 3] >> (7 - (i & 7))) & 1) h[i] = NaN; }
   return { n, h };
 }
@@ -540,7 +544,7 @@ async function pixels(k, cells) {                                     // the pic
 
 async function terrain(p, u, req) {
   let m;
-  if ((m = /^\/api\/terrain\/tile\/([0-5])\/(-?\d+)_(-?\d+)$/.exec(p))) return terrainTile(...m.slice(1).map(Number));
+  if ((m = /^\/api\/terrain\/tile\/([0-8])\/(-?\d+)_(-?\d+)$/.exec(p))) return terrainTile(...m.slice(1).map(Number));
   if (p === "/api/terrain/height") {
     const at = [Number(u.searchParams.get("e")), Number(u.searchParams.get("n"))], h = await heightAt(...at);
     return h ? say({ e: at[0], n: at[1], ...h }) : no(404, "no terrain there");
@@ -620,4 +624,4 @@ async function api(p, u, req) {
   }
   return no(req.method === "GET" ? 404 : 409);
 }
-// 168bc7a30467a5eb
+// ec8d504ddfa78adc

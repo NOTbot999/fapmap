@@ -54,6 +54,7 @@ import { Bridges } from "./bridges.js";
 import { net } from "../shared/net.js";
 import { createKeep } from "../shared/keep.js";
 import { createFab } from "../shell/fab.js";
+import { hasTouch } from "../shell/phone.js";
 import { BASIC_3D } from "../shell/firststate.js";
 import { openSettingsPanel } from "../shell/uisettings.js";
 import { Tunnels } from "./tunnels.js";
@@ -198,7 +199,7 @@ class View3D {
       onNoclip: (on) => { this.terrain.setTwoSided(on); this.panel?.refresh(this._ui()); },
       onMode: () => this.panel?.refresh(this._ui()) });
     this.labels = new Labels({ layer: this.layer, engine: eng, heightAt, onPick: (it, g) => this._pickLabel(it, g) });
-    this.pin = new Pin({ layer: this.layer, engine: eng, heightAt, t, onMap: (a) => this._toMap(a), onChange: () => this.legend?.changed() });
+    this.pin = new Pin({ layer: this.layer, engine: eng, heightAt, rough: () => this.tiles.level > 5, t, onMap: (a) => this._toMap(a), onChange: () => this.legend?.changed() });
     this.weather = new Weather3D({ uniforms: this.uniforms, engine: eng, labels: this.labels, toast: (m) => this.toast(m) });
     const said = new Set();          // an extension source's note (a missing key) once per category
     this.poi = new Poi({ labels: this.labels, onError: (c) => this.toast(t("terrain3d.errors.poi", { name: c.name })),
@@ -934,7 +935,7 @@ class View3D {
       this.splitEl.addEventListener("pointermove", move);
       this.splitEl.addEventListener("pointerup", up);
     });
-    this.el.append(rail, this.panel, this.panel.camBar, this.splitEl, this.verBarEl, h("div", { class: "t3-help" }, t("terrain3d.help")));
+    this.el.append(rail, this.panel, this.panel.camBar, this.splitEl, this.verBarEl, h("div", { class: "t3-help" }, t(hasTouch() ? "terrain3d.help_touch" : "terrain3d.help")));
   }
 
   // what is on the terrain besides ▤ Sloji and 📍 Markerji, for 📋 Vklopljeno (shell/legend.js).
@@ -973,13 +974,13 @@ class View3D {
 
   _wireInput() {
     let down = null;
-    this.canvas.addEventListener("pointerdown", (e) => { if (e.button === 0) down = [e.clientX, e.clientY, performance.now()]; });
+    this.canvas.addEventListener("pointerdown", (e) => { if (e.isPrimary === false) down = null; else if (e.button === 0) down = [e.clientX, e.clientY, performance.now()]; });
     this.canvas.addEventListener("pointerup", (e) => {       // a short click (not a drag) pins the spot
       if (e.button !== 0 || !down) return;
       const [x, y, t0] = down;
       down = null;
       if (e.fapHandled) return;                              // a measuring or picking click (tools3d.js)
-      if (Math.hypot(e.clientX - x, e.clientY - y) > 5 || performance.now() - t0 > 600) return;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > (e.pointerType === "touch" ? 12 : 5) || performance.now() - t0 > 600) return;
       const g = pickGround(this.eng, this.heightAt, e.clientX, e.clientY);
       if (g) this.pin.show(g.E, g.N);
     });

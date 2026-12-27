@@ -20,6 +20,9 @@
 //
 // All px here are the interface's own (uisize.js: with the text at 150 % one of them is 1.5 px of the window): boxOf(), pointOf().
 //
+// On a phone (phone.js, phone.css) every window is a sheet over the whole width, from the bottom up: no place or size of its own (the saved ones stay for a big screen), the open ones are tabs,
+// and the bar dragged up or down sets how high the sheets are.
+//
 // Kept in settings.windows = {"<view>:<window>": {x, y (fractions), w, h (px), op (30–100 %), g (group)}, one: {view: true}};
 // the windows of a group have the same place and size; with one[view] all share the record "<view>:*".
 //
@@ -33,6 +36,7 @@ import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
 import { arrange, release } from "./flow.js";
 import { boxOf, pointOf, zoomOf } from "./uisize.js";
+import { isPhone, onPhone } from "./phone.js";
 
 const WINDOWS = ["t3-panel", "t3-export", "t3-measure", "t3-edit", "shared-menu", "ui-panel", "m-panel"];
 const NOT = new Set(["b-panel"]);                 // parts of a page, not windows
@@ -103,8 +107,8 @@ export function startWindows({ root, state, t }) {
   const roomOf = (el) => boxOf(el.closest(".view") || document.body);
   const isOne = (view) => !!all.one?.[view];
   const recId = (w) => (isOne(w.view) ? `${w.view}:*` : w.id);
-  const rec = (w) => cleanRecord(all[recId(w)]);
-  const groupKey = (w) => (isOne(w.view) ? `${w.view}:*` : groupOf(all, w.id));
+  const rec = (w) => { const r = cleanRecord(all[recId(w)]); if (isPhone()) for (const k of ["x", "y", "w", "h"]) delete r[k]; return r; };
+  const groupKey = (w) => (isPhone() ? `${w.view}:phone` : isOne(w.view) ? `${w.view}:*` : groupOf(all, w.id));
   const barOf = (w) => w.barH || BAR;             // higher with a row (or more) of tabs
   const open = (w) => w.el.isConnected && !w.el.hidden && !w.el.closest("[hidden]");
   const mates = (w) => [...wins.values()].filter((o) => o.view === w.view && open(o) && groupKey(o) === groupKey(w));
@@ -187,6 +191,7 @@ export function startWindows({ root, state, t }) {
 
   // opened over another window: its tab
   function sameSpot(w) {
+    if (isPhone()) return;                          // tabs there anyway, and nothing of the places is written
     if (rec(w).x !== undefined || rec(w).g || w.el.classList.contains("fw-away")) return;
     const r = boxOf(w.el);
     if (!r.width) return;
@@ -207,6 +212,7 @@ export function startWindows({ root, state, t }) {
   }
 
   function placeNow(w) {
+    if (isPhone()) return {};
     const r = boxOf(w.el), room = roomOf(w.el), have = rec(w);
     return { x: fractions(r.left - room.left, room.width, r.width), y: fractions(r.top - room.top - barOf(w), room.height, MIN_H),
       w: Math.round(have.w || r.width), ...(have.h ? { h: have.h } : {}) };
@@ -372,6 +378,7 @@ export function startWindows({ root, state, t }) {
     const tab = e.target.closest(".fw-tab");
     e.preventDefault();                           // no text on the page gets selected
     toFront(w);
+    if (isPhone()) { if (!tab) sheetDown(w, e); return; }
     const { x: x0, y: y0 } = pointOf(e, w.el);
     let me = w, r = boxOf(w.el), moved = false, target = null;
     drag = { w };
@@ -401,6 +408,10 @@ export function startWindows({ root, state, t }) {
       if (target?.el.isConnected) join(mates(me).map((o) => o.id), target, me);
       else { save(all); toFront(me); }
     });
+  }
+  function sheetDown(w, e) {                      // a phone: the height of the sheets
+    const y0 = pointOf(e, w.el).y, high = w.el.offsetHeight;
+    follow(e, (ev) => document.documentElement.style.setProperty("--sheet", `${Math.round(Math.max(MIN_H, high + y0 - pointOf(ev, w.el).y))}px`), () => {});
   }
   const outOfTabs = (tab, ev) => { const r = (tab.closest(".fw-tabs") || tab).getBoundingClientRect(); return ev.clientY < r.top - 16 || ev.clientY > r.bottom + 16; };
   const inside = (el, ev) => { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 6 && ev.clientY <= r.bottom + 6; };
@@ -475,10 +486,10 @@ export function startWindows({ root, state, t }) {
     one.checked = isOne(w.view);
     const el = h("div", { class: "fw-menu", role: "dialog", "aria-label": T("more") },
       h("label", { class: "fw-line" }, h("span", {}, T("opacity")), out), range,
-      h("label", { class: "fw-check" }, one, T("one")),
-      mates(w).length > 1 ? h("button", { type: "button", onclick: () => { closeMenu(); takeOut(w); nudge(w); } }, T("take_out")) : null,
+      isPhone() ? null : h("label", { class: "fw-check" }, one, T("one")),
+      mates(w).length > 1 && !isPhone() ? h("button", { type: "button", onclick: () => { closeMenu(); takeOut(w); nudge(w); } }, T("take_out")) : null,
       h("button", { type: "button", onclick: () => reset(w) }, T("reset")),
-      h("small", {}, T("help")));
+      isPhone() ? null : h("small", {}, T("help")));
     el.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") closeMenu(); });
     document.body.append(el);
     const z = zoomOf(el), b = boxOf(w.bar, z);
@@ -495,6 +506,7 @@ export function startWindows({ root, state, t }) {
   }
 
   state.subscribe("settings", () => { const s = readAll(); if (s !== all && !drag) { all = s; queue(); } });
+  onPhone(() => sync());
   watchSize.observe(root);
   scan(root);
   sync();

@@ -1,6 +1,6 @@
 // Velikost besedila in menijev (user 25. 12. 2026: »Velikost texta, oziroma povecava celotnega menija, nastavitev in napisov
-// po celotni aplikaciji, dodaj gumb za to opcijo.«): the button Aa (in the button column of Zemljevid and Slovenija 3D under
-// the gear, in the strip on top of the other views) and the first part of Nastavitve make the whole interface 80–200 %.
+// po celotni aplikaciji, dodaj gumb za to opcijo.«): the button Aa (an ordinary one of the button column of Zemljevid and Slovenija 3D,
+// in the strip on top of the other views) and the first part of Nastavitve make the whole interface 80–200 %.
 //
 // How: CSS `zoom` on <html>, because every font, gap and width of the app and of 170 mods is in px. So all that anybody ever
 // puts on the page grows without knowing about it. Two things are set back by 1/k (shell.css, "Velikost"): the map

@@ -75,7 +75,7 @@ export class Terrain {
 
   // ------------------------------------------------------------------ one patch
   _build(e0, n0, S) {
-    const k = Math.max(0, Math.min(5, Math.floor(Math.log2(S / SEG))));     // tile level with the right spacing
+    const k = this._level(S);     // tile level with the right spacing
     const T = TILE(k), sp = 2 ** k, tx = Math.floor(e0 / T), ty = Math.floor(n0 / T);
     const t = this.tiles.get(k, tx, ty);
     if (t.state === "missing") return "missing";
@@ -168,9 +168,11 @@ export class Terrain {
     return p;
   }
 
+  _level(S) { return Math.max(0, Math.min(this.tiles.coarsest ?? 5, Math.floor(Math.log2(S / SEG)))); }       // the tile level with the right spacing
+
   // is there terrain for patches of size S here? (the four halves of a patch always lie in one tile)
   _finer(e0, n0, S) {
-    const k = Math.max(0, Math.min(5, Math.floor(Math.log2(S / SEG)))), T = TILE(k);
+    const k = this._level(S), T = TILE(k);
     return this.tiles.has(k, Math.floor(e0 / T), Math.floor(n0 / T));
   }
 
@@ -200,7 +202,7 @@ export class Terrain {
     }
     this._buildMs = est;
     for (; i < list.length; i++) {                                 // no time left: only ask for the tiles
-      const p = list[i], k = Math.max(0, Math.min(5, Math.floor(Math.log2(p.S / SEG)))), T = TILE(k);
+      const p = list[i], k = this._level(p.S), T = TILE(k);
       const gone = this.tiles.get(k, Math.floor(p.e0 / T), Math.floor(p.n0 / T)).state === "missing";
       if (gone && p.old) p.old = false; else if (gone) p.state = "missing";
       else waiting++;
@@ -458,7 +460,7 @@ export class Terrain {
     const drop = new Set(keys);
     for (const [key, p] of this.patches) {
       const [S, e0, n0] = key.split("/").map(Number);
-      const k = Math.max(0, Math.min(5, Math.floor(Math.log2(S / SEG)))), T = TILE(k);
+      const k = this._level(S), T = TILE(k);
       if (!drop.has(`${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`)) continue;
       if (p.mesh) { this.group.remove(p.mesh); p.mesh.geometry.dispose(); this.imagery.forget(p.mesh.userData); }
       this.patches.delete(key);
@@ -484,7 +486,7 @@ export class Terrain {
     for (const [key, p] of this.patches) {
       if (!p.mesh) continue;
       const [S, e0, n0] = key.split("/").map(Number);
-      const k = Math.max(0, Math.min(5, Math.floor(Math.log2(S / SEG)))), T = TILE(k);
+      const k = this._level(S), T = TILE(k);
       if (bbox && (e0 > bbox[2] || e0 + S < bbox[0] || n0 > bbox[3] || n0 + S < bbox[1])) continue;
       const tile = `${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`;
       if (want.has(tile)) { if (!(this._reform(p) instanceof Mesh)) continue; p.old = false; }

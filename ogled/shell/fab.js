@@ -14,8 +14,9 @@
 // 2026, shared/modplaces.js). Nastavitve → Gumbi na zaslonu puts it here, marked MOD:
 //   settings.fab[viewId].mods  = [ids] of the mods' buttons the user switched on
 //   settings.fab[viewId].asked = [ids] of the app's own buttons shown once because a mod's tool stands in their window (need)
-// Aa under the gear (uisize.js: the size of the text and of the whole interface) is always there, also when the column is folded; only a new user's first
-// look (firststate.js) is without it, until the usual buttons are asked for: there the size is in Nastavitve.
+// Aa (uisize.js: the size of the text and of the whole interface) is a button like every other, the first of the list: hidden, moved and folded with them
+// (user 27. 12. 2026: »ni bolj pomemben od nastavitev, navaden toggable gumb je«). The size is in Nastavitve too.
+// On a phone (phone.js) the buttons are 48 px at 100 % and the column stays at the right edge: no grip, no saved place.
 // Look (see-through, blur, neon underglow) comes from the CSS variables of look.js.
 //
 // Contract:
@@ -36,14 +37,15 @@
 
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
-import { untouched } from "./firststate.js";
-import { boxOf, pointOf, scale, sizeButton } from "./uisize.js";
+import { boxOf, pointOf, sizeButton } from "./uisize.js";
+import { isPhone, onPhone } from "./phone.js";
 
 export const scaleOf = (s) => Math.max(50, Math.min(300, Math.round(+(s?.ui?.buttonScale ?? s?.map?.buttonScale ?? 100) || 100)));
 // the short name for the settings list: "Sloji (L)" -> "Sloji", "Jame: seznam 3D jam …" -> "Jame"
 export const plainLabel = (label) => String(label || "").split(": ")[0].replace(/\s*\([^)]*\)\s*$/, "");
 
 export const VIEWS_ID = "views";
+export const SIZE_ID = "textsize";
 
 export function prefsOf(settings, viewId, ids, legacy = null, shown = [], mods = []) {
   const saved = settings?.fab?.[viewId];
@@ -67,7 +69,7 @@ export function prefsOf(settings, viewId, ids, legacy = null, shown = [], mods =
 
 export function createFab({ viewId, host, state, t, buttons, onSettings, legacy = null, shown = [], onMod = null, onGone = null }) {
   const T = (k) => t(`ui.${k}`);
-  const list = [...buttons];
+  const list = [{ id: SIZE_ID, text: "Aa", label: T("size_title"), make: () => sizeButton({ state, t, cls: "fab" }) }, ...buttons];
   const els = new Map();
   const el = h("div", { class: "fab-col", dataset: { fab: viewId } });
   const settings = () => state.get("settings");
@@ -76,9 +78,10 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
 
   function makeButton(b) {
     const label = b.label;
-    const btn = h("button", { type: "button", class: "fab", id: b.elId || `fab-${viewId}-${b.id}`, title: label, "aria-label": label,
+    const btn = b.make?.() || h("button", { type: "button", class: "fab", id: b.elId || `fab-${viewId}-${b.id}`, title: label, "aria-label": label,
       dataset: { fabBtn: b.id }, onclick: (e) => b.onClick?.(e) });
-    btn.append(b.icon ? icon(b.icon) : h("span", { class: "fab-emoji" }, b.text || "•"), b.mod ? h("i", { class: "fab-mod", "aria-hidden": "true" }, "MOD") : "");
+    if (b.make) { btn.id = `fab-${viewId}-${b.id}`; btn.dataset.fabBtn = b.id; }
+    else btn.append(b.icon ? icon(b.icon) : h("span", { class: "fab-emoji" }, b.text || "•"), b.mod ? h("i", { class: "fab-mod", "aria-hidden": "true" }, "MOD") : "");
     els.set(b.id, btn);
     return btn;
   }
@@ -89,7 +92,6 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
   const fold = h("button", { type: "button", class: "fab fab-fold", onclick: () => setPrefs({ folded: !prefs().folded }) });
   const gear = h("button", { type: "button", class: "fab fab-gear", id: `fab-${viewId}-settings`, title: T("settings"), "aria-label": T("settings"),
     onclick: () => onSettings?.() }, icon("settings"));
-  const size = sizeButton({ state, t, cls: "fab fab-size" });
   const views = h("button", { type: "button", class: "fab fab-views", id: `fab-${viewId}-views`, title: T("views_btn"), "aria-label": T("views_btn"),
     onclick: () => { const ui = settings().ui || {}; state.setSetting("ui", { ...ui, pillHidden: !ui.pillHidden }); } }, icon("views"));
 
@@ -105,8 +107,8 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
 
   function render() {
     const p = prefs(), s = settings();
-    const k = scaleOf(s) / 100;
-    for (const x of [el, host]) x.style?.setProperty?.("--fab-size", `${Math.round(Math.max(30, 42 * k))}px`);      // host: the panels keep clear of the column
+    const k = scaleOf(s) / 100, one = isPhone() ? 48 : 42;
+    for (const x of [el, host]) x.style?.setProperty?.("--fab-size", `${Math.round(Math.max(30, one * k))}px`);      // host: the panels keep clear of the column
     el.style.setProperty("--fab-icon", `${Math.round(20 * k)}px`);
     el.style.setProperty("--fab-gap", `${Math.round(8 * Math.min(k, 1.5))}px`);
     el.classList.toggle("folded", p.folded);
@@ -116,7 +118,6 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
     fold.setAttribute("aria-expanded", String(!p.folded));
     views.classList.toggle("on", !s.ui?.pillHidden);
     const parts = p.folded ? [grip, fold] : [grip, fold, gear];
-    if (!untouched(s, viewId)) parts.push(size);
     if (!p.folded) {
       if (!p.hidden.includes(VIEWS_ID)) parts.push(views);
       for (const id of p.order) if (!p.hidden.includes(id) && els.has(id)) parts.push(els.get(id));
@@ -128,14 +129,14 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
 
   // ---- place: right top by default, else the saved fractions of the view; always inside the view
   function setXY(x, y) {
-    const w = boxOf(host), low = scale() === 1 ? 60 : 190;       // with larger text Aa stays in sight too
+    const w = boxOf(host);
     el.style.left = `${Math.round(Math.min(Math.max(4, x), Math.max(4, w.width - el.offsetWidth - 4)))}px`;
-    el.style.top = `${Math.round(Math.min(Math.max(4, y), Math.max(4, w.height - low)))}px`;
+    el.style.top = `${Math.round(Math.min(Math.max(4, y), Math.max(4, w.height - 60)))}px`;
     el.style.right = "auto";
   }
   function place() {
     if (el.classList.contains("dragging") || !el.isConnected) return;
-    const p = prefs().pos, w = boxOf(host);
+    const p = isPhone() ? null : prefs().pos, w = boxOf(host);
     if (p && w.width) setXY(p.x * Math.max(1, w.width - el.offsetWidth), p.y * w.height);
     else { el.style.left = ""; el.style.top = ""; el.style.right = ""; }
     el.style.maxHeight = `${Math.max(120, (w.height || 600) - el.offsetTop - 40)}px`;
@@ -173,6 +174,7 @@ export function createFab({ viewId, host, state, t, buttons, onSettings, legacy 
   grip.addEventListener("pointercancel", end);
   new ResizeObserver(() => place()).observe(host);
   state.subscribe("settings", () => render());
+  onPhone(() => render());
 
   const fab = {
     el, render, resetPos, setPrefs,

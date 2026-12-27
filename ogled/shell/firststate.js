@@ -6,11 +6,14 @@
 //   FIRST                           {base, overlays, poi, settings, view: {center, zoom}}
 //   seedFirst(state, api) -> Promise<bool>   true: this is a new user and the first look was set (saved with the next save of the state)
 //   showBasic(state)                the basic buttons in the usual column on the right, in the usual size, and the row of views
-//   untouched(settings, viewId) -> bool   the column of "map" or "3d" is still as the first look put it: only the grip, the fold arrow and the gear
+//   fitPhone(state)                 on a phone the untouched first look gives way to the basic buttons at the edge (three big ones in the middle cover its map)
 //   guideWaits(state)               the guide was not finished or skipped yet
 
-export const MAP_BASIC = ["layers", "poi", "legend", "search", "draw", "locate", "mods", "zoomin", "zoomout"];
-export const BASIC_3D = ["search", "layers", "poi", "legend", "panel", "mods", "overview"];
+import { LOOK_DEFAULTS } from "./look.js";
+import { isPhone } from "./phone.js";
+
+export const MAP_BASIC = ["textsize", "layers", "poi", "legend", "search", "draw", "locate", "mods", "zoomin", "zoomout"];
+export const BASIC_3D = ["textsize", "search", "layers", "poi", "legend", "panel", "mods", "overview"];
 const FIRST_POS = { x: 0.5408, y: 0.3627 };
 const VIEW = "/api/store/map/view";
 
@@ -57,9 +60,17 @@ export function showBasic(state) {
   state.setSetting("ui", ui);
 }
 
-export function untouched(s, viewId) {
-  const c = s.fab?.[viewId], basic = { map: MAP_BASIC, "3d": BASIC_3D }[viewId];
-  return !!basic && c?.pos?.x === FIRST_POS.x && c.pos.y === FIRST_POS.y && basic.every((id) => c.hidden?.includes(id));
+const NOT_ON_PHONE = ["views", "textsize", "zoomin", "zoomout"];      // the row of views stays, two fingers zoom, Aa is in Nastavitve
+
+export function fitPhone(state) {
+  const s = state.get("settings"), pos = s.fab?.map?.pos;
+  if (!isPhone() || s.ui?.buttonScale !== FIRST.settings.ui.buttonScale || pos?.x !== FIRST_POS.x || pos?.y !== FIRST_POS.y) return;
+  showBasic(state);
+  const fab = { ...state.get("settings").fab };
+  for (const view of ["map", "3d"]) if (fab[view]) fab[view] = { ...fab[view], hidden: [...fab[view].hidden, ...NOT_ON_PHONE.filter((id) => view === "map" || !id.startsWith("zoom"))] };
+  state.setSetting("fab", fab);
+  const ui = state.get("settings").ui, { btnOpacity, panelOpacity } = LOOK_DEFAULTS;
+  state.setSetting("ui", { ...ui, look: { ...ui.look, btnOpacity, panelOpacity } });      // small buttons on a bright map are not read through
 }
 
 export const guideWaits = (state) => state.get("settings").guide?.done === false;

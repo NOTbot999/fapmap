@@ -4,16 +4,18 @@
 // Contract:
 //   openTour({state, t}) -> the card (an open one is used again)      closeTour()      also from Nastavitve → Navodila (uisettings.js)
 //   STEPS: [{id, target?: a CSS selector that gets a ring, act?: (state) -> void, done?: (state) -> bool, only?: () -> bool}]
-//     texts: guide.<id>.title, guide.<id>.text, and guide.<id>.act, guide.<id>.acted for a step with a button
+//     texts: guide.<id>.title, guide.<id>.text, and guide.<id>.act, guide.<id>.acted for a step with a button; title_phone, text_phone: said on a phone (phone.js)
 import { h, clear } from "./dom.js";
+import { has } from "../shared/texts.js";
 import { showBasic } from "./firststate.js";
+import { isPhone } from "./phone.js";
 import { openGuide, redrawUiSettings } from "./uisettings.js";
 
 const seen = (sel) => [...document.querySelectorAll(sel)].find((el) => el.getClientRects().length) || null;
 export const STEPS = [
   { id: "hello" },
   { id: "gear", target: ".fab-gear" },
-  { id: "basic", target: ".fab-col", act: showBasic, done: (s) => { const x = s.get("settings"); return !x.ui?.pillHidden && !x.fab?.map?.hidden?.includes("layers"); } },
+  { id: "basic", target: ".fab-col", only: () => !isPhone(), act: showBasic, done: (s) => { const x = s.get("settings"); return !x.ui?.pillHidden && !x.fab?.map?.hidden?.includes("layers"); } },
   { id: "views", target: "#topbar .view-pill" },
   { id: "franc", target: ".fr-root", only: () => !!seen(".fr-root") },
   { id: "data" },
@@ -44,8 +46,9 @@ export function openTour({ state, t }) {
   }
   function paint(focus = true) {
     const s = steps[i], last = i === steps.length - 1;
-    title.textContent = T(`${s.id}.title`);
-    text.textContent = T(`${s.id}.text`);
+    const say = (k) => T(isPhone() && has(`guide.${s.id}.${k}_phone`) ? `${s.id}.${k}_phone` : `${s.id}.${k}`);
+    title.textContent = say("title");
+    text.textContent = say("text");
     at.textContent = T("at", { n: i + 1, of: steps.length });
     prev.hidden = !i;
     skip.hidden = last;

@@ -52,6 +52,7 @@
 
 import { modLink } from "../shared/modlink.js";
 import { h, clear } from "../shell/dom.js";
+import { isPhone } from "../shell/phone.js";
 import { dependsOn, loadExtensions, needsReload } from "../shared/extensions.js";
 import { follow, loseWork, switchMod } from "../shared/modswitch.js";
 import { firstLine, isSet, membersOf, stopsWith } from "../shared/modsets.js";
@@ -562,7 +563,7 @@ function paintSide(counts, names) {
     if (vals.length < 2 && !on.size) continue;              // nothing to choose from
     const all = S.moreOf.has(g), shown = all ? vals : vals.filter(([v], i) => i < MORE || on.has(v));
     const set = (list) => { S.picks[g] = new Set(list); paintList(); };
-    ui.side.append(h("details", { class: "l-facet", dataset: { group: g }, open: (first ? !["licence", "downloads", "date"].includes(g) : !shut.has(g)) || null },
+    ui.side.append(h("details", { class: "l-facet", dataset: { group: g }, open: (first ? !isPhone() && !["licence", "downloads", "date"].includes(g) : !shut.has(g)) || null },
       h("summary", {}, t(`find.group.${g}`), on.size ? h("span", { class: "l-badge up" }, String(on.size)) : null),
       h("div", { class: "l-facet-all" }, h("button", { type: "button", dataset: { facet: `${g}:*` }, onclick: () => set(vals.map(([v]) => v)) }, t("find.all")),
         h("button", { type: "button", dataset: { facet: `${g}:-` }, title: t("find.nothing_title"), onclick: () => set([]) }, t("find.nothing"))),

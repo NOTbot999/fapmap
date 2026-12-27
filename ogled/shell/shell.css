@@ -571,11 +571,10 @@ html.ui-sized .view-pill { flex-wrap: wrap; justify-content: center; border-radi
 html.ui-sized body.pill-float #topbar { left: 0; right: 0; width: max-content; margin: 0 auto; transform: none; }       /* the whole width counts, not a half */
 html.ui-sized body.pill-float:not(.pill-off) { --pill-space: var(--pill-h, 50px); }
 @media (max-width: 1240px) { html.ui-sized .brand { display: none; } }
-/* the button column scrolls when it is higher than the view: with a bar to see it, and Aa always on top */
+/* the button column scrolls when it is higher than the view: with a bar to see it */
 html.ui-sized .fab-col { scrollbar-width: thin; overflow-x: hidden; }
-html.ui-sized .fab-size { position: sticky; top: 0; z-index: 2; background: rgb(var(--look-btn-rgb, 22 30 42)) !important; }
 html.ui-sized .fw-win:not(.fw-placed, .shared-menu, .ui-panel, .m-panel) { overflow: auto; }       /* windows.js fitIn ends it at the edge */
-html.ui-sized .modi-win:not(.fw-placed) { left: auto; right: calc(var(--fab-size, 42px) + 22px); width: 372px; max-width: calc(100% - var(--fab-size, 42px) - 34px); }      /* never over Aa, as on a phone */
+html.ui-sized .modi-win:not(.fw-placed) { left: auto; right: calc(var(--fab-size, 42px) + 22px); width: 372px; max-width: calc(100% - var(--fab-size, 42px) - 34px); }      /* never over the buttons, as on a phone */
 html.ui-sized .t3-toast { z-index: 5; }                               /* over the line of help, which is wider now */
 html.ui-sized .m-ctx { max-height: calc(100% - 4px); overflow-y: auto; }
 html.ui-sized .mk-pic[style*="vh"] { max-height: 46vh; }             /* a height written on the element itself */
