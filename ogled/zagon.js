@@ -30,4 +30,6 @@
   // not hold up the points and the terrain
   const wide = setInterval(() => { if (window.__fapNet) { window.__fapNet.max = 48; clearInterval(wide); } }, 20);
   document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/shell/shell.js" }));
+  // the counter of visits (make_site.py counter; without it there is no window.umami) takes for present who was heard of in the last 5 minutes; the map is one page for an hour
+  setInterval(() => { if (!document.hidden) window.umami?.track("na zemljevidu"); }, 240000);
 })();

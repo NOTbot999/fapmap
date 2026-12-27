@@ -22,6 +22,8 @@ a { color: var(--accent); }
 main { padding-block: 32px 64px; } .ozko > * { max-width: 760px; }
 .vodilo { font-size: 1.2rem; color: var(--muted); max-width: 56ch; margin: 0 0 24px; }
 .drobno { font-size: .9rem; color: var(--muted); }
+.obiski { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.povezava { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; } .povezava:disabled { color: inherit; text-decoration: none; cursor: default; }
 .uvod { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; }
 .film { position: relative; } .izrez { position: relative; aspect-ratio: 93/62; background: var(--frame); } .izrez > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .izrez video { opacity: 0; transition: opacity .4s; } .izrez video.tece { opacity: 1; }

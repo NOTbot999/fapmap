@@ -1,5 +1,5 @@
-import { framed } from "./modframe.js?v=0c31916dd1";
-import { VRSTE } from "./vrste.js?v=0c31916dd1";
+import { framed } from "./modframe.js?v=7c24b1a9de";
+import { VRSTE } from "./vrste.js?v=7c24b1a9de";
 const doc = await (await fetch("modi.json", { cache: "no-cache" })).json(), mods = doc.mods, by = new Map(mods.map((m) => [m.id, m]));
 const best = { layer: "sloj-gurs-orthophoto", point: "tocke-castle", tool: "casovni-stroj", object: "predmet-kozolec", terrain: "teren-4m", pack: "paket-narava" };
 for (const [k, name, what] of VRSTE) {
