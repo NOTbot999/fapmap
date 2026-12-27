@@ -1,0 +1,49 @@
+<!doctype html><html lang="sl" data-repo="NOTbot999/fapmap"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vodič po modih – FAP MAP</title><meta name="description" content="Zemljevid in 3D teren Slovenije z modi, brezplačno za Windows."><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="stran.css?v=993185c85f"></head><body>
+<a class="skoci" href="#vsebina">Na vsebino</a>
+<header class="glava">
+  <a class="znak" href="index.html"><img src="logotip.webp" width="45" height="56" alt="">FAP MAP</a>
+  <nav aria-label="Strani">
+    <a href="prenos.html">Prenos</a>
+    <a href="modi.html">Modi</a>
+    <a href="vodic-modov.html" aria-current="page">Vodič po modih</a>
+    <a href="splet.html">V brskalniku</a>
+    <a href="videi.html">Videi</a>
+    <a href="vodic.html">Vodič</a>
+    <a href="pomoc.html">Pomoč</a>
+  </nav>
+</header>
+
+<main id="vsebina">
+<h1>Vodič po modih</h1>
+<p class="vodilo">Kaj posamezen mod dela, kje ga najdeš, kako ga uporabiš in kaj potrebuje.</p>
+<p class="skoki"><a href="#prvi">Najpomembnejši</a><a href="#zbirke">Zbirke</a><a href="#vsi">Vsi modi</a></p>
+<h2>Kako dodaš mod</h2>
+<ol class="koraki">
+  <li>V aplikaciji odpri 🧩 Modi.</li>
+  <li>V 🌐 Repozitoriju poišči mod in klikni »Naroči« ali »Dodaj«.</li>
+  <li>Odpri ga na mestu, ki piše pri modu. Orodja iz modov imajo oznako 🧩 MOD.</li>
+</ol>
+<p class="drobno">Mod vklopiš ali izklopiš v 📦 Moji modi. Slika karte pod modi pride z interneta, ko kraj odpreš prvič; to velja tudi za mode, ki sami delajo brez njega.</p>
+<h2 id="prvi">Najpomembnejši modi</h2>
+<div id="glavni" class="lekcije"></div>
+<h2 id="zbirke">Zbirke</h2>
+<p>Zbirka združi mode za isto temo. Dodaš jo z enim klikom, vsak mod pa dela tudi sam.</p>
+<ul id="paketi" class="paketi"></ul>
+<h2 id="vsi">Vsi modi</h2>
+<div class="iskalnik">
+  <label for="isci">Išči po imenu ali opisu</label>
+  <input id="isci" type="search" autocomplete="off" placeholder="npr. sonce, vlak, igra">
+  <div id="filtri" class="filtri" role="group" aria-label="Vrsta moda"></div>
+</div>
+<p id="koliko" class="drobno" role="status"></p>
+<ul id="modi" class="vrstice"></ul>
+<p class="gumbi"><button id="vec" class="gumb tih" type="button" hidden>Pokaži več</button></p>
+<noscript><p>Vodič potrebuje JavaScript.</p></noscript>
+</main>
+<footer class="noga">
+  <p>Podatki: Geodetska uprava RS (CC BY 4.0), ARSO, © sodelavci OpenStreetMap (ODbL). Celoten seznam virov je v aplikaciji pod gumbom »i«.</p>
+  <p><a href="index.html#nastanek">Kako je nastal FAP MAP</a></p>
+  <p>Stran ne uporablja piškotkov in ne šteje obiskov. Video se naloži z YouTuba šele, ko ga predvajaš.</p>
+</footer>
+
+<script type="module" src="vodic-modov.js?v=993185c85f"></script></body></html>

@@ -1,6 +1,6 @@
-import { framed } from "./modframe.js";
-import { VRSTE } from "./vrste.js";
-const doc = await (await fetch("modi.json")).json(), mods = doc.mods, by = new Map(mods.map((m) => [m.id, m]));
+import { framed } from "./modframe.js?v=993185c85f";
+import { VRSTE } from "./vrste.js?v=993185c85f";
+const doc = await (await fetch("modi.json", { cache: "no-cache" })).json(), mods = doc.mods, by = new Map(mods.map((m) => [m.id, m]));
 const best = { layer: "sloj-gurs-orthophoto", point: "tocke-castle", tool: "casovni-stroj", object: "predmet-kozolec", terrain: "teren-4m", pack: "paket-narava" };
 for (const [k, name, what] of VRSTE) {
   const all = mods.filter((m) => m.kind === k), m = by.get(best[k]) || all.find((x) => x.picture) || all[0];
