@@ -1,0 +1,221 @@
+// The game »Nariši Slovenijo«: rounds on the sheet of the mod (../map/paper.js), measured by its model (../map/model.js). One code for the app (../map/tool.js opens it) and for the
+// site (site/igra/index.html). Nothing is kept and nothing is sent: a game lives as long as the page does.
+//
+// Contract:
+//   const G = await mount(el, {data (address of podatki.json), close() (a button ✕, optional), both (true: in every round the player may choose where the help stands, for trying it out)});
+//   G.state() -> what is on the screen (never an answer);   G.drop()
+// The answer of a round is read from the data only when the round is over (P.truth in runde.js). A game is {v, game, data, seed, level, points, rounds: [{task, key, strokes, tips, ms, hit,
+// cover, mark, off, points}]}: enough for a server to count it again (recount in runde.js), docs/NACRT_LESTVICA.md.
+import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=6bba9041bf";
+import { joined, kindOf, length, pairs } from "../map/model.js?v=6bba9041bf";
+import { LEVELS, ROUNDS, TIPS, aids, open, plan, small, wayOf, worth } from "./runde.js?v=6bba9041bf";
+import { LICENCES, T } from "./besede.js?v=6bba9041bf";
+
+const GAME = "1.1", STROKES = 60, KINDS = ["reka", "meja", "mesto", "gore", "obcina"], PEN = { jezero: "reka", breg: "reka", vrh: "gore" }, pen = (key) => { const k = key.split(":")[0]; return PEN[k] || k; };
+const newSeed = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join("");
+const num = (v, d = 0) => new Intl.NumberFormat("sl-SI", { maximumFractionDigits: d, minimumFractionDigits: d }).format(v), km = (m) => num(m / 1000, m < 9950 ? 1 : 0);
+const svg = (tag, props, ...kids) => { const el = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) el.setAttribute(k, v); el.append(...kids); return el; };
+
+
+// a felt-tip pen that lies on the sheet, its point to the left at (x, y)
+const felt = (x, y) => svg("g", { transform: `translate(${x} ${y})`, class: "ns-felt" }, svg("path", { d: "M0 0 L16 -7 V7 Z", class: "ns-tip" }), svg("path", { d: "M16 -10 h10 v20 h-10 Z", class: "ns-neck" }), svg("path", { d: "M26 -14 h118 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 h-118 Z", class: "ns-body" }), svg("path", { d: "M52 -14 h12 v28 h-12 Z", class: "ns-band" }));
+const SAMPLE = {
+  reka: ["M8 40 C40 12 62 62 98 38 S150 16 190 36 S262 58 300 32", 300, 32], meja: ["M8 34 L40 22 L66 40 L104 26 L138 42 L176 24 L214 36 L236 32", 236, 32], mesto: ["", 180, 32], gore: ["M8 48 L42 14 L66 40 L92 20 L124 48 L160 16 L196 48 L262 32", 262, 32], obcina: ["M204 32 C196 8 150 14 118 12 C76 8 20 10 16 32 C12 56 64 52 104 54 C150 58 210 56 204 32", 204, 32],
+};
+function legend() {
+  return h("ul", { class: "ns-pens", "aria-label": T("legend") }, ...KINDS.map((k) => {
+    const [d, x, y] = SAMPLE[k], pic = svg("svg", { viewBox: "0 0 460 64", "aria-hidden": "true" });
+    if (d) pic.append(svg("path", { d, class: "ns-stroke" })); else for (const cx of [26, 84, 142]) pic.append(svg("circle", { cx, cy: 32, r: 9, class: "ns-spot" }));
+    pic.append(felt(x, y));
+    return h("li", { "data-pen": k }, pic, h("span", {}, T(`l_${k}`)));
+  }));
+}
+
+export async function mount(root, { data, close = null, both = false }) {
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let P = null, G = null, phase = "", ask = null, seen = null, A = null, last = null, since = 0, shown = 1, frame = 0, live = true, screen = "home", chosen = "lahka", sure = "", way = "list", picked = null, big = false, recent = [], ratedAt = 0;
+  root.classList.add("ns");
+  const top = h("header", { class: "ns-top" }), page = h("div", { class: "ns-page" }), task = h("section", { class: "ns-task" }), side = h("section", { class: "ns-help" }), act = h("section", { class: "ns-act" }), desk = h("div", { class: "ns-desk" }), play = h("div", { class: "ns-play", hidden: true }, task, desk, side, act), said = h("p", { class: "ns-said", role: "status" });
+  desk.append(said); root.replaceChildren(top, play, page);
+  let hush = 0; const say = (text = "") => { said.textContent = text; said.hidden = !text; clearTimeout(hush); if (text) hush = setTimeout(() => say(), 5000); };
+  const button = (text, onclick, cls = "") => h("button", { type: "button", class: `ns-btn ${cls}`, onclick }, text);
+  const paper = createPaper({ parent: desk, button: "ns-small", words: { sheet: T("sheet"), in: T("in"), out: T("out"), whole: T("whole") }, room, onUndo: () => undo(), onStroke(points) {
+    if (phase !== "draw") return;
+    if (G.open.strokes.length >= STROKES) { say(T("many")); paper.paint(); return; }
+    if (kindOf(keyLike()) === "point") G.open.strokes = [small(points)]; else G.open.strokes.push(small(points));
+    say(); buttons(); paper.paint();
+  } });
+  const fade = h("input", { type: "range", min: 10, max: 100, step: 5, value: 60, oninput: () => paper.paint() });
+  const card = h("button", { type: "button", class: "ns-map", onclick: () => enlarge(!big) }), map = createPaper({ parent: card, still: true, words: { sheet: T("map") }, room: () => ({ left: 5, right: 5, top: 5, low: 5 }) });
+  const keyLike = () => (P.kind(G.open.task) === "meja" && !whole() ? "meja:x" : P.kind(G.open.task) === "meja" ? "meja" : `${P.kind(G.open.task)}:x`), whole = () => P.tasks.find((t) => t.id === G.open.task).whole;
+
+  // ------------------------------------------------------------ the pages around the game
+  function show(name) { screen = name; play.hidden = name !== "play"; page.hidden = name === "play"; root.dataset.screen = name; if (name === "play") paper.show(); else { paper.hide(); map.hide(); } say(); sure = ""; }
+  function head() {
+    const done = G && screen === "play" ? G.rounds : [], now = done.length - (phase === "draw" ? 0 : 1), bars = h("div", { class: "ns-strip", role: "img", "aria-label": G ? T("round", { n: now + 1, m: ROUNDS }) : "" });
+    if (screen === "play") for (let i = 0; i < ROUNDS; i++) bars.append(h("i", { "data-pen": done[i] ? pen(done[i].key) : null, class: [i === now ? "now" : "", i && wayOf(i) !== wayOf(i - 1) ? "turn" : ""].join(" ").trim() || null, style: `--m:${done[i]?.mark ?? 0}%` }));
+    top.replaceChildren(h("button", { type: "button", class: "ns-name", onclick: () => (G?.rounds.length >= ROUNDS ? end() : home()) }, T("title")), bars, screen === "play" ? h("b", { class: "ns-total" }, T("total", { n: num(G.points) })) : "", close ? h("button", { type: "button", class: "ns-x", title: T("close"), "aria-label": T("close"), onclick: () => close() }, "✕") : "");
+    top.classList.toggle("quiet", screen !== "play");
+  }
+
+  function home() {
+    if (G && G.rounds.length >= ROUNDS) G = null;
+    const old = G;
+    if (old) chosen = old.level;
+    if (old?.open && screen === "play") old.open.ms += Date.now() - since;
+    phase = ""; show("home"); head();
+    const pick = h("fieldset", { class: "ns-levels" }, h("legend", {}, T("level")), ...Object.keys(LEVELS).map((k) => h("label", {}, h("input", { type: "radio", name: "ns-level", value: k, checked: k === chosen, onchange: () => { chosen = k; } }), h("b", {}, T(k)), h("small", {}, T(`${k}_say`)))));
+    const fresh = button(T(old ? "start_new" : "start"), () => { if (old && sure !== "new") { sure = "new"; fresh.textContent = T("sure_new"); return; } begin(); }, old ? "quiet" : "main");
+    page.replaceChildren(h("div", { class: "ns-hero" }, h("div", { class: "ns-hello" }, h("h1", {}, T("title")), h("p", { class: "ns-lead" }, T("lead", { n: ROUNDS })),
+      old ? h("p", {}, T("go_on_say", { n: old.rounds.length + 1, m: ROUNDS, p: num(old.points) })) : null, old ? h("div", { class: "ns-row" }, button(T("go_on"), () => round(), "main")) : null,
+      pick, h("div", { class: "ns-row" }, fresh)), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=6bba9041bf", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
+    page.scrollTop = 0;
+  }
+
+  // ------------------------------------------------------------ a round
+  function begin() {
+    const seed = newSeed(), ids = plan(P, { seed, level: chosen, recent });
+    recent = [...ids].reverse().concat(recent).slice(0, 60);          // the next game of this visit asks other things
+    G = { v: 1, game: GAME, data: P.id, seed, level: chosen, points: 0, rounds: [], plan: ids, open: null };
+    round();
+  }
+  function round() {
+    const i = G.rounds.length, id = G.plan[i];
+    if (G.open?.task !== id) G.open = { task: id, strokes: [], tips: 0, ms: 0 };
+    ask = P.ask(id); A = aids(P, id, { seed: G.seed, round: i, level: G.level, later: G.plan.slice(i + 1) }); seen = null; phase = "draw"; since = Date.now(); last = null; way = picked || wayOf(i); big = false;
+    show("play"); head();
+    const kind = P.kind(id), point = kindOf(keyLike()) === "point", line = kindOf(keyLike()) === "line" || whole(), s = styleOf(kind);
+    play.dataset.pen = pen(kind); play.classList.remove("seen");
+    const choice = (w) => h("button", { type: "button", "aria-pressed": String(way === w), onclick: () => { picked = way = w; choose.replaceChildren(choice("list"), choice("karta")); help(); paper.refit(); paper.paint(); } }, T(`way_${w}`)), choose = h("div", { class: "ns-choose", role: "group", "aria-label": T("way") });
+    if (both) choose.append(choice("list"), choice("karta"));
+    task.replaceChildren(h("p", { class: "ns-kind" }, svg("svg", { viewBox: "-3 -16 156 32", "aria-hidden": "true" }, felt(0, 0)), T(`k_${kind}`)), h("h2", { tabindex: "-1" }, ask.name), h("p", { class: "ns-ask" }, ask.say), h("p", { class: "ns-how" }, T(point ? "how_dot" : line ? "how_line" : "how_ring")), i < 2 && matchMedia("(pointer: coarse)").matches ? h("p", { class: "ns-two" }, T("two")) : "", both ? choose : "");
+    paper.pen = { on: true, dot: point, colour: s.colour, dash: s.dash || [] };
+    buttons(); help(); paper.look(A.box); paper.draw(sheet); task.querySelector("h2").focus({ preventScroll: true });
+  }
+  // where the help stands: on the sheet itself, see-through, or on a small second map from which the place is carried over by eye
+  function help() {
+    play.dataset.way = way; side.hidden = phase !== "draw";
+    if (phase !== "draw") { map.hide(); return; }
+    if (way === "list") { map.hide(); side.replaceChildren(h("label", { class: "ns-fade" }, T("fade"), fade)); return; }
+    const box = A.box || FRAME;
+    card.style.setProperty("--shape", (box[2] - box[0]) / (box[3] - box[1])); side.replaceChildren(h("p", { class: "ns-carry" }, T("carry")), card);
+    map.show(); map.look(A.box); map.draw((g) => { const names = card.clientWidth > 210; aid(g, 1, names); tipsOn(g, names); }); enlarge(big);
+  }
+  function enlarge(on) { big = on; card.classList.toggle("big", on); card.setAttribute("aria-expanded", String(on)); card.setAttribute("aria-label", T(on ? "map_small" : "map_big")); paper.refit(); }
+  // on a phone the small map lies over the sheet's upper margin: the sheet moves below it when there is place for both
+  function room() {
+    const free = { left: 10, right: 10, top: 10, low: 10 };
+    if (phase !== "draw" || way !== "karta" || side.hidden) return free;
+    const c = card.getBoundingClientRect(), d = desk.getBoundingClientRect(), box = A.box || FRAME, high = ((d.width - 20) * (box[3] - box[1])) / (box[2] - box[0]), under = c.bottom - d.top + 8;
+    if (c.width && c.right > d.left + 1 && c.top < d.bottom && d.height - under - 10 > high * 0.8) free.top = under;
+    return free;
+  }
+  function undo() { if (phase !== "draw" || !G.open.strokes.length) return; G.open.strokes.pop(); buttons(); paper.paint(); }
+  function tip() { if (phase !== "draw" || G.open.tips >= TIPS.length) return; G.open.tips++; buttons(); if (way === "karta" && card.clientWidth < 210) enlarge(true); map.paint(); paper.paint(); }
+  const tips = () => Array.from({ length: G.open.tips }, (_, i) => P.tip(G.open.task, i));
+  function buttons() {
+    if (phase !== "draw") return;
+    const n = G.open.strokes.length, t = G.open.tips, held = act.contains(document.activeElement) ? document.activeElement : null, stay = held?.matches(":focus-visible") && held.dataset.do; sure = "";
+    const skip = button(T("skip"), () => { if (sure !== "skip") { sure = "skip"; skip.textContent = T("skip_sure"); return; } rate(true); }, "quiet");
+    act.replaceChildren(h("div", { class: "ns-row" }, button(T("rate"), () => rate(), "main"), skip), h("div", { class: "ns-row" }, h("button", { type: "button", class: "ns-btn quiet", "data-do": "undo", disabled: !n, onclick: undo }, T("undo")),
+      kindOf(keyLike()) === "point" ? null : h("button", { type: "button", class: "ns-btn quiet", "data-do": "wipe", disabled: !n, onclick: () => { G.open.strokes = []; buttons(); paper.paint(); } }, T("wipe")),
+      t < TIPS.length ? h("button", { type: "button", class: "ns-btn quiet", "data-do": "tip", onclick: tip }, T("tip", { n: TIPS[t] * 100 })) : null), ...tips().map((x) => h("p", { class: "ns-tiptext" }, x.say)));
+    // the pressed button was made anew: who goes by keys stays on it while it can be pressed, everybody else is back at the task, where Enter and Ctrl+Z work
+    if (held) (act.querySelector(`[data-do="${stay}"]:enabled`) || task.querySelector("h2")).focus({ preventScroll: true });
+  }
+  function rate(skip = false) {
+    if (phase !== "draw") return;
+    const { task: id, strokes, tips: used } = G.open;
+    if (!skip && !strokes.length) { say(T("nothing")); return; }
+    const w = worth(P, id, G.level, skip ? [] : strokes, used); seen = P.truth(id); phase = "seen"; play.classList.add("seen"); last = w; ratedAt = performance.now();
+    G.rounds.push({ task: id, key: w.key, strokes: skip ? [] : strokes, tips: used, ms: Math.min(864e5, G.open.ms + Date.now() - since), hit: w.hit, cover: w.cover, mark: w.mark, off: w.off === null ? null : Math.round(w.off), points: w.points });
+    G.points += w.points; G.open = null; say(); head(); help(); paper.pen = { ...paper.pen, on: false };
+    const bar = (name, v) => h("div", { class: "ns-bar" }, h("span", {}, T(name)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`));
+    const text = skip ? T("skipped") : w.off === null ? "" : w.cover === null && w.off < 1000 ? T("exact") : T(w.cover === null ? "off_dot" : "off_line", { n: km(w.off) });
+    const on = button(T(G.rounds.length < ROUNDS ? "next" : "finish"), () => next(), "main");
+    act.replaceChildren(h("div", { class: "ns-row" }, on, h("p", { class: "ns-got" }, h("b", {}, T("got", { n: num(w.points) })), " ", T("got_say"))), skip ? "" : bar("hit", w.hit), skip || w.cover === null ? "" : bar("cover", w.cover), h("p", { class: "ns-off", role: "status" }, text, " ", seen.fact),
+      h("p", { class: "ns-key" }, h("span", { class: "mine" }, T("mine")), h("span", { class: "truth" }, T("truth"))));
+    if (paper.sees([...seen.line, ...G.rounds.at(-1).strokes.flatMap(pairs)])) paper.refit(); else paper.whole();          // a player who came close still sees the whole answer
+    on.focus({ preventScroll: true });
+    if (calm()) { shown = 1; paper.paint(); return; }
+    const from = performance.now(); shown = 0; cancelAnimationFrame(frame);
+    const grow = (t) => { shown = Math.max(0, Math.min(1, (t - from) / 700)); paper.paint(); if (shown < 1 && phase === "seen" && live) frame = requestAnimationFrame(grow); };
+    frame = requestAnimationFrame(grow);
+  }
+  // (the button for the next round comes to the place of »Oceni«: the second half of a double click is not meant for it)
+  function next() { if (phase !== "seen" || performance.now() - ratedAt < 400) return; if (G.rounds.length >= ROUNDS) end(); else round(); }
+
+  // ------------------------------------------------------------ what stands on the sheet: quiet things to find one's way, the player's lines, and at the end the true ones
+  function aid(g, alpha, names) {
+    for (const p of A.hills) g.area(p, { colour: "#8a7348", alpha: 0.28 * alpha });
+    for (const r of A.rivers) g.line(r.line, { colour: "#5f8db8", width: 2, alpha });
+    for (const m of A.marks) g.dot(m.at, { colour: "#33433e", r: m.kind === "vrh" ? 4.5 : 4, text: names ? m.name : "", shape: styleOf(m.kind).shape, alpha });
+    if (names && phase === "draw") for (const r of A.rivers) g.text(r.line, r.name, { colour: "#2f5b83", alpha });
+  }
+  function tipsOn(g, names) {
+    const { colour } = styleOf(P.kind(G.open.task));
+    for (const t of tips()) { if (t.ring) g.circle(t.ring, t.ring[2], { colour }); for (const [e, n, name] of t.dots || []) g.dot([e, n], { colour, r: 6, ring: true, text: (names && name) || "" }); }
+  }
+  function sheet(g) {
+    if (!G || screen !== "play") return;
+    const now = phase === "seen" ? G.rounds.at(-1) : G.open, key = phase === "seen" ? now.key : keyLike(), s = styleOf(key), shape = kindOf(key), strokes = now.strokes.map(pairs);
+    if (phase === "seen") aid(g, 0.45, true); else if (way === "list") { aid(g, fade.value / 100, true); tipsOn(g, true); }
+    if (shape === "point") {
+      const mine = strokes[0]?.[0];
+      if (phase === "seen") { const to = seen.line[0]; if (mine) g.line([mine, [mine[0] + (to[0] - mine[0]) * shown, mine[1] + (to[1] - mine[1]) * shown]], { colour: "#14231d", width: 2, dash: [5, 5] }); if (mine) g.dot(mine, { colour: s.colour, r: 8, shape: s.shape }); if (!mine || shown === 1) g.dot(to, { colour: "#14231d", r: 7, ring: true, text: ask.name }); }
+      else if (mine) g.dot(mine, { colour: s.colour, r: 8, shape: s.shape });
+      return;
+    }
+    if (shape === "ring" && key !== "meja" && strokes.length) g.area(strokes.length === 1 ? strokes[0] : joinedOnce(now.strokes), { colour: s.colour, alpha: 0.13, hatch: s.hatch });
+    for (const q of strokes) g.line(q, { colour: s.colour, width: 4.5, dash: s.dash });
+    if (phase === "seen") { const l = shape === "ring" ? [...seen.line, seen.line[0]] : seen.line; g.line(shown < 1 ? part(l, shown) : l, { colour: "#14231d", width: 2, halo: 1.5 }); }
+  }
+  const part = (l, t) => { const all = length(l) * t; let s = 0; for (let i = 1; i < l.length; i++) { s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (s > all) return l.slice(0, i); } return l; };
+  let joinedFor = null, joinedLine = null;
+  const joinedOnce = (strokes) => { if (joinedFor !== strokes || joinedLine?.n !== strokes.length) { joinedFor = strokes; joinedLine = Object.assign(joined(strokes.map(pairs)), { n: strokes.length }); } return joinedLine; };
+
+  // ------------------------------------------------------------ the end
+  function picture(canvas, wide) {
+    const k = wide / (FRAME[2] - FRAME[0]), g = canvas.getContext("2d"), at = ([e, n]) => [(e - FRAME[0]) * k, (FRAME[3] - n) * k], f = wide / 640;
+    canvas.width = wide; canvas.height = Math.round((FRAME[3] - FRAME[1]) * k); g.fillStyle = "#fbfdfd"; g.fillRect(0, 0, canvas.width, canvas.height); g.lineJoin = g.lineCap = "round";
+    const draw = (p, closed) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...at(q)) : g.moveTo(...at(q)))); if (closed) g.closePath(); };
+    g.strokeStyle = "#b9c6ca"; g.lineWidth = 1.2 * f; draw(P.border(), true); g.stroke();
+    for (const x of G.rounds) {
+      const s = styleOf(x.key);
+      for (const q of x.strokes.map(pairs)) {
+        g.strokeStyle = g.fillStyle = s.colour; g.lineWidth = 2.6 * f; g.setLineDash((s.dash || []).map((v) => v * 0.7 * f));
+        if (q.length > 1) { draw(q); g.stroke(); continue; }
+        const [cx, cy] = at(q[0]), r = 4.2 * f; g.beginPath(); if (s.shape === "peak") { g.moveTo(cx, cy - r * 1.2); g.lineTo(cx + r * 1.2, cy + r * 0.9); g.lineTo(cx - r * 1.2, cy + r * 0.9); g.closePath(); } else if (s.shape === "lake") g.ellipse(cx, cy, r * 1.4, r * 0.8, 0, 0, 7); else g.arc(cx, cy, r, 0, 7); g.fill();
+      }
+    }
+    return canvas;
+  }
+  function end() {
+    phase = ""; show("end"); head();
+    const by = new Map(), most = ROUNDS * 100 * LEVELS[G.level].times;
+    for (const x of G.rounds) by.set(pen(x.key), [...(by.get(pen(x.key)) || []), x.mark]);
+    page.replaceChildren(h("div", { class: "ns-end" }, h("div", {}, h("h1", {}, T("end")), h("p", { class: "ns-sum" }, h("b", {}, num(G.points)), " ", T("end_say", { m: num(most) })), picture(h("canvas", { class: "ns-pic", role: "img", "aria-label": T("end") }), 1200)),
+      h("div", {}, h("h2", {}, T("by_kind")), h("div", { class: "ns-kinds" }, ...KINDS.filter((k) => by.has(k)).map((k) => { const v = Math.round(by.get(k).reduce((s, x) => s + x, 0) / by.get(k).length); return h("div", { class: "ns-bar", "data-pen": k }, h("span", {}, T(`l_${k}`)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`)); })),
+        h("div", { class: "ns-row" }, button(T("again"), () => home(), "main")))));
+    page.scrollTop = 0; page.querySelector(".main").focus({ preventScroll: true });
+  }
+
+  // ------------------------------------------------------------ the start
+  const keys = (e) => {
+    if (e.key === "Enter" && e.repeat) { e.preventDefault(); return; }          // a key that is held down goes neither through the rounds nor past the end
+    if (screen !== "play") return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyZ") { e.preventDefault(); undo(); return; }
+    if (e.key === "Escape" && big) { enlarge(false); return; }
+    if (e.key !== "Enter" || e.target.closest?.("button, a, input")) return;
+    e.preventDefault(); if (phase === "draw") rate(); else next();
+  };
+  root.addEventListener("keydown", keys);
+  const drop = () => { live = false; clearTimeout(hush); cancelAnimationFrame(frame); root.removeEventListener("keydown", keys); paper.drop(); map.drop(); root.replaceChildren(); root.classList.remove("ns"); };
+  async function load(again = false) {
+    page.replaceChildren(h("p", { class: "ns-lead", role: "status" }, T("loading")));
+    try { const r = await fetch(data, again ? { cache: "reload" } : {}); if (!r.ok) throw new Error(`HTTP ${r.status}`); P = open(await r.json()); if (live) home(); }
+    catch (e) { console.error("narisi-slovenijo", e); if (live) { page.replaceChildren(h("div", { class: "ns-hello" }, h("p", { class: "ns-lead", role: "alert" }, T("failed")), h("div", { class: "ns-row" }, button(T("retry"), () => load(true), "main")))); if (again) page.querySelector(".main").focus(); } }
+  }
+  head(); await load();          // (with ✕: the way out is there also when the data does not come)
+  return { drop, state: () => ({ screen, phase, way, big, round: G ? G.rounds.length : 0, points: G?.points ?? 0, level: G?.level ?? chosen, strokes: G?.open?.strokes.length ?? 0, tips: G?.open?.tips ?? 0, last: last && { hit: last.hit, cover: last.cover, points: last.points } }) };
+}

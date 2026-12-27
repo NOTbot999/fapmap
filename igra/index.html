@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nariši Slovenijo, igra · FAP MAP</title>
+<meta name="description" content="Na prazen list po spominu narišeš reke, meje, kraje, gore in občine Slovenije. Vsaka runda je takoj ocenjena. Brezplačna igra v brskalniku, brez prijave.">
+<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="igra/igra.css?v=6bba9041bf">
+<style>
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; height: 100dvh; overscroll-behavior: none; background: #e4ebed; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+.nazaj { padding: 12px 24px; } .nazaj a { color: #14231d; font-weight: 600; text-decoration: none; } .nazaj a:hover { text-decoration: underline; }
+body:has(#igra[data-screen=play]) .nazaj { display: none; }
+#igra { flex: 1; min-height: 0; }
+@media (prefers-color-scheme: dark) { body { background: #15201f; } .nazaj a { color: #e6eeec; } }
+</style>
+</head>
+<body>
+<header class="nazaj"><a href="../index.html">FAP MAP: nazaj na stran</a></header>
+<main id="igra"><noscript>Igra potrebuje JavaScript. Vklopi ga in osveži stran.</noscript></main>
+<script type="module" src="zagon.js?v=6bba9041bf"></script>
+</body>
+</html>

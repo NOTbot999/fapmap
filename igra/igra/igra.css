@@ -1,0 +1,79 @@
+/* The game »Nariši Slovenijo«. The colour of the pen in the hand (--pen) is the colour of everything that acts in that round; the rest stays quiet. */
+.ns { --bg: #e4ebed; --card: #fbfdfd; --fg: #14231d; --muted: #4c5e61; --line: #c0ccd0; --net: #d5e1e5; --pen: #0b6b4b; --ink: #0b6b4b;
+  box-sizing: border-box; height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { .ns { --bg: #15201f; --card: #1f2c2b; --fg: #e6eeec; --muted: #a8b8b8; --line: #3a4a4a; --net: #243332; --ink: #6fd0a8; } }
+.ns *, .ns *::before { box-sizing: border-box; }
+.ns [hidden] { display: none !important; }
+.ns h1, .ns h2, .ns-name, .ns-got b, .ns-total { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; font-weight: 600; line-height: 1.1; text-wrap: balance; }
+.ns p { margin: 0; }
+[data-pen=reka] { --pen: #1f5fd0; --ink: #1f5fd0; } [data-pen=meja] { --pen: #d1242f; --ink: #c01d28; } [data-pen=mesto] { --pen: #1a7f37; --ink: #1a7f37; } [data-pen=gore] { --pen: #d96b00; --ink: #a54f00; } [data-pen=obcina] { --pen: #7b3fa0; --ink: #7b3fa0; }
+@media (prefers-color-scheme: dark) { [data-pen=reka] { --ink: #8db6ff; } [data-pen=meja] { --ink: #ff9a9f; } [data-pen=mesto] { --ink: #7ad694; } [data-pen=gore] { --ink: #ffb066; } [data-pen=obcina] { --ink: #d3a6ee; } }
+
+.ns-btn { font: inherit; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; min-height: 44px; cursor: pointer; }
+.ns-btn.quiet:hover { border-color: var(--ink); } .ns-btn:disabled { opacity: .45; cursor: default; }
+.ns-btn.main { background: #0b6b4b; border-color: transparent; color: #fff; padding-inline: 24px; font-size: 1.08rem; min-height: 50px; }
+.ns-btn.main:hover { filter: brightness(1.12); }
+.ns-play[data-pen=reka] .main { background: #1f5fd0; } .ns-play[data-pen=meja] .main { background: #c01d28; } .ns-play[data-pen=mesto] .main { background: #1a7f37; } .ns-play[data-pen=gore] .main { background: #a54f00; } .ns-play[data-pen=obcina] .main { background: #7b3fa0; }
+.ns :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ns h2:focus { outline: none; }
+.ns-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* the row on top: the rounds, each as high as it was good; a gap where the help moves to the second map */
+.ns-top { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); } .ns-top.quiet { background: none; border: 0; } .ns-top.quiet .ns-name { visibility: hidden; }
+.ns-top.quiet:not(:has(.ns-x)) { display: none; }
+.ns-name { font-size: 1.05rem; color: var(--fg); background: none; border: 0; padding: 6px 0; cursor: pointer; white-space: nowrap; }
+.ns-strip { flex: 1; display: flex; gap: 3px; height: 26px; max-width: 460px; margin-inline: auto; } .ns-strip i { flex: 1; position: relative; background: var(--net); border-radius: 2px; overflow: hidden; } .ns-strip .turn { margin-left: 9px; }
+.ns-strip i::before { content: ""; position: absolute; inset: auto 0 0; height: var(--m); background: var(--pen); } .ns-strip .now { box-shadow: 0 0 0 2px var(--fg); }
+.ns-total { min-width: 6.2em; text-align: right; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .ns-x { font: inherit; font-size: 1.1rem; color: var(--fg); background: none; border: 0; min-width: 40px; min-height: 40px; margin-left: auto; cursor: pointer; }
+
+/* a round */
+.ns-play { flex: 1; min-height: 0; display: grid; grid-template: "task desk" auto "help desk" auto "act desk" 1fr / 340px minmax(0, 1fr); }
+.ns-task { grid-area: task; padding: 20px 20px 14px; } .ns-act { grid-area: act; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; } .ns-desk { grid-area: desk; position: relative; min-height: 0; border-left: 1px solid var(--line); }
+.ns-help { grid-area: help; padding: 0 20px 12px; } .ns-fade { display: flex; align-items: center; gap: 12px; font-weight: 600; } .ns-fade input { flex: 1; min-width: 90px; height: 32px; margin: 0; accent-color: var(--pen); cursor: pointer; } .ns-carry { font-size: .92rem; color: var(--muted); }
+.ns-map { position: relative; display: block; width: 100%; aspect-ratio: var(--shape); margin-top: 8px; padding: 0; border: 2px solid var(--pen); border-radius: 6px; background: #c3d0d4; overflow: hidden; cursor: zoom-in; } .ns .ns-map canvas { cursor: inherit; pointer-events: none; }
+/* enlarged it lies over the sheet, as large as there is place for the whole of it */
+.ns-play:has(.ns-map.big) .ns-help { grid-area: desk; z-index: 2; align-self: stretch; padding: 10px; container-type: size; pointer-events: none; } .ns-play .ns-map.big { pointer-events: auto; width: min(100cqw, 720px, 100cqh * var(--shape)); margin: 0; cursor: zoom-out; box-shadow: 0 6px 24px rgb(8 18 16 / .35); } .ns-play:has(.ns-map.big) .ns-carry { display: none; }
+.ns-choose { display: flex; gap: 6px; margin-top: 10px; } .seen .ns-choose { display: none; } .ns-choose button { font: inherit; font-size: .92rem; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 38px; cursor: pointer; } .ns-choose [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.ns-kind { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; } .ns-kind svg { width: 104px; height: 22px; animation: ns-pen .35s ease-out; }
+@keyframes ns-pen { from { transform: translateX(-40px); opacity: 0; } }
+.ns-task h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin: 6px 0 8px; } .ns-how, .ns-off { color: var(--muted); font-size: .95rem; } .ns-how { margin-top: 4px !important; } .ns-two { color: var(--muted); font-size: .92rem; } .ns-play.seen :is(.ns-ask, .ns-how, .ns-two) { display: none; }
+.ns-tiptext { border-left: 4px solid var(--pen); padding-left: 10px; }
+.ns-got { margin-left: 6px !important; } .ns-got b { font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ns-bar { display: grid; grid-template-columns: 6.6em 1fr 3.6em; align-items: center; gap: 10px; } .ns-bar i { height: 14px; border-radius: 3px; background: linear-gradient(var(--pen) 0 0) 0 / var(--m) 100% no-repeat var(--net); } .ns-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.ns-key { display: flex; gap: 18px; font-size: .9rem; } .ns-key span::before { content: ""; display: inline-block; width: 26px; margin-right: 7px; vertical-align: middle; border-top: 5px solid var(--pen); border-radius: 3px; } .ns-key .truth::before { border-top: 2px solid #14231d; outline: 1.5px solid #fff; border-radius: 0; }
+.ns-said { position: absolute; left: 50%; top: 14px; margin: 0; width: max-content; pointer-events: none; transform: translateX(-50%); background: #14231d; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 5; max-width: calc(100% - 24px); }
+.ns { position: relative; }
+
+.ns .nsl-paper { position: absolute; inset: 0; } .ns .nsl-paper canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: none; user-select: none; -webkit-user-select: none; }
+.ns .nsl-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; } .ns-small { font: inherit; font-size: 1.1rem; width: 42px; height: 42px; color: #14231d; background: #fff; border: 1px solid #9fb1b8; border-radius: 8px; cursor: pointer; }
+
+/* the pages around it stand on the same squared sheet */
+.ns-page { flex: 1; min-height: 0; overflow: auto; padding: 24px 24px 40px; background: linear-gradient(var(--net) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, var(--net) 1px, transparent 1px) 0 0 / 32px 32px, var(--card); }
+.ns-page > * { max-width: 1160px; margin-inline: auto !important; }
+.ns-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: center; min-height: min(620px, calc(100% - 60px)); }
+.ns-hello { display: grid; gap: 20px; } .ns-page h1 { font-size: clamp(2.3rem, 5.4vw, 4rem); margin: 0; } .ns-page h2 { font-size: 1.4rem; margin: 0 0 12px; } .ns-lead { font-size: 1.15rem; max-width: 46ch; }
+.ns-levels { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; } .ns-levels legend { font-weight: 600; padding: 0 0 8px; }
+.ns-levels label { flex: 1 1 150px; display: grid; grid-template: auto 1fr / auto 1fr; column-gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; } .ns-levels label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.ns-levels input { margin: 0; accent-color: #0b6b4b; } .ns-levels small { grid-column: 2; align-self: start; color: var(--muted); }
+.ns-pens { list-style: none; margin: 0; padding: 0; } .ns-pens li { position: relative; } .ns-pens svg { display: block; width: 100%; } .ns-pens li + li { margin-top: 6px; }
+.ns-pens span { font-weight: 600; color: var(--ink); background: var(--card); padding: 0 6px; margin-left: 4px; } .ns-stroke { fill: none; stroke: var(--pen); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .ns-spot { fill: var(--pen); }
+[data-pen=meja] .ns-stroke { stroke-dasharray: 20 11 2 11; } [data-pen=gore] .ns-stroke { stroke-dasharray: 2 10; } [data-pen=obcina] .ns-stroke { stroke-dasharray: 14 12; }
+.ns-tip, .ns-body { fill: var(--pen); } .ns-neck { fill: #dfe6e8; stroke: #9fb1b8; } .ns-band { fill: #fff; opacity: .85; }
+.ns-pens svg { clip-path: inset(0); animation: ns-draw .9s ease-out both; } .ns-pens li:nth-child(2) svg { animation-delay: .12s; } .ns-pens li:nth-child(3) svg { animation-delay: .24s; } .ns-pens li:nth-child(4) svg { animation-delay: .36s; } .ns-pens li:nth-child(5) svg { animation-delay: .48s; }
+@keyframes ns-draw { from { clip-path: inset(0 100% 0 0); } }
+.ns-data { color: var(--muted); font-size: .88rem; padding-top: 24px; }
+.ns-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px; align-items: start; } .ns-end > div { display: grid; gap: 16px; } .ns-pic { width: 100%; height: auto; display: block; border: 1px solid #9fb1b8; } .ns-kinds { display: grid; gap: 8px; } .ns-kinds .ns-bar { grid-template-columns: 10em 1fr 3.6em; }
+.ns-sum { font-size: 1.15rem; } .ns-sum b { font: 600 2.6rem/1 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; } .ns-data a { color: inherit; }
+
+@media (max-width: 1000px) { .ns-play { grid-template-columns: 290px minmax(0, 1fr); } }
+/* a phone held upright: the question, the sheet, the buttons under the thumb */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+  .ns-play { grid-template: "task" auto "desk" minmax(0, 1fr) "help" auto "act" auto / minmax(0, 1fr); } .ns-desk { border: solid var(--line); border-width: 1px 0; }
+  .ns-task { padding: 10px 14px; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; } .ns-task h2 { font-size: 1.6rem; margin: 0; grid-row: 1; } .ns-kind { grid-row: 1; grid-column: 2; } .ns-kind svg { width: 62px; } .ns-ask, .ns-how, .ns-two { grid-column: 1 / -1; font-size: .92rem; } .ns-how { display: none; }
+  .ns-help { padding: 8px 14px 0; } .ns-play[data-way=karta] .ns-help { grid-area: desk; z-index: 2; align-self: start; justify-self: start; width: 100%; padding: 8px; pointer-events: none; } .ns-play .ns-map { width: 42%; margin: 0; pointer-events: auto; } .ns-carry { display: none; }
+  .ns-choose { grid-column: 1 / -1; margin-top: 6px; } .ns-act { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); gap: 8px; min-height: 122px; } .ns-act .ns-btn { padding-inline: 11px; } .ns-act .main { flex: 1; } .ns-got { flex: none; }
+  .ns-top { gap: 8px; padding: 6px 10px; } .ns-strip { gap: 1.5px; height: 20px; } .ns-strip .turn { margin-left: 6px; } .ns-top:not(.quiet) .ns-name { font-size: 0; width: 34px; } .ns-top:not(.quiet) .ns-name::before { content: "‹"; font-size: 1.7rem; line-height: 1; }
+  .ns-page { padding: 18px 16px 32px; } .ns-hero, .ns-end { grid-template-columns: minmax(0, 1fr); gap: 26px; min-height: 0; } .ns-hero > div:first-child { order: 0; }
+}
+/* a phone lying down */
+@media (max-height: 480px) and (orientation: landscape) { .ns-play { grid-template-columns: 250px minmax(0, 1fr); } .ns-task { padding: 8px 12px; } .ns-task h2 { font-size: 1.35rem; margin: 2px 0; } .ns-how, .ns-carry { display: none; } .ns-help { padding: 0 12px 7px; } .ns-map { width: 190px; margin: 0; } .ns-act { padding: 0 12px 8px; gap: 7px; } .ns-btn { min-height: 38px; padding: 6px 10px; } .ns-btn.main { min-height: 42px; } .ns-top { padding-block: 3px; } .ns-got b { font-size: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .ns *, .ns-pens svg { animation: none !important; } }
