@@ -1,6 +1,6 @@
 // The guide to the mods, from the same list as the library (modi.json, "guide" by tools/mod_guide.py). ?mod= opens a mod, ?vrsta= and ?isci= as in the library.
-import { IME } from "./vrste.js?v=993185c85f";
-import { $, make, picture, load, browse } from "./seznam.js?v=993185c85f";
+import { IME } from "./vrste.js?v=0c31916dd1";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=0c31916dd1";
 const wanted = new URLSearchParams(location.search).get("mod"), open = new Set();
 let by = new Map(), sets = new Map(), list = null;
 
@@ -11,11 +11,12 @@ function lesson(m) {
   const row = (name, ...what) => [make("dt", { textContent: name }), make("dd", {}, ...what)];
   // the picture whole, so that the window of the mod can be seen; the frame of its kind only where there is none
   const image = m.picture ? make("img", { loading: "lazy", width: 640, height: 400, alt: "", src: m.picture }) : picture(m, true);
-  return make("div", { className: "lekcija" }, image, make("div", {},
+  const lekcija = make("div", { className: "lekcija" }, image, make("div", {},
     make("p", { textContent: g.what }),
     make("dl", {}, ...row("Kje je", g.where), ...row("Kako ga uporabiš", make("ol", {}, ...g.how.map((s) => make("li", { textContent: s })))), ...row("Kaj potrebuje", g.needs.join(" ")),
       ...(inside.length ? row("Modi v zbirki", ...links(inside)) : []), ...(held.length ? row("Zbirka", ...links(held)) : [])),
     make("p", { className: "drobno" }, m.in_app ? "Mod je že v aplikaciji. Če ga ne vidiš, ga vklopi v 🧩 Modi. " : "", make("a", { href: `modi.html?mod=${m.id}`, textContent: m.file ? "Ves opis in prenos" : "Ves opis" }))));
+  return m.things ? make("div", {}, lekcija, ...things(m, link)) : lekcija;
 }
 function item(m) {
   const box = make("details", { id: `mod-${m.id}`, open: open.has(m.id) }, make("summary", {}, make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }), make("span", { textContent: m.guide.what })));

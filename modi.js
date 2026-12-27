@@ -1,6 +1,6 @@
 // The library of mods: a click shows the whole mod. ?vrsta=, ?mod= and ?isci= can be linked to.
-import { IME } from "./vrste.js?v=993185c85f";
-import { $, make, picture, load, browse } from "./seznam.js?v=993185c85f";
+import { IME } from "./vrste.js?v=0c31916dd1";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=0c31916dd1";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
 let by = new Map(), list = null;
 
@@ -12,11 +12,12 @@ function card(m) {
 function open(m) {
   const rows = [IME[m.kind], `različica ${m.version}`, m.data ? `prenos ${size(m.data)}` : null, m.in_app ? "že v aplikaciji" : null].filter(Boolean).join(" · ");
   const inside = m.members.map((i) => by.get(i)).filter(Boolean);
-  const parts = inside.length ? inside.map((x) => { const b = make("a", { href: `?mod=${x.id}`, textContent: x.name }); b.onclick = (e) => { e.preventDefault(); open(x); }; return make("li", {}, b); }) : m.includes.map((t) => make("li", { textContent: t }));
+  const link = (x) => { const a = make("a", { href: `?mod=${x.id}`, textContent: x.name }); a.onclick = (e) => { e.preventDefault(); open(x); }; return a; };
+  const parts = inside.length ? inside.map((x) => make("li", {}, link(x))) : m.includes.map((t) => make("li", { textContent: t }));
   const close = make("button", { type: "button", className: "gumb tih", textContent: "Zapri" });
   close.onclick = () => $("okno").close();
   $("okno").replaceChildren(picture(m, true), make("h2", { id: "okno-ime", textContent: m.name }), make("p", { className: "drobno", textContent: rows }), make("p", { textContent: m.description }),
-    ...(parts.length ? [make("h3", { textContent: inside.length ? "Modi v zbirki" : "Kaj je v njem" }), make("ul", {}, ...parts)] : []),
+    ...(parts.length ? [make("h3", { textContent: inside.length ? "Modi v zbirki" : "Kaj je v njem" }), make("ul", {}, ...parts)] : []), ...things(m, link),
     make("p", { textContent: m.in_app ? "V aplikaciji ga vklopiš ali dodaš v oknu 🧩 Modi." : m.file ? "V aplikaciji ga najdeš v oknu 🧩 Modi → Repozitorij. Lahko ga preneseš tudi tukaj in ga dodaš iz datoteke." : "Za prenos bo na voljo ob prvi objavi." }),
     make("p", { className: "gumbi" }, m.file ? make("a", { className: "gumb", href: m.file, textContent: "Prenesi mod" }) : null, make("a", { className: "gumb tih", href: `vodic-modov.html?mod=${m.id}`, textContent: "Kako ga uporabiš" }), close));
   if (!$("okno").open) $("okno").showModal();
