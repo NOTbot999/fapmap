@@ -20,10 +20,10 @@
 //   worth(P, id, level, strokes, tips) -> {key, hit, cover, mark, off, points}      strokes: [[e, n, e, n …] …] as they are kept (small(…)), tips = how many hints were used
 //   small(points) -> [e, n …]      a stroke as it is kept and measured: whole metres, without the points a line does not need
 //   recount(P, game) -> {points, rounds: [{points}]}      a kept game counted anew from its strokes alone
-import { RIM } from "./karte.js?v=dbe1a6c3de";
-import { DATA, ROWS } from "./vrsta.js?v=dbe1a6c3de";
-import { flat, grade, joined, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=dbe1a6c3de";
-import { FRAME } from "../map/paper.js?v=dbe1a6c3de";
+import { RIM } from "./karte.js?v=4b88b9fce5";
+import { DATA, ROWS } from "./vrsta.js?v=4b88b9fce5";
+import { flat, grade, joined, kindOf, length, nearest, pairs, resample, thin } from "../map/model.js?v=4b88b9fce5";
+import { FRAME } from "../map/paper.js?v=4b88b9fce5";
 
 export const TIPS = [0.15, 0.25];
 // Three different games. lahka: a real map lies under the sheet and is drawn over (under), without names and without the border, so everybody can do it and the drawings are good for a map of their own. srednja: a white field with the border, the rivers

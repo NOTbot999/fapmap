@@ -1,6 +1,6 @@
 // The library of mods: a click shows the whole mod. ?vrsta=, ?mod= and ?isci= can be linked to.
-import { IME } from "./vrste.js?v=1b7c4ef505";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=1b7c4ef505";
+import { IME } from "./vrste.js?v=7cd2097e5f";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=7cd2097e5f";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
 let by = new Map(), list = null;
 
@@ -10,6 +10,7 @@ function card(m) {
   return make("li", {}, b);
 }
 function open(m) {
+  if (!/cave/.test(m.id)) window.fapmapStej?.(`Modi: ${m.name}`);          // what is opened most: the name only (make_site.py)
   const rows = [IME[m.kind], `različica ${m.version}`, m.data ? `prenos ${size(m.data)}` : null, m.in_app ? "že v aplikaciji" : null].filter(Boolean).join(" · ");
   const inside = m.members.map((i) => by.get(i)).filter(Boolean);
   const link = (x) => { const a = make("a", { href: `?mod=${x.id}`, textContent: x.name }); a.onclick = (e) => { e.preventDefault(); open(x); }; return a; };

@@ -29,6 +29,15 @@
   // the app's page asks at most four things at once, for the sake of its one small server (web/shared/net.js). Here the answers come from many places: a slow map must
   // not hold up the points and the terrain
   const wide = setInterval(() => { if (window.__fapNet) { window.__fapNet.max = 48; clearInterval(wide); } }, 20);
+  // what is opened most (stetje.js), only with the counter; whatever goes wrong there, the map goes on
+  if (window.fapmapStej) {
+    const tools = { opened() {} };
+    addEventListener("fapmap:tool-panel", (e) => tools.opened(e.detail), true);
+    const ready = () => new Promise((ok) => { const t = setInterval(() => { if (document.body.dataset.ready) { clearInterval(t); ok(); } }, 200); });
+    const names = async () => (await fetch("stanje.json")).json();
+    Promise.all([import("/shared/bus.js"), import("/shared/state.js"), import("./stetje.js")])
+      .then(([{ bus }, { state }, { watch }]) => watch({ bus, state, win: window, tools, ready, names, count: window.fapmapStej })).catch((e) => console.info("štetje:", e.message));
+  }
   document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/shell/shell.js" }));
   // the counter of visits (make_site.py counter; without it there is no window.umami) takes for present who was heard of in the last 5 minutes; the map is one page for an hour
   setInterval(() => { if (!document.hidden) window.umami?.track("na zemljevidu"); }, 240000);

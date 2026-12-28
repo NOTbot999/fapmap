@@ -11,8 +11,8 @@
 //   withdraw(token) -> bool      true: it is not on the server any more. One that is just being sent is waited for, so that it does not come there after it was taken back
 //   dayOf(milliseconds) -> "2026-12-27", by the clock of the player
 // The token is made here once for a drawing and is kept in this browser before the drawing goes: whoever has it can take the drawing back, also when the answer was lost.
-import { refs } from "./runde.js?v=dbe1a6c3de";
-import { LIMIT, flat, kindOf, pairs, thin } from "../map/model.js?v=dbe1a6c3de";
+import { refs } from "./runde.js?v=4b88b9fce5";
+import { LIMIT, flat, kindOf, pairs, thin } from "../map/model.js?v=4b88b9fce5";
 
 const PLACE = "fapmap.narisi.oddane", WAIT = 20000, BYTES = 95000, DAYS = 365;          // (the server takes 100 kB and knows a drawing for a year)
 const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(""), newToken = () => hex(crypto.getRandomValues(new Uint8Array(16)));
