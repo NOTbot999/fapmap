@@ -1,5 +1,5 @@
 // The sun in the sky of Slovenija 3D: the user's drawing (sun.svg) as a camera-facing sprite with a soft additive
-// halo, where the light comes from (engine.sunAz / engine.sunAlt), and the dotted path of today's sun with a
+// halo, where the light comes from (engine.sunShown), and the dotted path of today's sun with a
 // marker for the current moment. "☀ Sonce na nebu" and "Pot sonca" in ⛰ 3D teren → Sonce.
 //
 // Everything sits at skyDistance(camera.far) from the camera, moved there just before each frame is drawn
@@ -130,7 +130,7 @@ export class SunSky {
   // per tick: the drawn direction glides to the light's direction (frames are drawn until it is there)
   _follow(dt) {
     if (!this.on.sun) return false;
-    const to = skyDir(this.eng.sunAz ?? 0, this.eng.sunAlt ?? 0), d = this.dir;
+    const to = skyDir(this.eng.sunShown.az, this.eng.sunShown.alt), d = this.dir;
     const dot = d ? d[0] * to[0] + d[1] * to[1] + d[2] * to[2] : -1;
     if (dot > 0.9999995) { if (d !== to) this.dir = to; return false; }
     this.dir = dot < SNAP ? to : lerpDir(d, to, 1 - Math.exp(-dt / 0.09));
@@ -140,7 +140,7 @@ export class SunSky {
 
   // just before drawing: around the camera, at the sky distance
   _place() {
-    const alt = this.eng.sunAlt ?? 0, fade = sunFade(alt);
+    const { az, alt } = this.eng.sunShown, fade = sunFade(alt);
     const sun = this.on.sun && fade > 0, path = this.on.path;
     this.stats.sun = sun; this.stats.path = path;
     this.root.visible = sun || path;
@@ -149,7 +149,7 @@ export class SunSky {
     this.root.position.copy(cam.getWorldPosition(this._v ||= new Vector3()));
     this.sunGroup.visible = sun;
     if (sun) {
-      const d = this.dir || skyDir(this.eng.sunAz ?? 0, alt), s = spriteSize(R, SUN_DEG);
+      const d = this.dir || skyDir(az, alt), s = spriteSize(R, SUN_DEG);
       this.sunGroup.position.set(d[0] * R, d[1] * R, d[2] * R);
       const [r, g, b] = sunTint(alt);
       this.disc.scale.set(s, s, 1);

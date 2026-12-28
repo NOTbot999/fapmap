@@ -1,7 +1,7 @@
 // The "3D teren" panel (right rail), redone on 2026-12-19 (user: "ne paše estetsko v aplikacijo", the panel of the
 // first 3D tests: one long list of sliders). Three tabs in the look of the Sloji menu:
-//   ⛰ Teren   relief colours as cards (the palettes drawn), shading, height, terrain analysis as buttons (with its
-//             options under it), "Natančne barve" (hue, saturation, lightness) folded
+//   ⛰ Teren   relief colours as cards (the palettes drawn), shading, height, "Obarvaj teren" (terrain analysis) as the
+//             same cards with the layer's colours (its options under them), "Natančne barve" (hue, saturation, lightness) folded
 //   ☀ Okolje  the sun (with the sun in the sky, its path and ▶ Sonce v živo, sunpanel.js) and fog
 //   🏗 Prikaz  buildings, trees, distance, 🖥 Zmogljivost … : the 🧊 3D menu (menu3d.js) is put here by view.js
 // A mod's section (the mod Jame: "Jame") opens a fourth tab "Podzemlje" with ⛰ Prosojnost terena and Rentgen.
@@ -28,9 +28,19 @@ import { buildSunPlay } from "./sunpanel.js";
 import { Color } from "./three.js";
 
 const pct = (v) => `${Math.round(v * 100)} %`;
+// the colours of the analysis layers (shaders.js), for the cards and the legend
+const HEIGHT = ["#338c4d", "#edde73", "#9e6138", "#f7f7f7"];
 const SLOPE = ["#5fbf4d", "#f6c42a", "#f5731a", "#d91f1f", "#80268c"];
 const ASPECT = ["#3366e6", "#f2d933", "#e6331f", "#40b34d", "#bfbfbf"];
-const MODES = ["none", "height", "slope", "aspect"];
+const ramp = `linear-gradient(90deg, ${HEIGHT.join(", ")})`;
+const steps = SLOPE.map((c, i) => `${c} ${i * 100 / SLOPE.length}% ${(i + 1) * 100 / SLOPE.length}%`).join(", ");
+// kind of analysis -> the picture on its card: nothing = struck through, aspect = a compass (north up; the wide card needs wide north and south)
+const MODE_PICTURES = {
+  none: "linear-gradient(to top right, #0000 48.5%, #8a94a3 48.5% 51.5%, #0000 51.5%)",
+  height: ramp,
+  slope: `linear-gradient(90deg, ${steps})`,
+  aspect: `conic-gradient(${ASPECT[0]} 50deg, ${ASPECT[1]} 78deg 102deg, ${ASPECT[2]} 130deg 230deg, ${ASPECT[3]} 258deg 282deg, ${ASPECT[0]} 310deg)`,
+};
 
 // "Topografska (zelena–rjava–bela)" -> "Topografska" (the card; the whole name is its tooltip)
 export const shortName = (name) => String(name || "").split(/\s[(–-]/)[0];
@@ -85,13 +95,16 @@ export function buildPanel({ S, set, act, t }) {
   const label = (text) => h("div", { class: "t3-lab" }, text);
   const near = (id) => h("div", { class: "t3-docks", dataset: { near: id } });
 
+  // a choice as a card: its colours, its name under them
+  const card = (dataset, colours, name, title, onclick) => h("button", { type: "button", class: "t3-card", dataset, title, onclick },
+    h("i", { style: `background:${colours}` }), h("span", {}, name));
+  const mark = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
   // ---- relief colours: one card per palette
-  const cards = Object.keys(PALETTES).map((id) => h("button", { type: "button", class: "t3-card", dataset: { pal: id },
-    title: t(`terrain3d.palette.${id}`), onclick: () => { set("palette.name", id); paint(); } },
-  h("i", { style: `background:${paletteCss(id)}` }), h("span", {}, shortName(t(`terrain3d.palette.${id}`)))));
-  // ---- analysis: one button per kind
-  const modeBtns = MODES.map((m) => h("button", { type: "button", dataset: { mode: m }, onclick: () => { set("analysis.mode", m); el.refresh(); } },
-    P(`mode_short_${m}`)));
+  const cards = Object.keys(PALETTES).map((id) => { const name = t(`terrain3d.palette.${id}`);
+    return card({ pal: id }, paletteCss(id), shortName(name), name, () => { set("palette.name", id); paint(); }); });
+  // ---- analysis: one card per kind
+  const modeCards = Object.entries(MODE_PICTURES).map(([m, colours]) =>
+    card({ mode: m }, colours, P(`mode_${m}`), P(`mode_tip_${m}`), () => { set("analysis.mode", m); el.refresh(); }));
   const analysisMore = h("div", { class: "t3-sub" }, C.mix, bands, legend);
   const exagRow = h("div", { class: "t3-row2" }, C.exag,
     h("button", { type: "button", class: "t3-mini", title: P("real"), onclick: () => { set("exag", 1); C.exag.set(1); } }, "↺"));
@@ -101,7 +114,8 @@ export function buildPanel({ S, set, act, t }) {
   const tabs = {
     terrain: h("div", { class: "t3-tab", dataset: { tab: "terrain" } },
       label(P("colours")), h("div", { class: "t3-cards" }, cards), C.relief, C.around, C.shade, exagRow,
-      label(P("analysis")), h("div", { class: "t3-seg" }, modeBtns), analysisMore, C.contour, C.fade,
+      h("section", { class: "t3-box" }, label([P("analysis"), " ", h("small", {}, P("analysis_note"))]),
+        h("div", { class: "t3-cards t3-modes" }, modeCards), analysisMore), C.contour, C.fade,
       sec("colours_more", P("colours_more"), C.hue, C.sat, C.light,
         h("button", { type: "button", class: "t3-mini", title: P("colours_reset_title"), onclick: () => {
           set("palette.hue", 0); set("palette.sat", 1); set("palette.light", 1);
@@ -130,7 +144,7 @@ export function buildPanel({ S, set, act, t }) {
   }
 
   function paint() {
-    for (const c of cards) c.classList.toggle("on", c.dataset.pal === S.palette.name);
+    for (const c of cards) mark(c, c.dataset.pal === S.palette.name);
   }
 
   // ---- the camera bar (bottom middle): view mode, noclip, the whole area, low flight
@@ -143,12 +157,12 @@ export function buildPanel({ S, set, act, t }) {
 
   el.refresh = (state = {}) => {
     const a = S.analysis;
-    for (const b of modeBtns) b.classList.toggle("on", b.dataset.mode === a.mode);
+    for (const c of modeCards) mark(c, c.dataset.mode === a.mode);
     analysisMore.hidden = a.mode === "none";
     C.mix.hidden = a.mode === "none";
     bands.hidden = a.mode !== "height";
     h0.value = a.h0; h1.value = a.h1;
-    for (const [m, b] of Object.entries(camBtns)) b.classList.toggle("on", state.mode === m);
+    if (state.mode !== undefined) for (const [m, b] of Object.entries(camBtns)) b.classList.toggle("on", state.mode === m);
     if (state.noclip !== undefined) noclipBtn.classList.toggle("on", !!state.noclip);
     C.opacity.set(S.terrainOpacity);
     C.xray.set(S.xray);
@@ -157,7 +171,7 @@ export function buildPanel({ S, set, act, t }) {
     sunBox.refresh();
     paint();
     clear(legend);
-    if (a.mode === "height") legend.append(h("i", { class: "ramp" }), h("span", {}, `${a.h0} m`), h("span", {}, `${a.h1} m`));
+    if (a.mode === "height") legend.append(h("i", { class: "ramp", style: `background:${ramp}` }), h("span", {}, `${a.h0} m`), h("span", {}, `${a.h1} m`));
     const leg = a.mode === "slope" ? [SLOPE, "legend_slope"] : a.mode === "aspect" ? [ASPECT, "legend_aspect"] : null;
     if (leg) t.list(`terrain3d.panel.${leg[1]}`).forEach((txt, i) => legend.append(h("b", { style: `background:${leg[0][i]}` }, txt)));
   };

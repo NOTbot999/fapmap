@@ -37,6 +37,7 @@
 
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
+import { bareBefore } from "./firststate.js";
 import { boxOf, pointOf, sizeButton } from "./uisize.js";
 import { isPhone, onPhone } from "./phone.js";
 
@@ -60,6 +61,7 @@ export function prefsOf(settings, viewId, ids, legacy = null, shown = [], mods =
     order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, id);
   }
   const hidden = (Array.isArray(base.hidden) ? base.hidden : []).filter((id, i, a) => (known.has(id) || id === VIEWS_ID) && a.indexOf(id) === i && !mods.includes(id));
+  if (known.has(SIZE_ID) && !hidden.includes(SIZE_ID) && bareBefore(saved, viewId)) hidden.push(SIZE_ID);
   const own = Array.isArray(saved?.mods) ? saved.mods : [];
   hidden.push(...mods.filter((id) => !own.includes(id)));
   const p = saved?.pos;

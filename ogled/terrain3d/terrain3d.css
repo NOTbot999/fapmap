@@ -49,6 +49,9 @@
 .t3-pin { position: absolute; transform: translate(-50%, calc(-100% - 12px)); min-width: 220px; background: var(--t3-panel); border: 1px solid var(--t3-line);
   border-radius: var(--pnl-radius); padding: 8px 10px; line-height: 1.45; z-index: 3;
   pointer-events: auto; }   /* it sits in the click-through labels layer: its buttons must take clicks (user 2026-12-19) */
+.t3-pin:has(.o-tags) { width: min(400px, calc(100% - 16px)); }
+.t3-pin:has(.o-tags) .t { font-size: 18px; padding-right: 14px; }
+.t3-pin:has(.o-tags) .ll { font-size: 13px; font-weight: 400; }
 .t3-pin[hidden], .t3-dot[hidden] { display: none; }
 .t3-pin .t { color: #9fe0c3; font-weight: 600; }
 .t3-pin .ll { font-weight: 600; color: #fff; user-select: all; }
@@ -107,7 +110,7 @@
 .t3-view input[type=range] { accent-color: var(--t3-accent); }
 .t3-legend { display: flex; flex-wrap: wrap; gap: 3px; font-size: 11px; align-items: center; }
 .t3-legend b { padding: 1px 6px; border-radius: 4px; color: #111; }
-.t3-legend .ramp { display: block; width: 100%; height: 10px; border-radius: 4px; background: linear-gradient(90deg, #338c4d, #edde73, #9e6138, #f7f7f7); }
+.t3-legend .ramp { display: block; width: 100%; height: 10px; border-radius: 4px; }
 .t3-legend span { flex: 1; font-size: 10px; color: #8a94a3; } .t3-legend span:last-child { text-align: right; }
 .t3-panel .note, .t3-menu3d .note { color: #8a94a3; font-size: 11px; }
 .t3-cave { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 0; }
@@ -200,9 +203,15 @@
 .t3-card i { display: block; height: 30px; }
 .t3-card span { display: block; padding: 3px 2px; }
 .t3-card.on { border-color: var(--fab-active, #10b981) !important; }
-.t3-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.t3-seg button { padding: 5px 2px !important; font-size: 12px; }
-.t3-seg button.on { background: var(--fab-active, #10b981) !important; border-color: var(--fab-active, #10b981) !important; color: var(--look-active-fg, #06281d); }
+.t3-card.on span { background: var(--fab-active, #10b981); color: var(--look-active-fg, #06281d); font-weight: 600; }
+/* "Obarvaj teren" (27. 12. 2026, user: "vedno jih zgreSim"): a part of its own with a clear title and larger cards, four in a row or two and two */
+.t3-box { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; padding-top: 10px; border-top: 1px solid var(--t3-line); }
+.t3-box > .t3-lab { margin: 0; font-size: 13.5px; font-weight: 600; color: #dde3ea; }
+.t3-box > .t3-lab small { font-size: 11px; font-weight: 400; color: #8a94a3; }
+.t3-box > .t3-cards.t3-modes { grid-template-columns: repeat(auto-fit, minmax(clamp(21%, (340px - 100%) * 999, 45%), 1fr)); }
+.t3-modes .t3-card { display: flex; flex-direction: column; font-size: 13.5px; }
+.t3-modes .t3-card i { height: 36px; }
+.t3-modes .t3-card span { flex: 1; display: grid; place-content: center; padding: 6px 2px; }
 .t3-sub { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; border-left: 2px solid var(--t3-line); }
 .t3-sub[hidden], .t3-under[hidden] { display: none; }
 .t3-row2 { display: flex; align-items: flex-end; gap: 6px; }

@@ -26,6 +26,8 @@ import { d96ToWgs84, wgs84ToD96 } from "../shared/coords.js";
 import { createPointLayer } from "./points.js";
 import { h } from "../shell/dom.js";
 import { pointSource } from "../shared/sources.js";
+import { infoRows, kindName, tagRows } from "../shared/osmtags.js";
+import { tagList } from "../shared/markinfo.js";
 
 const RETRY_MS = 20000, RETRY_MAX_MS = 300000;
 const SLOW_MS = 20000;                // still loading after this: one line says the source is slow or down
@@ -94,7 +96,7 @@ export class MapMarkers {
       return doc.points.map(([E, N, name, info]) => ({ ...this._ll(E, N), e: E, n: N, name, info, fill: c.colour, emoji: c.emoji }));
     }
     const doc = await api.bg(`/api/map/poi/${encodeURIComponent(c.id)}`, { priority: 2, group: "map" });
-    return doc.points.map(([E, N, name, sub, info]) => ({ ...this._ll(E, N), e: E, n: N, name, sub, info, fill: c.colour, emoji: c.emoji }));
+    return doc.points.map(([E, N, name, sub, info, tags]) => ({ ...this._ll(E, N), e: E, n: N, name, sub, info, tags, fill: c.colour, emoji: c.emoji }));
   }
 
   _ll(e, n) { const { lat, lon } = d96ToWgs84(e, n); return { lat, lng: lon }; }
@@ -156,14 +158,17 @@ export class MapMarkers {
   _popup(c, p) {
     const { t, bus } = this.ctx;
     const fmt = (v) => Number(v).toFixed(0);
-    const rows = [];
-    const ext = pointSource(c.source);
+    const rows = [], ext = pointSource(c.source), data = p.tags ? tagRows(p.tags, p.name) : infoRows(p.info);
+    const kind = kindName(p.tags) || (c.source === "local" && kindName({ emergency: c.id === "hydrant" ? "fire_hydrant" : c.id })) || c.name;
+    const own = p.name && p.name !== c.name && p.name.toLowerCase() !== kind.toLowerCase();       // a place without a name carries the name of its kind; the same word is not said twice
+    const title = own ? p.name : kind;
     if (ext?.popupRows) {
       rows.push(...ext.popupRows(p, { h, t, fmt }));
     } else {
-      rows.push(h("div", { class: "muted" }, `${c.emoji || ""} ${c.name}`));
-      if (p.sub) rows.push(h("div", {}, p.sub));
-      if (p.info) rows.push(h("div", { class: "m-pop-info" }, p.info));
+      if (own) rows.push(h("div", { class: "muted" }, `${c.emoji || ""} ${kind}`));
+      if (data) rows.push(tagList(h, data));
+      if (p.sub && !p.tags) rows.push(h("div", {}, p.sub));
+      if (p.info && !data) rows.push(h("div", { class: "m-pop-info" }, p.info));
     }
     const { e, n } = p.e != null ? p : wgs84ToD96(p.lat, p.lng);
     rows.push(h("div", { class: "m-pop-coords" }, `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} · D96/TM E ${e.toFixed(0)} N ${n.toFixed(0)}`));
@@ -177,6 +182,6 @@ export class MapMarkers {
         navigator.clipboard.writeText(text).then(() => { ev.target.textContent = t("map.copied"); }, () => {});
       } }, t("map.copy")));
     rows.push(btns);
-    this.ctx.popup([p.lat, p.lng], h("div", { class: "m-pop" }, h("b", {}, p.name || c.name), ...rows));
+    this.ctx.popup([p.lat, p.lng], h("div", { class: "m-pop m-pop-big" }, h("b", {}, own || ext?.popupRows ? title : `${c.emoji || ""} ${title}`.trim()), ...rows));
   }
 }

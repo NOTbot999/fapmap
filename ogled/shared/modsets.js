@@ -5,6 +5,9 @@
 //   isSet(row), membersOf(row) -> [ids], setsOf(rows, id) -> [rows of the collections that have it]
 //   stopsWith(rows, row) -> [ids] of the mods that stop running when this one is switched off: itself and the members of a collection that
 //                       are not ticked (or opened, guest) themselves and are in no other ticked collection
+//   isOn(rows, row) -> it is switched on: by its own tick, or by a ticked collection that has it (viaOf). Only opened for now (guest): no; in a safe start
+//                       collections run nothing (no via), so only what is ticked itself
+//   viaOf(rows, row) -> [ids of the ticked collections that run it]; none for a collection and for a mod that failed
 //   firstLine(row) -> the first sentence of its description, short
 //   whereOf(row, t) -> "⛰ 3D teren → Okolje · ▤ Sloji": where a mod's tool stands (modplaces.js)
 
@@ -19,6 +22,8 @@ export function stopsWith(rows, row) {
   const lib = row.type === "collection";                       // of the library: its tick is also the tick of its mods
   return [row.id, ...membersOf(row)].filter((id, i) => !held(id) && (i === 0 || lib || !stays(id)));
 }
+export const viaOf = (rows, row) => (isSet(row) || row.error ? [] : (row.via || []).filter((id) => rows.some((r) => r.id === id && r.enabled !== false)));
+export const isOn = (rows, row) => row.enabled !== false || viaOf(rows, row).length > 0;
 export const firstLine = (row) => {
   const s = String(row?.description || "").trim().split(/(?<=[.!?])\s+(?=\p{Lu})/u)[0].replace(/\.$/, "");
   return s.length > 90 ? `${s.slice(0, 89).replace(/\s+\S*$/, "")} …` : s;

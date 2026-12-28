@@ -6,13 +6,13 @@
 //   tour = {name, line: [[lat, lon] …], pts: [[e, n] …], s: [m from the start], h: [m | null], long, up, down}      a point every ≥ 20 m, at most 1500
 //   askWay(view, [[lat, lon] …]) -> Promise<{line, ways: [{long, tags}]}>      a walk between places (BRouter, hiking-mountain); throws when there is none
 //   make(name, line, h) -> tour (pure);  even(line, most) -> the line with steps of the same length (pure)
-//   walk(tour, i, j, pace = 1) -> hours from the point i to j (also back), by DIN 33466 as »Umik pred nevihto« (pure);  pace 1.2 = a fifth faster
-//        4 km/h on the flat, 300 m up or 500 m down an hour; the longer of the two and half of the other. Descents take time too: without them the hour to turn back was too late
+//   walk(tour, i, j, pace = 1) -> hours from the point i to j (also back), by DIN 33466 (walk.js; pure);  pace 1.2 = a fifth faster;  a gap in the heights is climbed evenly
 //   steps(tour, i, j) -> [hours after the start of every point between] (pure)
 import { btn, row, h, keeper, num } from "/shared/modkit.js";
 import { wgs84ToD96 } from "/shared/coords.js";
+import { whole, smooth, steps as stepsOf } from "/shared/walk.js";
 
-const MOST = 1500, KMH = 4, UP = 300, DOWN = 500;
+const MOST = 1500;
 const flat = (a, b) => Math.hypot((b[0] - a[0]) * 111320, (b[1] - a[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
 export function even(line, most = MOST) {
   const s = [0]; for (let i = 1; i < line.length; i++) s.push(s[i - 1] + flat(line[i - 1], line[i])); const long = s.at(-1), n = Math.max(1, Math.min(most - 1, Math.ceil(long / 20))), out = []; let k = 0;
@@ -21,14 +21,11 @@ export function even(line, most = MOST) {
 }
 export function make(name, line, z) {
   const s = [0], g = z.map((v) => (Number.isFinite(v) ? v : null)); for (let i = 1; i < line.length; i++) s.push(s[i - 1] + flat(line[i - 1], line[i]));
-  // the lidar sees every stone: climbs are summed over a line smoothed over ~100 m
-  const w = Math.max(1, Math.round(50 / (s.at(-1) / Math.max(1, line.length - 1) || 1))), soft = g.map((v, i) => { let a = 0, n = 0; for (let j = Math.max(0, i - w); j <= Math.min(g.length - 1, i + w); j++) if (g[j] !== null) { a += g[j]; n++; } return v === null || !n ? null : a / n; });
-  let up = 0, down = 0; for (let i = 1; i < soft.length; i++) if (soft[i] !== null && soft[i - 1] !== null) { const d = soft[i] - soft[i - 1]; if (d > 0) up += d; else down -= d; }
+  const soft = smooth(g, s);      // climbs are summed over a smoothed line
+  const full = whole(soft, s); let up = 0, down = 0; for (let i = 1; i < full.length; i++) { const d = full[i] - full[i - 1]; if (d > 0) up += d; else down -= d; }
   return { name, line, pts: line.map(([a, b]) => { const p = wgs84ToD96(a, b); return [p.e, p.n]; }), s, h: soft, long: s.at(-1), up, down, gaps: g.filter((v) => v === null).length / g.length };
 }
-export function steps(t, i, j, pace = 1) {
-  const out = [0], d = j >= i ? 1 : -1; let x = 0; for (let k = i; k !== j; k += d) { const dh = t.h[k + d] === null || t.h[k] === null ? 0 : t.h[k + d] - t.h[k], flat = Math.abs(t.s[k + d] - t.s[k]) / 1000 / KMH, steep = dh > 0 ? dh / UP : -dh / DOWN; x += (Math.max(flat, steep) + Math.min(flat, steep) / 2) / pace; out.push(x); } return out;
-}
+export const steps = (t, i, j, pace = 1) => stepsOf(t.s, t.h, i, j, pace);
 export const walk = (t, i, j, pace = 1) => steps(t, i, j, pace).at(-1);
 export async function askWay(view, places) {
   const g = await view.fetchJson(`https://brouter.de/brouter?lonlats=${places.map((p) => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join("|")}&profile=hiking-mountain&alternativeidx=0&format=geojson`, 30 * 86400), f = g?.features?.[0]; if (!f) throw new Error("no way");

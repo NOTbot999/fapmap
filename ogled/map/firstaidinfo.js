@@ -10,7 +10,10 @@
 //   blocksIn(w, s, e, n) -> [[bx, by]] · blockBbox(bx, by) -> "w,s,e,n" (the server's points?bbox= for one block)
 //   accessText(v) -> "javno" | "zasebno" | "omejeno (…)" | v · whereText(tags) · hoursText(v)
 //   fmtDist(m) -> "350 m" / "1,2 km" · arrow(deg) -> "↗" · DIR_WORDS {S: "proti severu", …}
-//   detailRows(point) -> [[label, value]] for the popup · osmUrl(id) -> openstreetmap.org link · title(point)
+//   detailRows(point) -> [[label, value]] for the popup · detail(point) -> {signs, rows, more}: these rows and everything else the tags say (shared/osmtags.js) · osmUrl(id) -> openstreetmap.org link · title(point)
+
+import { accessWord, dateText, hoursText, labelled, tagRows } from "../shared/osmtags.js";
+export { hoursText };
 
 export const KINDS = {
   kit: { label: "Kovček prve pomoči", glyph: "✚", text: "✚", fill: "#16a34a" },
@@ -42,17 +45,12 @@ export function blockBbox(bx, by) {
   return [bx / PER_DEG, by / PER_DEG, (bx + 1) / PER_DEG, (by + 1) / PER_DEG].map((v) => v.toFixed(4)).join(",");
 }
 
-const ACCESS = {
-  yes: "javno", public: "javno", permissive: "javno",
-  private: "zasebno", no: "zasebno",
-  customers: "omejeno (za stranke)", permit: "omejeno (z dovoljenjem)", employees: "omejeno (za zaposlene)",
-  members: "omejeno (za člane)", restricted: "omejeno", designated: "omejeno", destination: "omejeno",
-};
+const ACCESS = { yes: "javno", public: "javno", permissive: "javno", private: "zasebno", no: "zasebno", restricted: "omejeno", designated: "omejeno", destination: "omejeno" };
 
 export function accessText(v) {
   const k = String(v || "").trim().toLowerCase();
   if (!k) return "";
-  return ACCESS[k] || `omejeno (${String(v).trim()})`;
+  return ACCESS[k] || `omejeno (${accessWord(k) || String(v).trim()})`;
 }
 
 export function whereText(tags = {}) {
@@ -65,11 +63,6 @@ export function whereText(tags = {}) {
   const level = String(tags.level ?? "").trim();
   if (level) parts.push(level === "0" ? "pritličje" : /^-?\d+$/.test(level) && +level < 0 ? `klet (${level})` : `nadstropje ${level}`);
   return parts.join(" · ");
-}
-
-export function hoursText(v) {
-  const s = String(v || "").trim();
-  return s === "24/7" ? "vedno (24/7)" : s;
 }
 
 export function fmtDist(m) {
@@ -97,8 +90,18 @@ export function detailRows(p) {
   add("Upravlja", tg.operator);
   add("Telefon", tg.phone || tg["contact:phone"] || tg["emergency:phone"]);
   add("Opis", tg["description:sl"] || tg.description);
-  add("Preverjeno", tg.check_date || tg["survey:date"]);
+  add("Preverjeno", dateText(tg.check_date || tg["survey:date"]));
   return rows;
+}
+
+const first = (tg, ...keys) => keys.find((k) => tg[k]);
+const KIND_TAG = /^(defibrillator|first_aid_kit|first_aid)$/;
+export function detail(p) {
+  const tg = p.tags || {};
+  const said = new Set(["name", "access", first(tg, "defibrillator:location:sl", "defibrillator:location", "location"), "indoor", "level", "opening_hours", "operator", "amenity", "healthcare", KIND_TAG.test(tg.emergency) ? "emergency" : "",
+    first(tg, "phone", "contact:phone", "emergency:phone"), first(tg, "description:sl", "description"), first(tg, "check_date", "survey:date")]);
+  const other = tagRows(Object.fromEntries(Object.entries(tg).filter(([k]) => !said.has(k))), p.name);
+  return { signs: other.signs, rows: [...detailRows(p).map(([a, b]) => labelled(a, b)), ...other.rows], more: other.more };
 }
 
 export function osmUrl(id) {

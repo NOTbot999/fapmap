@@ -1,9 +1,13 @@
-// 🧩 Modi in Zemljevid and Slovenija 3D (user 25. 12. 2026, by the user's own sketch): the window with the collections on top and every
-// installed mod below, each with its tick, and the buttons of the ticked collections at the end of the column.
-//   A collection is a list of mods (mod.json "collection": {"members": [ids]}, or a collection of the library). Its tick »Prikaži vse« runs them and
+// 🧩 Modi in Zemljevid and Slovenija 3D (user 25. 12. 2026, by the user's own sketch): the window with the collections and the
+// mods that are switched on, each with its tick, and the buttons of the ticked collections at the end of the column.
+//   Only what is on (user 28. 12. 2026: »modi=vklopljeni modi, moji modi = nameSceni modi, repozitorij = vsi modi v online library«; before that every
+//   installed mod stood here): here a mod is switched off and is gone from the list at once, it is switched on in 📦 Moji modi (the button on top), a collection in 🗂 Moje zbirke.
+//   A collection is a list of mods (mod.json "collection": {"members": [ids]}, or a collection of the library). Its tick runs them and
 //   puts its button into the column. The button opens the list of its mods, or, with a script (terrain3d hook: host.collectionWindow), its own window.
 //   A mod's own tick puts its tool where such tools stand already (▤ Sloji, 🧭 Navigacija, ⛰ 3D teren …), marked 🧩 MOD (modplaces.js, docks.js).
-//   A mod that runs only for a collection is not there (hushed), only behind the collection's button.
+//   A mod that runs only for a collection is not there (hushed), only behind the collection's button. Its tick is filled all the same, in another colour
+//   and with the names of the collections (user 27. 12.: »Zakaj se ne prikazejo vklopljeni ko vklopim zbirko?«). A click on such a tick opens a line in its card:
+//   switch the collection off, or keep the mod also without it. The same line comes when the mod's own tick is taken away and a collection still runs it.
 //   A click on the name opens the mod's window (or the list of a collection), the square is the tick (user 25. 12.: »klik na mod ga odpre/prikaZe njegovo
 //   okno, kvadratek pa vklopi«). A mod without its tick runs for that window only (hushed, "guest" on the server) until the app ends or the tick is used.
 //
@@ -21,10 +25,11 @@
 
 import { h, clear } from "../shell/dom.js";
 import { extensionNow, loadExtensions } from "./extensions.js";
-import { editSets, openMod } from "./modlink.js";
-import { firstLine, isSet, membersOf, setsOf, whereOf } from "./modsets.js";
+import { editSets, myMods, openMod } from "./modlink.js";
+import { firstLine, isOn, isSet, membersOf, setsOf, viaOf as setsThatRun, whereOf } from "./modsets.js";
 import { hasWindow } from "./modplaces.js";
 import { follow, loseWork, switchMod } from "./modswitch.js";
+import { onPacks, packsNow, readPacks, terrainNote } from "./terrainpacks.js";
 
 const HOOK = { map: "map", "3d": "terrain3d" }, OTHER = { map: "3d", "3d": "map" };
 const views = new Map();                       // "map" | "3d" -> what createCollections gave: one view opens a mod of the other
@@ -52,13 +57,16 @@ export function createCollections({ viewId, host, fab, docks, bus, api, t, toast
   // the running mods are known at once (before they put their tools anywhere), the whole list a little later
   const early = loadExtensions().then((exts) => { if (!again) rows = new Map(exts.map((e) => [e.id, { ...e, hooks: Object.keys(e.hooks || {}), enabled: e.ticked }])); });
 
-  async function refresh() {
+  let newest = null;
+  const refresh = () => (newest = reread());                             // done when the newest reading is done -> true: the list is new
+  async function reread() {
     const no = ++again;
     if (notYet) { notYet = "modi.loading"; paint(); }                     // asked again after an error
     let r;
-    try { r = await api.get("/api/workshop/mods?local=1"); } catch (e) { console.error("collections", e); if (notYet && no === again) { notYet = "modi.no_list"; paint(); } return; }
-    if (no !== again) return;                                          // a newer one is under way
+    try { r = await api.get("/api/workshop/mods?local=1"); } catch (e) { console.error("collections", e); if (no !== again) return newest; if (notYet) { notYet = "modi.no_list"; paint(); } return false; }
+    if (no !== again) return newest;                                   // a newer one is under way
     notYet = "";
+    if (say.textContent === t("modi.no_list")) say.textContent = "";      // it came after all
     rows = new Map([...(r.preinstalled || []), ...r.items, ...(r.extensions || [])].map((x) => [x.id, x]));
     fab.setSets(sets().map((s) => ({ id: s.id, text: iconOf(s), label: s.name || s.id, onClick: () => openSet(s.id) })));
     for (const [id, w] of scripts) if (!rows.has(id)) w.close();
@@ -68,6 +76,7 @@ export function createCollections({ viewId, host, fab, docks, bus, api, t, toast
     paint();
     list?.paint();
     lit();
+    return true;
   }
   const ready = early.then(refresh);
   let soon = null;
@@ -279,37 +288,99 @@ export function createCollections({ viewId, host, fab, docks, bus, api, t, toast
   // ------------------------------------------------------------------ 🧩 Modi
   const say = h("p", { class: "modi-say", role: "status" }), top = h("div", {}), rest = h("div", {});
   const search = h("input", { type: "search", class: "modi-search", placeholder: t("modi.search"), "aria-label": t("modi.search"), oninput: () => { query = search.value.trim().toLowerCase(); paint(); } });
+  let ask = "";                                                         // the mod whose card says that a collection runs it
   const boxes = new Map();                                              // id -> the tick, so that a switch does not rebuild the list under the pointer
 
-  async function tick(r, box) {
+  const viaOf = (r) => setsThatRun(all(), r);
+  const nameOf = (id) => rows.get(id)?.name || id;
+  const viaText = (via) => t(via.length > 1 ? "modi.via_more" : "modi.via", { list: via.map(nameOf).join(", ") });
+  // the answer to a click on a mod that runs with a collection
+  function heldLine(r) {
+    const via = viaOf(r), go = (text, fn, hint) => h("button", { type: "button", class: "modi-act", title: hint, onclick: (e) => { for (const b of e.currentTarget.parentElement.querySelectorAll("button")) b.disabled = true; fn(); } }, text);
+    const flip = (x, on) => { const b = boxes.get(x.id) || h("input", { type: "checkbox" }); ask = "";      /* the search may hide the card of the collection */ b.checked = on; tick(x, b).then((ok) => { if ([boxes.get(x.id), win?.el, document.body].includes(document.activeElement)) boxes.get(r.id)?.focus({ preventScroll: true }); if (ok) stillRuns(r.id); }); };      // the focus stays with this mod
+    return h("div", { class: "modi-held", role: "status" }, h("p", {}, t(via.length > 1 ? "modi.held_more" : "modi.held", { list: via.map(nameOf).join(", ") })),
+      ...via.map((id) => rows.get(id)).filter(Boolean).map((s) => go(t("modi.held_off", { name: s.name || s.id }), () => flip(s, false), t("modi.held_off_hint"))),
+      r.enabled === false ? go(t("modi.held_keep"), () => flip(r, true), t("modi.held_keep_hint")) : null,
+      go(t("modi.held_leave"), () => { ask = ""; setTimeout(() => { paint(); if (!ask) boxes.get(r.id)?.focus({ preventScroll: true }); }, 300); }));      // the second click of a double click must not land on the next card
+  }
+  function picked(r, box) {
+    if (r.enabled === false && viaOf(r).length) { box.checked = true; question(r); return; }       // a double click must not close it again
+    ask = "";
+    const off = !box.checked;
+    tick(r, box).then((ok) => { if (ok && off && !ask) stillRuns(r.id); });
+  }
+  // switched off, but a collection runs it on: said at once, or the click would look as if it did nothing
+  function stillRuns(id) {
+    const r = rows.get(id);
+    if (r && r.enabled === false && viaOf(r).length) question(r);
+  }
+  // the line at once and in sight, also while another mod is being switched (paint waits then)
+  function question(r) {
+    ask = r.id;
+    if (!win) return;
+    for (const old of win.body.querySelectorAll(".modi-held")) old.remove();
+    const line = heldLine(r);
+    boxes.get(r.id)?.closest(".modi-card")?.append(line);
+    line.scrollIntoView({ block: "nearest" });
+  }
+
+  const waiting = new Set();                                            // the mods being switched: their ticks wait until the list is new (a second click would be about the old one)
+  async function tick(r, box) {                                         // -> true: the list is new
+    waiting.add(r.id);
     box.disabled = true;
     busy++;
     say.textContent = "";
+    let kept = false, gone = "";
+    // the server has it: what no longer runs leaves the list at once, before the page has let go of it and the new list is read (seconds in Slovenija 3D)
+    const saved = (rec) => {
+      kept = true;
+      for (const m of [{ id: r.id, enabled: box.checked }, ...(rec.members_switched || [])]) if (rows.has(m.id)) rows.set(m.id, { ...rows.get(m.id), enabled: m.enabled });
+      if (box.checked) return;
+      if (!isOn(all(), rows.get(r.id) || r)) say.textContent = gone = t(isSet(r) ? "modi.gone_set" : "modi.gone", { name: nameOf(r.id) });
+      paint(true);
+      if (win && document.activeElement === document.body) win.el.focus({ preventScroll: true });
+    };
+    const told = (text) => { say.textContent = [gone, text].filter(Boolean).join(" "); };
     try {
-      const done = await switchMod(api, r, box.checked, { rows: all() });
+      const done = await switchMod(api, r, box.checked, { rows: all(), saved });
       if (!done) box.checked = !box.checked;                           // the person kept the unsaved work
       else {
         const bad = done.done.on.find((x) => x.error);
-        if (bad) say.textContent = t("modi.failed", { name: rows.get(bad.id)?.name || bad.id, error: bad.error });
-        else if (done.rec.safe) say.textContent = t("modi.safe");
-        else if (done.rec.restart) say.textContent = t("modi.restart");
-        else if (done.done.off.some((x) => !x.clean) || done.done.kept.length) say.textContent = t("modi.reload");
+        if (bad) told(t("modi.failed", { name: rows.get(bad.id)?.name || bad.id, error: bad.error }));
+        else if (done.rec.safe) told(box.checked ? t("modi.safe") : "");
+        else if (done.rec.restart) told(t("modi.restart"));
+        else if (done.done.off.some((x) => !x.clean) || done.done.kept.length) told(t("modi.reload"));
       }
     } catch (e) {
-      box.checked = !box.checked;
-      say.textContent = String(e?.message || e);
-    } finally { busy--; box.disabled = false; }
-    if (document.activeElement === document.body) box.focus({ preventScroll: true });      // a disabled box loses the focus
-    refresh();
+      if (!kept) box.checked = !box.checked;
+      told(String(e?.message || e));
+    } finally { busy--; }
+    const ok = await Promise.race([refresh(), new Promise((done) => setTimeout(done, 8000))]).catch(() => false);      // no answer: the ticks are not locked for good
+    waiting.delete(r.id);
+    if (!ok) {                                                          // the switch itself is known (box), only the new list is not
+      if (rows.has(r.id)) rows.set(r.id, { ...rows.get(r.id), enabled: box.checked });
+      say.textContent ||= t("modi.no_list");
+      paint();
+    }
+    box.disabled = false;
+    if (boxes.has(r.id)) boxes.get(r.id).disabled = false;
+    if (win && [document.body, win.el].includes(document.activeElement)) (boxes.get(r.id) || win.el).focus({ preventScroll: true });      // a disabled box loses the focus
+    return !!ok;
   }
 
-  function card(r, sub, words = "") {
-    const on = r.enabled !== false, name = `${iconOf(r)} ${r.name || r.id}`;
-    const box = h("input", { type: "checkbox", class: "modi-tick", checked: on || null, "aria-label": `${r.name || r.id}: ${words || t("modi.show")}`, dataset: { mod: r.id }, onchange: () => tick(r, box) });
+  // a mod with terrain has no place in a window: what its switch does now. Only the words change while a download runs, not the list under the pointer
+  const terrainWords = (id) => terrainNote(packsNow(), id, t) || whereOf(rows.get(id) || {}, t);
+  const terrainLine = (r) => h("span", { dataset: { terrainNote: r.id } }, terrainWords(r.id));
+  onPacks(() => { for (const el of win?.el.querySelectorAll("[data-terrain-note]") || []) { const s = terrainWords(el.dataset.terrainNote); if (el.textContent !== s) el.textContent = s; } });
+
+  function card(r, sub) {
+    const via = r.enabled !== false ? [] : viaOf(r), off = t("modi.switch_off", { name: r.name || r.id }), hint = via.length ? viaText(via) : off, name = `${iconOf(r)} ${r.name || r.id}`;
+    const box = h("input", { type: "checkbox", class: `modi-tick${via.length ? " via" : ""}`, checked: true, disabled: waiting.has(r.id) || null, "aria-label": via.length ? `${r.name || r.id}: ${hint}` : hint, dataset: { mod: r.id }, onchange: () => picked(r, box) });
     boxes.set(r.id, box);
     const head = h("button", { type: "button", class: "modi-open", title: t("modi.open_mod", { name: r.name || r.id }), dataset: { open: r.id }, "aria-busy": opening === r.id ? "true" : null, onclick: () => openCard(r.id) },
-      h("b", {}, name), h("small", {}, sub), r.error ? h("small", { class: "bad" }, String(r.error).slice(0, 120)) : null);
-    return h("div", { class: `modi-card${on ? " on" : ""}`, dataset: { card: r.id } }, head, h("label", { class: "modi-pick", title: words || t("modi.show") }, words ? h("span", { class: "modi-words" }, words) : null, box));
+      h("b", {}, name), via.length ? h("small", { class: "modi-via" }, viaText(via)) : null, h("small", {}, sub), r.error ? h("small", { class: "bad" }, String(r.error).slice(0, 120)) : null);
+    return h("div", { class: "modi-card on", dataset: { card: r.id } }, head, h("label", { class: "modi-pick", title: hint }, box),
+      ask === r.id && viaOf(r).length ? heldLine(r) : null);
   }
 
   let opening = "";                                                     // the card whose mod is starting: a second click waits
@@ -323,19 +394,20 @@ export function createCollections({ viewId, host, fab, docks, bus, api, t, toast
     finally { opening = ""; win?.el.querySelector(".modi-open[aria-busy]")?.removeAttribute("aria-busy"); }
   }
 
-  function paint() {
-    if (!win || busy) return;
+  function paint(force = false) {
+    if (!win || (busy && !force)) return;
     const y = win.body.scrollTop, at = document.activeElement?.dataset || {}, now = all();
-    const mine = now.filter(isSet).sort(byName), hit = (r) => !query || `${r.name} ${r.id} ${r.description || ""}`.toLowerCase().includes(query);
-    const mods = now.filter((r) => !isSet(r) && hit(r)).sort(byName);
+    const on = now.filter((r) => isOn(now, r)).sort(byName), hit = (r) => !query || `${r.name} ${r.id} ${r.description || ""}`.toLowerCase().includes(query);
+    const mine = on.filter((r) => isSet(r) && hit(r)), mods = on.filter((r) => !isSet(r) && hit(r)), titled = (text, cards) => (cards.length ? [h("h4", {}, text), ...cards] : []);
     boxes.clear();
-    search.hidden = !!notYet;
-    if (notYet) { clear(top).append(h("p", { class: "modi-note" }, t(notYet))); clear(rest); return; }
-    clear(top).append(...(mine.length ? mine.map((r) => card(r, membersOf(r).map((id) => rows.get(id)?.name || id).join(" · "), t("modi.show_all"))) : [h("p", { class: "modi-note" }, t("modi.no_sets"))]));
-    clear(rest).append(...(mods.length ? mods.map((r) => {
-      const into = setsOf(now, r.id).map((s) => s.name);
-      return card(r, [whereOf(r, t), into.length ? t(into.length > 1 ? "modi.in_sets" : "modi.in_set", { list: into.join(", ") }) : ""].filter(Boolean).join(" · "));
-    }) : [h("p", { class: "modi-note" }, t(query ? "modi.no_hit" : "modi.none"))]));
+    search.hidden = !!notYet || !on.length;
+    if (notYet || !(mine.length + mods.length)) { clear(top).append(h("p", { class: "modi-note", role: "status" }, t(notYet || (on.length ? "modi.no_hit" : "modi.none")))); clear(rest); return; }
+    clear(top).append(...titled(t("modi.sets"), mine.map((r) => card(r, membersOf(r).map((id) => rows.get(id)?.name || id).join(" · ")))));
+    clear(rest).append(...titled(t("modi.all"), mods.map((r) => {
+      const into = viaOf(r).length && r.enabled === false ? [] : setsOf(on, r.id).map((s) => s.name);      // the line above says it already
+      const parts = [r.terrain ? terrainLine(r) : whereOf(r, t), into.length ? t(into.length > 1 ? "modi.in_sets" : "modi.in_set", { list: into.join(", ") }) : ""].filter(Boolean);
+      return card(r, parts.flatMap((x, i) => (i ? [" · ", x] : [x])));
+    })));
     win.body.scrollTop = y;
     if (at.mod) boxes.get(at.mod)?.focus({ preventScroll: true });
     else if (at.open) win.body.querySelector(`[data-open="${CSS.escape(at.open)}"]`)?.focus({ preventScroll: true });
@@ -344,12 +416,14 @@ export function createCollections({ viewId, host, fab, docks, bus, api, t, toast
   function toggle() {
     if (win) { leave(win.el, win.back); win = null; lit(); return; }
     const back = document.activeElement;
-    const el = frame("okno", `🧩 ${t("modi.title")}`, toggle, say, h("p", { class: "modi-note" }, t("modi.how")), h("button", { type: "button", class: "modi-edit", onclick: () => editSets(bus) }, t("modi.edit")), h("h4", {}, t("modi.sets")), top, h("h4", {}, t("modi.all")), search, rest,
-      h("button", { type: "button", class: "modi-link", onclick: () => bus.emit("view:open", { view: "library" }) }, t("modi.library")));
+    const el = frame("okno", `🧩 ${t("modi.title")}`, toggle, say, h("p", { class: "modi-note" }, t("modi.how")), h("button", { type: "button", class: "modi-edit", onclick: () => myMods(bus) }, t("modi.mine")), search, top, rest,
+      h("button", { type: "button", class: "modi-link", onclick: () => editSets(bus) }, t("modi.edit")));
     win = { el, back, body: el.querySelector(".ui-panel-body") };
+    ask = "";
     focusOn(el);
     paint();
     refresh();
+    if (!packsNow()) readPacks();
     lit();
   }
 

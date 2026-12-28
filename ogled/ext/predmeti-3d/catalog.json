@@ -3780,7 +3780,7 @@
    "id": "vrtna-uta",
    "name": "Vrtna uta",
    "category": "oprema",
-   "icon": "🛖",
+   "icon": "🏡",
    "description": "Šestkotna lesena uta Ø 3,6 m z ograjo in skodlasto streho.",
    "model": "models/vrtna-uta.glb",
    "triangles": 222,

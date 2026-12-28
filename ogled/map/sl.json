@@ -222,6 +222,7 @@
     "failed": "Poti ni mogoče izračunati {error}. Brez povezave deluje le pot, ki je že bila izračunana.",
     "alternatives": "Na karti je še {n} drugih možnosti (sivo) – klikni za izbiro.",
     "alts_title": "Poti (klik izbere – tukaj ali na karti)",
+    "no_descent": "Višine na tej poti niso znane, zato čas ne šteje spusta.",
     "way_n": "Pot {n}",
     "gravel_way": "⚠ Po kolovozu",
     "gravel_way_n": "⚠ Pot {n} po kolovozu",

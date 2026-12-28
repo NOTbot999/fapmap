@@ -23,7 +23,8 @@
 import { h, clear } from "../shell/dom.js";
 import { makePanel } from "./panel.js";
 import { createPointLayer } from "./points.js";
-import { KINDS, NEAR_KINDS, ALL_KINDS, ONLY_MIN_ZOOM, shownKinds, blocksIn, blockBbox, fmtDist, arrow, DIR_WORDS, detailRows, osmUrl, title, accessText, whereText } from "./firstaidinfo.js";
+import { KINDS, NEAR_KINDS, ALL_KINDS, ONLY_MIN_ZOOM, shownKinds, blocksIn, blockBbox, fmtDist, arrow, DIR_WORDS, detail, osmUrl, title, accessText, whereText } from "./firstaidinfo.js";
+import { tagList } from "../shared/markinfo.js";
 
 const MIN_ZOOM = 12;
 const MAX_BLOCKS_PER_VIEW = 12;
@@ -93,12 +94,11 @@ function icon(kind, size = 18) {
 export function showFirstAidPopup(ctx, p) {
   const { t, view } = ctx;
   const T = (k, v) => t(`map.firstaid.${k}`, v);
-  const rows = detailRows(p);
   const url = osmUrl(p.id);
-  ctx.popup([p.lat, p.lon ?? p.lng], h("div", { class: "m-pop", id: "m-fa-pop" },
+  ctx.popup([p.lat, p.lon ?? p.lng], h("div", { class: "m-pop m-pop-big", id: "m-fa-pop" },
     h("div", { class: "m-fa-head" }, icon(p.kind, 22), h("b", {}, title(p))),
     p.dist_m != null ? h("div", { class: "muted" }, `${fmtDist(p.dist_m)} ${arrow(p.bearing)} ${DIR_WORDS[p.dir] || ""}`) : null,
-    h("dl", { class: "m-kv" }, rows.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+    tagList(h, detail(p)),
     h("div", { class: "m-pop-info" }, SOURCE, url ? [" · ", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, T("osm_link"))] : null),
     h("div", { class: "m-pop-btns" },
       h("button", { type: "button", class: "m-btn", onclick: () => view.openPanel("firstaid", { from: [p.lat, p.lon ?? p.lng], label: title(p) }) }, T("nearest_here")),

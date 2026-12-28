@@ -202,6 +202,7 @@
   "review_ph": "Kratko mnenje (neobvezno, do 500 znakov)",
   "reviews_none": "Še nihče ni napisal mnenja.",
   "sort_title": "Razvrsti",
+  "sort_not_saved": "Razvrstitve ni bilo mogoče shraniti; velja do zaprtja aplikacije.",
   "installed_ok_3d": "Nameščeno: {name} {version}. Vidiš ga v Sloveniji 3D.",
   "installed_ok_layer": "Nameščeno: {name} {version}. Sloj je vklopljen na zemljevidu (▤ Sloji → 🧩 Modi).",
   "installed_ok_markers": "Nameščeno: {name} {version}. Oznake so na zemljevidu (📍 Markerji → 🧩 Modi) in v 3D.",
@@ -297,7 +298,7 @@
   },
   "terrain": {
     "app": "✔ Je v aplikaciji, ni ga treba prenesti.",
-    "own": "✔ Že imaš: aplikacija uporablja natančnejši teren iz tvoje mape s podatki. Ni ga treba prenesti.",
+    "own": "Ničesar ni treba prenesti.",
     "have": "✔ Teren je prenesen ({size}).",
     "none": "Teren še ni prenesen ({size}).",
     "part": "Preneseno {done} od {total}.",

@@ -2,6 +2,7 @@
 // (sections/fapmap/web/js/shared/icons.js, the user's own app) so the buttons look as there; views, firstaid and lidar
 // are new. Contract: icon(name, cls?) -> an <svg class="i"> element (unknown name: an empty one); ICONS = the names.
 const P = {
+  bottle: '<path d="M10 2h4v3.2l1.6 2.3c.6.9.9 1.9.9 3V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-9.5c0-1.1.3-2.1.9-3L10 5.2Z"/><path d="M12 11.5s-2 2.3-2 3.7a2 2 0 0 0 4 0c0-1.4-2-3.7-2-3.7Z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/>',
   pin: '<path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',

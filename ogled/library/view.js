@@ -60,6 +60,7 @@ import { lookMaker } from "./lookmaker.js";
 import { createSets } from "./sets.js";
 import { dataHere, terrainRow, terrainSum } from "./terrainrow.js";
 import { gb } from "../shared/terrainpacks.js";
+import { createKeep } from "../shared/keep.js";
 import { t as text, loadPartTexts } from "../shared/texts.js";
 import { framed, KIND_COLOUR, kindOf } from "../shared/modframe.js";
 import { GROUPS, packsOf, search as deepSearch, SORT_DIR, SORT_KEYS, sortRows } from "./facets.js";
@@ -75,20 +76,16 @@ const MOD = new Set(["moderator", "owner"]);
 let ctx = null;
 // what is installed, in three tabs: the mods, the collections, both together (user 25. 12. 2026)
 // a mod that came with the app and waits in 🌐 Repozitorij: not switched on, and never taken from there (docs/NACRT_KNJIZNICA_MODOV.md)
-const onShelf = (r) => r.source === "shelf" || (r.ships === "shelf" && r.enabled === false && !r.taken && !r.guest);
+const unasked = (r) => r.source === "shelf" || (r.ships === "shelf" && r.enabled === false && !r.taken && !r.guest);
+// one that runs with a switched-on collection does not wait: it stands in 📦 Moji modi while the collection is on
+const onShelf = (r) => unasked(r) && !(r.via || []).length;
 const MINE = ["installed", "sets", "all"], onMine = () => MINE.includes(S.tab);
 const S = { status: null, tab: "installed", items: [], sel: null,
   known: new Map(),                   // every mod that is here or came with the app, by its id (the pages of mods, the pictures of modpacks)
   trail: [], page: null, scroll: null,          // the pages of mods behind the one that is open, the one that is open, where the list stood
   q: "", hidden: false, updates: [], queueCount: 0, online: true, histOpen: new Set(),
   picks: {}, moreOf: new Set(),       // the ticks of the search (facets.js), and its groups that show every value
-  ...(() => {
-    let key = "name", dir = null;
-    try { key = localStorage.getItem("fapmap.mods.sort") || key; dir = localStorage.getItem("fapmap.mods.sortdir"); }
-    catch { /* private window */ }
-    if (!SORT_KEYS.includes(key)) key = "name";
-    return { sort: key, dir: dir === "asc" || dir === "desc" ? dir : SORT_DIR[key] };
-  })(),
+  sort: "name", dir: SORT_DIR.name,       // kept in library/prefs (ui.keep)
   mgr: { extensions: [], conflicts: [], safe: { on: false }, safe_next: false }, reloadNeeded: false };
 const PICTURE_MAX = 4 * 1048576;          // the mod server's screenshot_mb (library/config.py); bigger ones are shrunk
 const ui = {};
@@ -314,7 +311,7 @@ function pageActs(it, small = false) {
       : h("button", { type: "button", class: `b-btn primary${small ? " small" : ""}`, dataset: { sub: it.id }, title: t("repo.subscribe_title"),
         onclick: async (e) => { e.stopPropagation(); e.target.disabled = true; if (await getMod(it, it.latest)) await redraw(); else e.target.disabled = false; } }, t("repo.subscribe"))];
   }
-  if (onShelf(it) && !(it.via || []).length) {
+  if (onShelf(it)) {
     return [h("button", { type: "button", class: `b-btn primary${small ? " small" : ""}`, dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
       onclick: async (e) => { e.stopPropagation(); e.target.disabled = true; if (await addShelf(it)) await redraw(); else e.target.disabled = false; } }, isSet(it) ? t("page.add_all", { n: membersOf(it).length }) : t("repo.add"))];
   }
@@ -352,6 +349,10 @@ const localRows = (m) => [...m.items, ...(m.extensions || []), ...(m.preinstalle
 // (a mod of the shelf that was taken once stands in both lists of the answer: the row of the one that is installed counts)
 const know = (m) => { S.known = new Map([...(m.shelf || []), ...localRows(m).map((r) => (onShelf(r) ? { ...r, have: true } : r))].map((r) => [r.id, r])); };
 
+// for modsets.js stopsWith: S.items of 🌐 Repozitorij lacks the mods that run with a collection; only what is installed: a collection
+// that merely lies on the shelf or on the mod server runs nothing, so it holds none of its mods
+const hereNow = () => [...S.known.values()].filter((r) => r.local);
+
 // ➕ Dodaj: a mod that came with the app; one the person removed is installed again from the app's folder
 async function addShelf(it) {
   if (it.have) return setEnabled(it, true);
@@ -365,16 +366,16 @@ async function addShelf(it) {
 // its big files go with the mod: said before
 // (with a modpack those of its mods that run only through it)
 const heldBy = (id, but) => [...S.known.values()].some((s) => s.id !== but && !s.remote && isSet(s) && !onShelf(s) && membersOf(s).includes(id));      // (another modpack that the person keeps needs it)
-const dataOf = (it, shelf = false) => [...(shelf && (heldBy(it.id) || it.via?.length) ? [] : [it.id]), ...membersOf(it).filter((id) => { const r = S.known.get(id); return r && !r.taken && r.enabled === false && onShelf(r) && !heldBy(id, it.id); })].reduce((n, id) => n + dataHere(id), 0);
+const dataOf = (it, shelf = false) => [...(shelf && (heldBy(it.id) || it.via?.length) ? [] : [it.id]), ...membersOf(it).filter((id) => { const r = S.known.get(id); return r && !r.taken && r.enabled === false && unasked(r) && !heldBy(id, it.id); })].reduce((n, id) => n + dataHere(id), 0);
 const dataGoes = (it, shelf) => !dataOf(it, shelf) || window.confirm(t("terrain.remove_sure", { name: it.name || it.id, size: gb(dataOf(it, shelf)) }));
 
 async function backToShelf(it) {
   if (!dataGoes(it, true)) return false;
-  const sure = await loseWork(stopsWith(S.items, it).map((id) => ({ id, enabled: false })));
+  const sure = await loseWork(stopsWith(hereNow(), it).map((id) => ({ id, enabled: false })));
   if (!sure) return false;
   const r = await guard(() => ctx.api.put(`${W}/installed/${encodeURIComponent(it.id)}`, { enabled: false, shelf: true }));
   if (!r) return false;
-  await follow(stopsWith(S.items, it).map((id) => ({ id, version: r.version, enabled: false, type: "extension" })), sure);
+  await follow(stopsWith(hereNow(), it).map((id) => ({ id, version: r.version, enabled: false, type: "extension" })), sure);
   say(t("repo.backed", { name: it.name || it.id }), "ok");
   await refresh({ quiet: true });
   return true;
@@ -662,7 +663,8 @@ function managerRow(r) {
     upd && (r.net || (S.online && src === "repo")) ? h("button", { type: "button", class: "b-btn small primary", dataset: { update: r.id },
       onclick: async (e) => { e.target.disabled = true; if (await (r.net ? fetchNewer(r) : install(r.id, upd, r.name))) refresh({ quiet: true }); else e.target.disabled = false; } },
     t("repo.update", { version: upd })) : null,
-    r.ships === "shelf" ? h("button", { type: "button", class: "b-btn small danger", dataset: { shelve: r.id }, title: t("repo.back_title"),
+    // while a collection runs it, nothing would go away: no 🗑 (the collection is switched off or removed instead)
+    r.ships === "shelf" ? (r.via || []).length ? null : h("button", { type: "button", class: "b-btn small danger", dataset: { shelve: r.id }, title: t("repo.back_title"),
       onclick: async (e) => { e.target.disabled = true; if (!(await backToShelf(r))) e.target.disabled = false; } }, t("mgr.remove"))
       : !["dev", "pre", "own"].includes(src) ? h("button", { type: "button", class: "b-btn small danger", dataset: { remove: r.id }, title: t("uninstall"),
       onclick: async (e) => { e.target.disabled = true; if (!(await removeMod(r))) e.target.disabled = false; } }, t("mgr.remove")) : null);
@@ -854,7 +856,8 @@ async function checkUpdates() {
   const r = await guard(() => ctx.api.get(`${W}/updates`));
   if (!r) return;
   S.updates = [...r.updates, ...S.updates.filter((u) => u.net && !r.updates.some((x) => x.id === u.id))];
-  say(r.updates.length ? t("updates_bar", { n: r.updates.length }) : t("updates_none"), r.updates.length ? "" : "ok");
+  const n = S.updates.length;                                 // with those the app fetches from the internet (net), as on the button »Posodobi vse«
+  say(n ? t("updates_bar", { n }) : t("updates_none"), n ? "" : "ok");
   if (r.gone.length) say(`${ui.msg.textContent} ${t("updates_gone", { ids: r.gone.join(", ") })}`);
   paintTabs();
   if (onMine()) paintList();
@@ -873,7 +876,7 @@ function modSwitch(it) {
 }
 
 async function setEnabled(it, on) {
-  const r = await guard(() => switchMod(ctx.api, it, on, { rows: S.items, saved: (rec) => {
+  const r = await guard(() => switchMod(ctx.api, it, on, { rows: hereNow(), saved: (rec) => {
     if (on) switchOnLayers({ ...it, ...rec, source: it.source, layer: it.layer, parts: it.parts || rec.parts }, true);
   } }));
   if (!r) return false;
@@ -888,8 +891,7 @@ async function setEnabled(it, on) {
   if (onMine()) await refresh({ quiet: true });
   else {
     for (const m of [{ id: it.id, enabled: on }, ...switched]) {
-      const x = S.items.find((y) => y.id === m.id);
-      if (x) x.enabled = m.enabled;
+      for (const x of [S.items.find((y) => y.id === m.id), S.known.get(m.id)]) if (x) x.enabled = m.enabled;
     }
   }
   if (S.page) {                                                         // its page, or the one of its modpack
@@ -905,7 +907,7 @@ async function removeMod(it) {
   if (dataOf(it) ? !dataGoes(it) : !window.confirm(t(coll ? "coll.delete_confirm" : "delete_mod_confirm", { name: it.name || it.id }))) return false;
   // a collection: "Izbrišem tudi mode v zbirki?" (OK = the members too, Cancel = only the collection)
   const withMembers = coll && (it.members || []).length > 0 && window.confirm(t("coll.delete_members", { n: it.members.length }));
-  const goes = withMembers ? [it.id, ...membersOf(it)] : coll ? [it.id] : stopsWith(S.items, it);
+  const goes = withMembers ? [it.id, ...membersOf(it)] : coll ? [it.id] : stopsWith(hereNow(), it);
   const sure = await loseWork(goes.map((id) => ({ id, enabled: false })));
   if (!sure) return false;
   const ok = await guard(async () => {
@@ -930,8 +932,8 @@ async function removeMod(it) {
 async function updateAll(e) {
   e.target.disabled = true;
   for (const u of [...S.updates]) await (u.net ? fetchNewer(u) : install(u.id, u.latest, u.name));
+  await refresh();                                            // first what is here now: the updated ones no longer wait
   if (S.online) await checkUpdates();
-  refresh();
 }
 
 // ------------------------------------------------------------------ the item card
@@ -1700,7 +1702,11 @@ export async function mount(el, context) {
   if (!document.querySelector("link[data-library-css]")) {
     document.head.append(h("link", { rel: "stylesheet", href: "/library/library.css", dataset: { libraryCss: "1" } }));
   }
+  ui.keep = createKeep({ api: ctx.api, id: "library" });
+  const reading = ui.keep.load();
   await loadPartTexts("library", "/library/sl.json");
+  const kept = await reading;                                 // before anything can be clicked: the choices of the last time
+  if (SORT_KEYS.includes(kept.sort)) { S.sort = kept.sort; S.dir = kept.dir === "asc" || kept.dir === "desc" ? kept.dir : SORT_DIR[S.sort]; }
   ui.account = h("div", { class: "l-account", id: "l-account" });
   ui.conn = h("div", { class: "l-connbox", id: "l-connbox" });
   ui.tabs = h("div", { class: "l-tabs", id: "l-tabs" });
@@ -1713,8 +1719,10 @@ export async function mount(el, context) {
   const sort = h("select", { id: "l-sort", title: t("sort_title"), "aria-label": t("sort_title"), onchange: () => { S.sort = sort.value; S.dir = SORT_DIR[S.sort]; sorted(); } },
     SORT_KEYS.map((x) => h("option", { value: x, selected: x === S.sort || null }, t(`find.sort.${x}`))));
   const paintDir = () => { dir.textContent = S.dir === "asc" ? "↑" : "↓"; dir.title = t(`mgr.sort_${S.dir}`); dir.setAttribute("aria-label", dir.title); };
+  let saves = 0;
   const sorted = () => {
-    try { localStorage.setItem("fapmap.mods.sort", S.sort); localStorage.setItem("fapmap.mods.sortdir", S.dir); } catch { /* private window */ }
+    const no = ++saves;                                       // (only the newest save speaks: it takes along what an earlier one could not write)
+    ui.keep.save({ sort: S.sort, dir: S.dir }).then((ok) => { if (!ok && no === saves) say(t("sort_not_saved"), "err"); });
     paintDir(); paintList();
   };
   paintDir();
@@ -1734,7 +1742,7 @@ export async function mount(el, context) {
   ui.tools = h("div", { class: "l-tools", id: "l-tools", hidden: true },
     h("div", { class: "b-toolbar l-tools-row" },
       ...ui.every,
-      h("button", { type: "button", class: "b-btn", id: "l-update-all", onclick: (e) => (S.updates.length ? updateAll(e) : checkUpdates().then(() => refresh({ quiet: true }))) },
+      h("button", { type: "button", class: "b-btn", id: "l-update-all", onclick: (e) => (S.updates.length ? updateAll(e) : refresh({ quiet: true }).then(checkUpdates)) },
         t("mgr.check")),
       fileButton()));
   ui.count = h("p", { class: "muted small", id: "l-count" });
@@ -1763,16 +1771,22 @@ export async function mount(el, context) {
 }
 
 // a link to a mod from another view (web/shared/modlink.js): installed -> 📦 Moji modi with its name in the search,
-// else 🌐 Repozitorij searched for it
+// else (also one that waits on the shelf) 🌐 Repozitorij searched for it
 async function takeModLink() {
   const want = modLink.pending;
   if (!want) return;
   if (want.edit) { modLink.pending = null; S.tab = "edit"; forget(); paintTabs(); return; }
   modLink.pending = null;
   forget();
+  if (want.mine) {                                               // all of them: no search or filter of before
+    S.tab = "installed"; S.q = ""; S.picks = {};
+    const box = document.getElementById("l-search");
+    if (box) box.value = "";
+    clear(ui.card); paintTabs(); await refresh(); return;
+  }
   if (want.cave) { S.tab = "upload"; S.upCave = want.cave; clear(ui.card); paintTabs(); await refresh(); return; }
   if (!onMine()) { S.tab = "installed"; paintTabs(); await refresh(); }
-  const mine = (S.items || []).find((it) => it.id === want.id);
+  const mine = (S.items || []).find((it) => it.id === want.id && !onShelf(it));      // one that waits in 🌐 Repozitorij is not shown in 📦 Moji modi
   if (mine) {
     S.tab = isSet(mine) ? "sets" : "installed";
     paintTabs();

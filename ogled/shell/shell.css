@@ -34,6 +34,13 @@ html, body { margin: 0; height: 100%; }
 /* inherited: the windows of the mods had a white bar in the dark app (25. 12. 2026) */
 html { scrollbar-color: rgb(148 163 184 / .55) transparent; }
 body { display: flex; flex-direction: column; overflow: hidden; }
+/* text that can be copied: reading text, bubbles with data, coordinates and fields. The rest of the interface is never selected by a drag or Ctrl+A
+   (web/shell/selecting.js). :where() weighs nothing, so a rule of a view or a mod wins; a mod's text that is no <p>, <td> … needs user-select: text */
+body { user-select: none; }
+:where(p, dt, dd, td, th, pre, code, output, blockquote, .leaflet-popup-content, .m-bar, .info-scroll, .t3-pin, .fr-msg, .note, .mk-msg, .mk-note, .mk-big, .mk-lesson, .m-toast, .t3-toast, .l-card, .t3-msg, .t3-measure, .m-stat, .t3-edit-status, .ok-results, [class$="-out"], [class*="-out "]) { user-select: text; }
+:where(button, summary, label, [role="button"]:not(tr)), :where(button, summary, label, [role="button"]:not(tr)) :where(*) { user-select: none; }
+.sel-one :where(p, dt, dd, td, th, pre, code, output, blockquote, .leaflet-popup-content, .m-bar, .info-scroll, .t3-pin, .fr-msg, .note, .mk-msg, .mk-note, .mk-big, .mk-lesson, .m-toast, .t3-toast, .l-card, .t3-msg, .t3-measure, .m-stat, .t3-edit-status, .ok-results, [class$="-out"], [class*="-out "]):not(.sel-here, .sel-here *) { user-select: none; }
+:where(input, textarea, [contenteditable]:not([contenteditable="false"])) { user-select: text; }
 
 /* the views: a pill (web/shell/shell.js). Floating over Zemljevid / Slovenija 3D (body.pill-float, hidden with
    body.pill-off), in a slim strip on top of the other views. Look from web/shell/look.js (--look-*). */
@@ -193,7 +200,7 @@ table.sources { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .shared-menu .menu-group-pick select { margin-left: 4px; }
 .shared-menu summary { cursor: pointer; font-weight: 600; padding: 5px 0; }
 .shared-menu summary small { color: var(--pnl-muted); font-weight: 400; }
-.shared-menu .menu-searchrow { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; background: transparent; padding: 2px 0 4px; z-index: 1; }
+.shared-menu .menu-searchrow { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; background: rgb(var(--pnl-rgb)); padding: 2px 0 4px; z-index: 1; }   /* solid: the list scrolls under it */
 .shared-menu .menu-search { flex: 1; padding: 6px 9px; border: 1px solid var(--pnl-line); border-radius: 8px; font: inherit; min-width: 0; }
 .shared-menu .menu-count { color: var(--pnl-muted); font-size: 12px; white-space: nowrap; }
 .shared-menu .menu-clear, .shared-menu .menu-small, .shared-menu .menu-act-row button, .shared-menu .menu-seg button {
@@ -324,6 +331,42 @@ body.is-full .fab-col { top: 35px; }
   background: #111827; color: var(--pnl-text); }
 :is(.m-panel, .shared-menu, .m-search, .m-ctx, .m-fa-legend, .info-card, .b-dialog, .b-menu-list, .leaflet-popup-content-wrapper) a { color: #93c5fd; }
 :is(.m-panel, .shared-menu, .m-search, .m-ctx, .m-fa-legend, .info-card, .b-dialog, .b-menu-list, .ui-panel) :focus-visible { outline-color: var(--fab-active, #10b981); }
+
+/* ---- what is known about a marker (shared/markinfo.js): the popup of the map and the pin of Slovenija 3D */
+.o-tags { margin: 8px 0 4px; max-height: min(46vh, 440px); overflow-y: auto; overscroll-behavior: contain; font-size: 15px; line-height: 1.35; }
+.o-tags dl, .o-tags dd { margin: 0; }
+.o-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--pnl-line); }
+.o-row:first-child { border-top: 0; }
+.o-row dt { display: flex; color: var(--pnl-muted); font-size: 14px; overflow-wrap: anywhere; }
+.o-row dt span:last-child { min-width: 0; }
+.o-ico { flex: 0 0 1.7em; }
+.o-row dd { font-weight: 700; font-size: 16px; color: var(--pnl-text); overflow-wrap: anywhere; }
+.o-row.none dd { font-weight: 400; font-size: 14px; color: var(--pnl-muted); }
+.o-tags dd a { color: #93c5fd; }
+.o-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; }
+.o-top .o-legend { grid-column: 1 / -1; }
+.o-signs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.shared-menu .o-legend-box summary { position: static; }
+.o-tags .o-sign, .o-tags .o-ask { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; margin: 0; padding: 0 7px; border: 1px solid var(--pnl-line); border-radius: 10px;
+  background: rgb(255 255 255 / .08); color: var(--pnl-text); font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.o-tags .o-ask { min-width: 32px; background: none; color: var(--pnl-muted); font-size: 17px; }
+.o-glyph { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; font-size: 24px; line-height: 1; }
+.o-glyph svg { width: 26px; height: 26px; }
+.o-glyph.no::after { content: ""; position: absolute; left: -3px; right: -3px; top: calc(50% - 2px); height: 4px; border-radius: 2px; background: #ef4444; box-shadow: 0 0 0 1.5px #fff; transform: rotate(-45deg); }
+.o-word, .o-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.o-sign { position: relative; }
+:is(.mark-words .o-sign, .o-sign.say) .o-word { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; text-align: left; }
+.o-legend, .o-legend-box { font-size: 14px; color: var(--pnl-text); }
+.o-legend { padding: 4px 0 10px; }
+.o-legend small { display: block; color: var(--pnl-muted); font-size: 13px; }
+.o-legend ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.o-legend li { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 3px 0; border-top: 1px solid var(--pnl-line); }
+.o-legend li > span { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.o-legend li > span:only-child:has(.no) { grid-column: 2; }
+.o-legend .o-glyph { flex: none; }
+.o-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.o-switch .ui-btn { flex: 1 1 auto; min-height: 36px; padding: 6px 10px; border: 1px solid var(--pnl-line); border-radius: 8px; background: rgb(255 255 255 / .08); color: var(--pnl-text); font: inherit; font-size: 14px; cursor: pointer; }
+.o-switch .ui-btn[aria-pressed="true"] { background: rgb(59 130 246 / .35); border-color: #60a5fa; font-weight: 700; }
 
 /* ---- Nastavitve (web/shell/uisettings.js), drawn like "Nastavitve karte" of FAP MAP 2.0 */
 .ui-panel { position: absolute; left: 10px; top: 10px; bottom: 44px; width: 300px; max-width: calc(100% - 20px); z-index: 860; display: flex; flex-direction: column;
@@ -503,7 +546,7 @@ button.shown-name:hover span { text-decoration: underline; }
 .modi-win h4 { margin: 12px 0 6px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--pnl-muted, #9ca3af); }
 .modi-win .modi-say { margin: 0; }
 .modi-win .modi-say:not(:empty) { margin: 0 0 6px; padding: 6px 9px; border-radius: 8px; background: rgb(251 191 36 / .16); }
-.modi-card { display: flex; align-items: stretch; margin-bottom: 6px; border: 1px solid rgb(255 255 255 / .13); border-radius: 9px; background: rgb(255 255 255 / .06); }
+.modi-card { display: flex; flex-wrap: wrap; align-items: stretch; margin-bottom: 6px; border: 1px solid rgb(255 255 255 / .13); border-radius: 9px; background: rgb(255 255 255 / .06); }
 .modi-open { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 9px 0 0 9px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .modi-open:hover { background: rgb(255 255 255 / .08); }
 .modi-open:hover b { text-decoration: underline; text-underline-offset: 3px; }
@@ -515,12 +558,18 @@ button.shown-name:hover span { text-decoration: underline; }
 .modi-open b, .modi-member b { font-size: 14px; font-weight: 600; }
 .modi-open small, .modi-member small { margin-top: 2px; color: var(--pnl-muted, #9ca3af); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .modi-open small.bad { color: #fca5a5; }
-.modi-words { flex: none; padding-top: 4px; font-size: 11.5px; color: var(--pnl-muted, #cbd5e1); }
 .modi-tick { flex: none; appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid rgb(223 230 242 / .85); border-radius: 5px; background: none; display: grid; place-items: center; cursor: pointer; }
 .modi-tick:checked { background: #2faa4b; border-color: #2faa4b; }
 .modi-tick:checked::before { content: "✕"; color: #fff; font: 800 14px/1 system-ui, sans-serif; }
 .modi-tick:disabled { opacity: .5; cursor: progress; }
-.modi-search { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid rgb(148 163 184 / .35); background: rgb(148 163 184 / .1); color: inherit; font: inherit; font-size: 13px; }
+.modi-tick.via:checked { background: rgb(47 170 75 / .3); border-color: #7ee08a; border-style: dashed; }
+.modi-open small.modi-via { color: #86efac; }
+.modi-held { flex: 1 0 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-top: 1px solid rgb(255 255 255 / .13); }
+.modi-held p { flex: 1 0 100%; margin: 0; font-size: 12.5px; line-height: 1.4; }
+.modi-act { padding: 6px 10px; border: 1px solid rgb(255 255 255 / .3); border-radius: 8px; background: rgb(255 255 255 / .1); color: inherit; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.modi-act:disabled { opacity: .5; cursor: progress; }
+.modi-act:hover:enabled { background: rgb(255 255 255 / .2); }
+.modi-search { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 7px 10px; border-radius: 8px; border: 1px solid rgb(148 163 184 / .35); background: rgb(148 163 184 / .1); color: inherit; font: inherit; font-size: 13px; }
 .modi-note { margin: 6px 0; color: var(--pnl-muted, #9ca3af); font-size: 12px; line-height: 1.4; }
 .modi-link { padding: 4px 0; border: 0; background: none; color: #93c5fd; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .modi-member { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 4px; border: 0; border-bottom: 1px solid rgb(255 255 255 / .1); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

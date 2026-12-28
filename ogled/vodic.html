@@ -43,8 +43,8 @@
 <div class="wrap">
 <p><a href="./" id="vodic-back">← Nazaj v aplikacijo</a></p>
 <h1>FAP MAP 3.0 – vodič</h1>
-<p class="muted">Stanje: 11. 12. 2026 pozno ponoči (zgrajene faze 1–11, prva pomoč, 🧩 Modi, <!-- samo-polna -->ogled jam, <!-- /samo-polna -->višine stavb iz
-katastra, razdelki plošče 3D, varne jame, <!-- samo-polna -->načrt na enem listu, vhodi jam, <!-- /samo-polna -->predori, zmogljivost računalnika, sonce na nebu,
+<p class="muted">Stanje: 11. 12. 2026 pozno ponoči (zgrajene faze 1–11, prva pomoč, 🧩 Modi, višine stavb iz
+katastra, razdelki plošče 3D, varne jame, predori, zmogljivost računalnika, sonce na nebu,
 zbirke in slike modov). Strežnik z modi
 (knjižnica in delavnica) teče zaenkrat samo na tem računalniku. Ta stran se dopolni ob vsaki fazi. Slike zaslona
 (23. 12. 2026) naredi <code>python tools/guide_screenshots.py</code>; odpreš jo tudi v Nastavitvah (gumb <em>Odpri navodila</em>).</p>
@@ -56,11 +56,6 @@ zbirke in slike modov). Strežnik z modi
   <li><a href="#okno">Okno in zgornja vrstica</a></li>
   <li><a href="#zemljevid">Zemljevid</a></li>
   <li><a href="#slo3d">Slovenija 3D</a></li>
-<!-- samo-polna -->
-  <li><a href="#jame">Jame</a></li>
-  <li><a href="#graditelj">Graditelj jam</a></li>
-  <li><a href="#fotografija">Zapisnik s fotografije</a></li>
-<!-- /samo-polna -->
   <li><a href="#knjiznica">🧩 Modi</a></li>
   <li><a href="#info">Gumb »i«: podatki, viri in licence</a></li>
   <li><a href="#podatki">Tvoji podatki in varnostna kopija</a></li>
@@ -86,9 +81,6 @@ zbirke in slike modov). Strežnik z modi
   <tr><th>Program</th><th>Kaj odpre</th></tr>
   <tr><td><code>FAPMAP3.exe</code></td><td>celotno aplikacijo (začne na Zemljevidu)</td></tr>
   <tr><td><code>Slovenija 3D.exe</code></td><td>samo 3D teren</td></tr>
-<!-- samo-polna -->
-  <tr><td><code>Graditelj jam.exe</code></td><td>samo graditelja jam</td></tr>
-<!-- /samo-polna -->
   <tr><td><code>Modi.exe</code></td><td>samo 🧩 Modi (prej <code>Knjiznica.exe</code>; staro ime še eno različico odpre isto)</td></tr>
 </table>
 <p>Python ni potreben. Mape <code>_internal</code> ne briši (v njej so Python in knjižnice).</p>
@@ -110,7 +102,7 @@ zbirke in slike modov). Strežnik z modi
 »Zelo močan« ~170 sličic/s v povprečju; grafični pomnilnik 1–1,25 GB. Druge kartice so ocenjene iz te rezerve.</p>
 <h3>Iz izvorne kode (razvoj)</h3>
 <p>V mapi <code>FAP MAP 3.0</code> dvoklikni <code>Zazeni FAP MAP 3.0.bat</code>. Teste zaženeš z
-<code>Zazeni teste.bat</code>, nov paket narediš z <code>Zgradi paket.bat</code> (glej <a href="#posodobitve">poglavje 11</a>).</p>
+<code>Zazeni teste.bat</code>, nov paket narediš z <code>Zgradi paket.bat</code> (glej <a href="#posodobitve">poglavje 8</a>).</p>
 <h3>Cel zaslon ali okno</h3>
 <p>Aplikacija in Slovenija 3D se odpreta čez cel zaslon. Majhen gumb <b>F11 v okno</b> desno zgoraj ali tipka <b>F11</b> te prestavi v navadno okno, še enkrat F11 pa nazaj čez cel zaslon.</p>
 <h3>Zapiranje</h3>
@@ -119,9 +111,9 @@ se odpre le še eno okno iste aplikacije.</p>
 
 <h2 id="okno">2. Okno, vrstica pogledov in nastavitve videza</h2>
 <p>Pogledi so v <strong>vrstici pogledov</strong> na vrhu: <strong>Zemljevid</strong>, <strong>Slovenija 3D</strong>,
-<!-- samo-polna --><strong>Jame</strong>, <strong>Graditelj jam</strong>, <!-- /samo-polna --><strong>🧩 Modi</strong> in <strong>i</strong>. Na Zemljevidu in v Slovenija 3D vrstica pogledov lebdi nad
+<strong>🧩 Modi</strong> in <strong>i</strong>. Na Zemljevidu in v Slovenija 3D vrstica pogledov lebdi nad
 pogledom; skriješ in pokažeš jo z gumbom vrstice pogledov (zelen, ko je vidna) v desnem stolpcu, tako kot mehurček za iskanje.
-V <!-- samo-polna -->Jamah, Graditelju jam in <!-- /samo-polna -->Modih je vrstica pogledov vedno vidna v tanki vrstici na vrhu. Preklop je takojšen; pogled si zapomni,
+V Modih je vrstica pogledov vedno vidna v tanki vrstici na vrhu. Preklop je takojšen; pogled si zapomni,
 kje si ostal. Meni <strong>Sloji</strong> in <strong>Markerji</strong> sta skupna Zemljevidu in Slovenija 3D.</p>
 <p><strong>Okna</strong> (Sloji, Markerji, plošče na zemljevidu, 3D teren in orodja modov): vrstico na vrhu povlečeš in okno
 premakneš (dvoklik ga vrne na mesto), spodnji desni kot spremeni velikost. Okno spustiš na vrstico drugega in postane njegov
@@ -153,11 +145,11 @@ oznako <strong>🧩 MOD</strong>. Če želiš orodje moda tudi kot gumb v stolpc
   <tr><th>Gumb / tipka</th><th>Kaj naredi</th></tr>
   <tr><td>▤ <kbd>L</kbd></td><td>Podlage (OSM, Ortofoto GURS, topografska, lidar senčenje) in prekrivni sloji: iskanje, ★ priljubljeni,
       prosojnost, vrstni red (vleci), ⓘ legenda in <a href="#razlicice">različice</a>, 🕘 različice podlage.</td></tr>
-  <tr><td>📍 <kbd>P</kbd></td><td>Markerji: <!-- samo-polna -->jame iz katastra (zelene, samo polna različica), <!-- /samo-polna -->vrhovi, izviri, koče, AED,
+  <tr><td>📍 <kbd>P</kbd></td><td>Markerji: vrhovi, izviri, koče, AED,
       <a href="#prvapomoc">⛑️ Prva pomoč</a> … Klik na marker pokaže podatke.</td></tr>
   <tr><td>⛑</td><td><a href="#prvapomoc">Prva pomoč</a>: najbližji kovčki prve pomoči in defibrilatorji (AED) od tvoje lege, od
       klika na karto ali od sredine karte.</td></tr>
-  <tr><td>🔍 <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Iskanje: kraj, naslov, ime<!-- samo-polna --> ali številka jame<!-- /samo-polna -->, koordinate (46.2, 14.9 ali D96/TM
+  <tr><td>🔍 <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Iskanje: kraj, naslov, ime, koordinate (46.2, 14.9 ali D96/TM
       462000, 101000).</td></tr>
   <tr><td>✏️ <kbd>R</kbd></td><td>Risanje točk, črt in ploskev; višinski profil črte; Moje karte (shrani, odpri); uvoz in izvoz GPX, KML,
       GeoJSON.</td></tr>
@@ -234,7 +226,7 @@ model), do 400 MB in 2 × 2 km, v Sloveniji. <strong>Koordinatni sistem</strong>
 D96/TM), lahko pa izbereš D96/TM ali D48/GK (starejši lidar ARSO). <strong>Naloži datoteko</strong> pokaže napredek pošiljanja
 in obdelave. Iz oblaka točk se uporabijo točke tal (razred 2); če jih datoteka nima, so vzete najnižje točke in pri
 datoteki piše ⚠ opomba (drevesa in strehe lahko ostanejo). Pri vsaki datoteki so: kljukica (vključena datoteka ima
-prednost pred običajnim terenom – v 3D, pri višinah<!-- samo-polna -->, umeščanju jam<!-- /samo-polna --> in iskanjih; izklop vrne običajni teren), ⌖ (pokaži
+prednost pred običajnim terenom – v 3D, pri višinah in iskanjih; izklop vrne običajni teren), ⌖ (pokaži
 območje), ☁ (oblak točk v Slovenija 3D, še en klik ga skrije), 🗑 (premakne v <code>user\lidar\izbrisane</code>) in <strong>Išči vrtače tukaj
 (0,5 m)</strong> – iskanje vrtač in jam pri 0,5 m, ki najde tudi manjše vhode. Izvirna datoteka se po obdelavi izbriše:
 če je bil koordinatni sistem napačen, datoteko izbriši in naloži znova. Višine iz D48/GK niso popravljene na D96 (nekaj
@@ -262,33 +254,25 @@ ime, daljni samo ikono (ime pokaže miška), da mesto z veliko markerji ostane b
   <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>Q</kbd>/<kbd>E</kbd></td><td>let naprej, levo, nazaj, desno, dol/gor</td></tr>
   <tr><td><kbd>Shift</kbd>, kolešček</td><td>hitreje; hitrost leta</td></tr>
   <tr><td><kbd>Tab</kbd></td><td>orbita ↔ prosti pogled</td></tr>
-  <tr><td><kbd>N</kbd></td><td>noclip: let pod teren<!-- samo-polna --> in v jame<!-- /samo-polna --></td></tr>
-  <tr><td><kbd>M</kbd> (📏)</td><td>merjenje: klikaj točke na terenu<!-- samo-polna --> ali na jami<!-- /samo-polna --> (glej spodaj)</td></tr>
-<!-- samo-polna -->
-  <tr><td><kbd>P</kbd></td><td>izberi na terenu: v »Uredi lego 3D jam« premakne vhod izbrane jame na kliknjeno mesto</td></tr>
-<!-- /samo-polna -->
+  <tr><td><kbd>N</kbd></td><td>noclip: let pod teren</td></tr>
+  <tr><td><kbd>M</kbd> (📏)</td><td>merjenje: klikaj točke na terenu (glej spodaj)</td></tr>
 </table>
-<p>Desni stolpec: <strong>⛰</strong> (3D teren), <!-- samo-polna --><strong>🦇</strong> (odpre ploščo ⛰ pri jamah), <!-- /samo-polna --><strong>▤</strong> sloji na
+<p>Desni stolpec: <strong>⛰</strong> (3D teren), <strong>▤</strong> sloji na
 terenu, <strong>📍</strong> markerji, <strong>📏</strong> merjenje. Plošča ⛰ ima zavihke (aplikacija si zapomni
 odprtega):</p>
 <ol>
   <li><strong>⛰ Teren</strong>: barve reliefa (kartice palet), <strong>Relief (spodaj)</strong>, moč senčenja,
-      <strong>Poudarek višine</strong> (↺ = 1:1), <strong>Analiza terena</strong> z gumbi Brez / Višine / Naklon / Lega
+      <strong>Poudarek višine</strong> (↺ = 1:1), <strong>Obarvaj teren</strong> s ploščicami Brez / Višina / Naklon / Smer pobočja
       (pod njimi moč sloja in legenda), izohipse in v zloženem razdelku <strong>Natančne barve</strong> (odtenek,
       nasičenost, svetlost).</li>
   <li><strong>☀ Okolje</strong>: <strong>Smer sonca</strong>, <strong>☀ Sonce na nebu</strong>, <strong>Pot sonca</strong>,
       <strong>▶ Sonce v živo</strong> in <strong>Megla</strong> (manj megle = vidiš dlje).</li>
   <li><strong>🏗 Prikaz</strong>: kar je bilo prej v meniju 🧊 3D (glej spodaj).</li>
-<!-- samo-polna -->
-  <li><strong>🕳 Podzemlje</strong> (samo z modom Jame): <strong>Uredi lego 3D jam</strong>, iskanje <strong>Išči jamo …</strong>,
-      seznam 3D jam s »Pojdi k jami«, čelna svetilka, <strong>Odprti vhodi jam</strong>, <strong>Odreži teren nad celo
-      jamo</strong>, prosojnost terena in rentgen.</li>
-<!-- /samo-polna -->
 </ol>
 <p>Spodaj na sredini je <strong>vrstica kamere</strong>: Prosti pogled, Orbita, Noclip, Celota (pregled celega območja) in
 Nizek let.</p>
 <p>Zavihek <strong>🏗 Prikaz</strong>: razdalja prikaza, <strong>🖥 Zmogljivost računalnika</strong>, stavbe 3D,
-<strong>🌉 Mostovi</strong>, <strong>🚇 Predori</strong>, <strong>🌲 Drevesa</strong>, <!-- samo-polna -->jame 3D, <!-- /samo-polna -->objekti iz delavnice in
+<strong>🌉 Mostovi</strong>, <strong>🚇 Predori</strong>, <strong>🌲 Drevesa</strong>, objekti iz delavnice in
 <strong>📦 Izvozi prizor (GLB)</strong>; v zaprtem podrazdelku <strong>Natančne višine (lidar,
 kataster)</strong> sta <strong>📡 Lidar 0,5 m (CLSS)</strong> in <strong>🏢 Višine stavb iz katastra</strong>.</p>
 <ul>
@@ -326,16 +310,14 @@ kataster)</strong> sta <strong>📡 Lidar 0,5 m (CLSS)</strong> in <strong>🏢 
   <li><strong>🌉 Mostovi</strong> (privzeto vklopljeno): mostovi in viadukti iz OpenStreetMap z voziščem, ograjo in stebri.
       Ob prvem obisku novega območja lahko traja 30–60 s; nato so shranjeni 30 dni in delajo tudi brez interneta.</li>
   <li><strong>🚇 Predori</strong> (🏗 Prikaz, privzeto vključeno): cestni in železniški predori iz OpenStreetMap so narisani pod
-      terenom kot cevi, na vhodih (portalih) je teren odprt, od zunaj vidiš temen vhod z betonskim okvirjem. <!-- samo-polna -->Cev pod hribom
-      vidiš z <strong>Rentgenom</strong> ali s prosojnim terenom. <!-- /samo-polna -->V cev zletiš z <kbd>N</kbd> (noclip): notri so luči in
+      terenom kot cevi, na vhodih (portalih) je teren odprt, od zunaj vidiš temen vhod z betonskim okvirjem. V cev zletiš z <kbd>N</kbd> (noclip): notri so luči in
       vozišče. Višine cevi so izračunane iz reliefa, zato so približne. Ob prvem ogledu novega območja (16 × 16 km) se
       podatki prenesejo skupaj z mostovi; lahko traja do minute.</li>
   <li><strong>🚂 Tiri</strong> (🏗 Prikaz, ko je nameščen videz 3D; privzeto izklopljeno): železniške proge iz OpenStreetMap kot tir na terenu (gramoz,
       pragovi, tirnice); na mostovih leži na mostu, v predorih ga ni. <strong>Slog tirov</strong>: <em>Igrača</em> (temne
       tirnice, rjavi pragovi, svetel gramoz, malo širši, da se vidi od daleč) ali <em>Realno</em> (prava širina).</li>
   <li><strong>🧩 MOD</strong>: kar dodajo nameščeni modi, je v istih oknih kot orodja aplikacije, le z oznako
-      <strong>🧩 MOD</strong>. Videz 3D (Maketa, Barve tal, Tiri, Ceste, Učinek miniature) in objekti iz modov so v 🏗 Prikaz<!-- samo-polna -->,
-      jame v 🕳 Podzemlje<!-- /samo-polna -->, druga orodja modov na koncu zavihkov Teren, Okolje in Prikaz.</li>
+      <strong>🧩 MOD</strong>. Videz 3D (Maketa, Barve tal, Tiri, Ceste, Učinek miniature) in objekti iz modov so v 🏗 Prikaz, druga orodja modov na koncu zavihkov Teren, Okolje in Prikaz.</li>
   <li><strong>🏞 Nov videz 3D</strong> (🧩 Modi → Oddaj): svoj videz za Slovenija 3D brez pisanja datotek – začni iz
       nameščenega videza ali praznega, spremeni barve tal, hiš in dreves, zamenjaj slike terena, tirov in cest s
       katerokoli sliko (velikost uredi aplikacija). <em>Namesti zase</em> ga preizkusi samo pri tebi, <em>Prenesi</em>
@@ -353,171 +335,36 @@ kataster)</strong> sta <strong>📡 Lidar 0,5 m (CLSS)</strong> in <strong>🏢 
       paket slik in številk (vrsta moda »Videz 3D«), v aplikaciji ni vgrajen.</li>
   <li><strong>🖥 Zmogljivost računalnika</strong> (🏗 Prikaz, pod »Razdalja prikaza«): <strong>Šibek</strong> /
       <strong>Srednji</strong> (privzeto) / <strong>Močan</strong> / <strong>Zelo močan</strong>. Določi, koliko Slovenija 3D
-      nariše: <!-- samo-polna -->do kod so velike jame v polni obliki (100 / 300 / 600 / 1200 m, dlje poenostavljena oblika), <!-- /samo-polna -->ostrino slike,
+      nariše: ostrino slike,
       koliko dreves in kako daleč, do kod se naložijo stavbe, mostovi in predori, podrobnost terena in razdalje objektov
       iz delavnice. Sprememba velja takoj. Če »Razdalje prikaza« nisi sam spremenil, se prilagodi tudi ta. Aplikacija ob
       prvem zagonu predlaga stopnjo za tvoj računalnik (»💡 Predlagam: Šibek – Uporabi«), a je nikoli ne izbere sama. Na
       šibkem ali starejšem računalniku izberi Šibek, če se 3D zatika.</li>
-  <li><strong>📏 Merjenje</strong> (<kbd>M</kbd> ali gumb 📏): klikaj točke na terenu<!-- samo-polna --> ali na jami (na jami so modre)<!-- /samo-polna -->. Pokaže
+  <li><strong>📏 Merjenje</strong> (<kbd>M</kbd> ali gumb 📏): klikaj točke na terenu. Pokaže
       dolžino 3D in vodoravno, višinsko razliko, naklon, smer in vsoto vseh odsekov. <kbd>Backspace</kbd> odstrani zadnjo
       točko, <kbd>Esc</kbd> ali desni klik konča, še en <kbd>Esc</kbd> počisti. Poudarek višine na razdalje ne vpliva.</li>
-<!-- samo-polna -->
-  <li><strong>📍 Izberi na terenu</strong> (<kbd>P</kbd>): v »Uredi lego 3D jam« premakne vhod izbrane jame na kliknjeno
-      mesto (zasuk in premik višine ostaneta). Iz Graditelja jam (Umestitev) tako izbereš vhod nove jame.</li>
-  <li><strong>Odprti vhodi jam</strong> (⛰ → Jame in podzemlje, privzeto vklopljeno): teren se odpre samo pri vhodu, tako
-      široko kot rov (polovica širine rova + 1,5 m, od 2 do 12 m) in le tam, kjer jama seže do površja – npr. pri Veliki
-      Karlovici je odprtina približno 9 m, skozi njo pogledaš v rov. Okrogle luknje okoli jame, skozi katero se je
-      videlo nebo, ni več. Jama brez vhodne postaje ali globoko pod površjem (npr. Kačna jama) ostane zaprta.</li>
-  <li><strong>Odreži teren nad celo jamo</strong> (⛰ → Jame in podzemlje, privzeto izklopljeno): kjer jama seže do površja,
-      je teren nad njo odrezan in rov je odprt kot udornica (npr. Jama Žerovnica). Velja za 12 jam, najbližjih kameri.</li>
-<!-- /samo-polna -->
   <li><strong>📦 Izvozi prizor (GLB)</strong> (🏗 Prikaz): izbereš središče (sredina pogleda ali klik na teren), velikost
-      (250 m do 2 × 2 km) in mrežo (1 ali 2 m), po želji ortofoto, stavbe<!-- samo-polna -->, jame<!-- /samo-polna --> in objekte iz delavnice. Nastane ena
+      (250 m do 2 × 2 km) in mrežo (1 ali 2 m), po želji ortofoto, stavbe in objekte iz delavnice. Nastane ena
       datoteka GLB za Blender in druge programe (stavbe imajo v njej ravne strehe). Zadnjih 5 izvozov je v
       <code>user\exports\prizor</code>.</li>
 </ul>
-<!-- samo-polna -->
-<p>V <strong>Uredi lego 3D jam</strong> jamo premikaš s puščicami, <kbd>[</kbd> <kbd>]</kbd> (zasuk), <kbd>PgUp</kbd>/<kbd>PgDn</kbd>
-(višina) ali z miško (»Vleci z miško«; <kbd>Shift</kbd> + vleci = vrtenje). Lega se shrani sama (gumba Shrani ni treba
-pritisniti); »Pojdi k jami« izbere jamo tudi v urejevalniku. Jama z opozorilom »⚠ … % nad terenom« ima verjetno napačno
-lego (npr. Jama bog pomagaj in Saševa luknja) – popravi jo tukaj, da se vhod pravilno odpre.</p>
-<!-- /samo-polna -->
 <p>Rezultati iskanja vrtač z Zemljevida (<a href="#lidar">🕳</a>) so v 3D oznake na terenu: 🕳 J… možni vhodi, ◌ V… vrtače; klik
 na oznako pokaže globino in površino. Umetne strukture so vijolične oznake ▦ (klik pokaže vrsto in velikost).</p>
 <p class="note">Teren, stavbe in pokrovnost tal so veliki podatki (27 GB). Polna različica jih bere iz mape stare aplikacije
 FAP MAP 2.0. V javni različici so v paketu stavbe, pokrovnost tal in teren s točko na 8 m. Podroben teren (točka na 4 m, 1,7 GB,
 ali na 1 m, 20 GB, tudi po delih Slovenije) je mod: dodaš ga v 🧩 Modi → 🌐 Repozitorij, ko je tam na voljo.</p>
 
-<!-- samo-polna -->
-<h2 id="jame">5. Jame</h2>
-<p>Seznam: tvoje jame (iz Graditelja), 3D jame stare aplikacije (🧊) in kataster jam (samo polna različica). Iskanje po imenu
-ali številki katastra, <kbd>↑</kbd>/<kbd>↓</kbd> za izbiro. Kartica jame kaže podatke, koordinate, tloris (tvoje jame),
-skeniran načrt (🗺) in 3D model, ter gumbe: Pokaži v Slovenija 3D, Pokaži na zemljevidu, Kopiraj koordinate, Odpri v
-graditelju, <strong>Prekrij načrt na teren v 3D</strong> in <strong>Umeritev načrta</strong> (vhod, merilo z dvema točkama, sever).</p>
-
-<h2 id="graditelj">6. Graditelj jam</h2>
-<p>Iz zapisnika meritev (od, do, dolžina, smer, naklon, levo, desno, gor, dol) naredi tloris, prerez in 3D model jame na pravem
-mestu. Predloga in vzorec: <code>docs\samples\zapisnik_predloga.csv</code> in <code>zapisnik_vzorec.csv</code> (v izvorni kodi).</p>
-<h3>Zapisnik</h3>
-<ul>
-  <li><strong><a href="#uvozi">📥 Uvozi …</a></strong> za vse vrste datotek. Posamezni načini so pod <strong>Več možnosti
-      ▾</strong>: <strong>Uvozi datoteko</strong> (CSV, TXT, Survex, Therion, Cave Mapper JSON), <strong>Prilepi iz
-      Excela</strong> ali Ctrl+V v celico, <strong>Iz Jame3D</strong> (baza stare aplikacije), <strong>Iz načrta</strong>,
-      <strong>Iz fotografije</strong> in <strong>Tloris in prerez na enem listu …</strong> (glej spodaj).</li>
-  <li>Glava: ime, datum, ekipa, instrumenti, vhod (GPS), deklinacija (izračunana iz datuma in vhoda ali vpisana).</li>
-  <li>Rdeče vrstice in celice so napake, rumene opozorila; desno so statistika, zanke z napako zapiranja in preverjanja.</li>
-  <li>LRUD pri točki »od« ali »do«: aplikacija sama prepozna; gumb pretvori brez izgube.</li>
-  <li><strong>Razveljavi</strong> ali <kbd>Ctrl</kbd>+<kbd>Z</kbd> (izven celice), <strong>Shrani</strong>, <strong>Moje jame</strong>.</li>
-  <li><strong>Vzorčne jame</strong>: odpre vzorec kot novo, neshranjeno jamo – vzorčni zapisnik ali <em>Saševo luknjo s
-      potokom</em> (risba na skeniranem načrtu, odpreš jo z »Iz načrta«). Vzorci so samo v izvorni mapi, ne v paketu.</li>
-</ul>
-<h3 id="uvozi">📥 Uvozi</h3>
-<p>En gumb za vse: klikni <strong>📥 Uvozi …</strong>, povleci datoteko v velik okvir prazne tabele ali kamorkoli na Zapisnik,
-ali jo prilepi (<kbd>Ctrl</kbd>+<kbd>V</kbd>). Aplikacija sama prepozna, kaj je:</p>
-<ul>
-  <li>zapisnik (CSV, TXT, Survex, Therion, Jame3D, JSON) → v tabelo; datoteka jame FAP MAP (<code>.fapcave.json</code>) → cela
-      jama z risbo;</li>
-  <li>ZIP iz »Izvozi vse« ali »⬇ Prenesi« → cela jama s sliko lista in risbo;</li>
-  <li>Excel <code>.xlsx</code> → prvi list (star <code>.xls</code> ne: shrani kot .xlsx ali CSV);</li>
-  <li>PDF → skeniran načrt v njem kot slika (PDF iz samih črt ne);</li>
-  <li>slika → načrt (odpre se <a href="#list">risanje na enem listu</a>) ali fotografija tabele (<a
-      href="#fotografija">Iz fotografije</a>); če ni jasno, vpraša: <strong>🗺️ Načrt jame</strong> ali <strong>🔢 Tabela
-      zapisnika</strong>;</li>
-  <li>GLB iz FAP MAP → spet cela jama; drug 3D model nima zapisnika, zato iz njega jame ni mogoče narediti.</li>
-</ul>
-<p>Vrstica, ki jo bralnik prebere s slike, mora imeti vsaj eno izmerjeno število; napačno ime točke izpusti z opozorilom
-»»…« ni ime točke«.</p>
-<h3 id="list">Tloris in prerez na enem listu</h3>
-<p>Za klubski list, na katerem sta tloris in razviti prerez skupaj. Povleci sliko lista v <strong>📥 Uvozi</strong> (ali
-<strong>Več možnosti ▾</strong> → <strong>Tloris in prerez na enem listu …</strong>).</p>
-<ul>
-  <li><strong>✨ Preberi list</strong> teče sam (približno 3 s): poišče okvirja tlorisa in prereza (<strong>▭ Tloris</strong>,
-      <strong>▭ Prerez</strong>; če sta zamenjana, <strong>⇄ Zamenjaj</strong>), merilo iz merilne daljice 10 m, prostor rova
-      (modro), številke postaj, ki jih lahko prebere, in glavo lista (ime, katastrska številka, datum, merilo). Številk
-      postaj prebere malo in severa ne najde – to narediš sam.</li>
-  <li><strong>🧭 Sever</strong>: dva klika (rep in konica puščice).</li>
-  <li><strong>⊕ Postaje</strong>: klikni postajo v tlorisu, nato isto postajo v prerezu (piše »N?«). <kbd>Ctrl</kbd>+klik zapre
-      zanko. Spodaj se sproti polni tabela meritev; vrstica je rdeča, ko se tloris in prerez ne ujemata. Dolžina in smer sta
-      iz tlorisa, višinska razlika iz prereza; levo in desno iz prostora rova v tlorisu, gor in dol iz prereza.</li>
-  <li><strong>🪣 Vedro</strong>: klik v belo notranjost rova ga zapolni do sten (stebri ostanejo prazni); klik na barvni pas
-      stene ga izbere za steno. Če barva uide skozi odprtino (rdeče), jo zapri s <strong>✏️ Svinčnikom</strong> (kliki =
-      ravne črte, vleka = prostoročna črta) ali povečaj <em>Zapri reže</em>.</li>
-  <li><strong>Glava lista</strong>: preveri prebrano in klikni <strong>Prenesi v glavo jame</strong>.</li>
-  <li><strong>📦 Ustvari vse</strong>: naredi zapisnik, shrani jamo med Moje jame, zgradi 3D in zapiše CSV, .txt, Survex,
-      Therion, GLB, tloris in prerez (SVG) in datoteko jame v <code>user\exports\&lt;jama&gt;</code>. Vhodna postaja je tista,
-      najbližja napisu »Vhod«.</li>
-  <li><strong>⬇ Prenesi</strong>: vse te datoteke in slike risbe v eni ZIP datoteki z imenom jame (npr.
-      <code>Kozlovska_jama.zip</code>) v mapo Prenosi. Ustvari vse sam ničesar ne prenaša.</li>
-</ul>
-<p>Risba lista se shrani z jamo in se spet odpre iz Mojih jam, iz ZIP-a ali iz GLB (iz GLB brez slike lista).</p>
-<h3 id="nacrt">Iz načrta</h3>
-<p>Jamo narišeš na sliko skeniranega načrta, iz risbe nastane zapisnik. <strong>Iz načrta</strong> → naloži ali prilepi
-(<kbd>Ctrl</kbd>+<kbd>V</kbd>) sliko tlorisa in po želji razvitega prereza, ali izberi <strong>Načrt iz Jame</strong> (skeniran
-načrt iz pogleda Jame z že nastavljenim merilom in severom; samo polna različica). Orodja:</p>
-<ul>
-  <li><strong>📏 Merilo</strong>: klikni oba konca merilne daljice in vpiši njeno dolžino v metrih.</li>
-  <li><strong>🧭 Sever</strong>: klikni rep in konico puščice severa (ali vpiši kot); izberi, ali puščica kaže magnetni, pravi
-      ali sever mreže.</li>
-  <li><strong>⊕ Postaje</strong>: klik doda postajo, povezano z izbrano; klik na postajo jo izbere, <kbd>Ctrl</kbd>+klik jo poveže,
-      <kbd>Delete</kbd> izbriše. V prerezu klik nastavi višino izbrane postaje.</li>
-  <li><strong>⬠ Obris</strong>: klikaj po steni rova; <kbd>Enter</kbd>, dvojni klik ali klik na prvo točko zapre obris,
-      <kbd>Esc</kbd> prekine.</li>
-  <li><strong>🪣 Vedro</strong> (prej ✨ Samodejno): klik v prazen prostor rova ga zapolni do temnih črt sten in ga pobarva
-      modro kot čopič; klik na barvni pas stene ga izbere za steno; kar uide skozi odprtino, je rdeče. <em>Prag temne črte</em> pove, kaj je še črta; <em>Zapri reže</em> zapre majhne prekinitve. Pri barvnem
-      načrtu izberi <strong>💧 Barva skale</strong> (»Izberi na sliki« in klik na skalo): zapolnitev se ustavi tudi na tej
-      barvi (<em>Odstopanje barve</em>). Stebri v rovu ostanejo prazni.</li>
-  <li><strong>🖌 Čopič</strong>: vleka pobarva prostor rova (modro), ki se doda obrisom; <kbd>Alt</kbd> + vleka briše.
-      <strong>🧽 Radirka</strong>: vleka odstrani prostor (rdeče), tam ni rova (npr. steber). Z <strong>⬠ Obris</strong> in
-      <kbd>Alt</kbd> + vleka obkrožiš del, ki se izreže. Velikost čopiča nastaviš z drsnikom; <strong>Počisti čopič in
-      radirko</strong> pobriše poslikavo pogleda. Poslikava se shrani z jamo.</li>
-  <li><strong>✏️ Svinčnik</strong> (prej ▬ Stena): kliki naredijo ravne črte stene, vleka prostoročno črto; črta ustavi 🪣
-      Vedro (npr. čez odprt vhod). Shrani se z risbo, v zapisnik ne gre; <strong>Pobriši črte sten</strong> jih odstrani.</li>
-</ul>
-<p><strong>Prikaz</strong>: <em>Vidnost slike</em> sliko zbledi (lažje vidiš risbo), <em>Mreža v metrih</em> (ko je merilo
-nastavljeno) nariše mrežo, ki se s povečavo zgosti ali razredči (vsaka peta črta je debelejša). Brez slike
-<strong>▭ Prazen list</strong> pripravi list 300 × 200 m (1 m = 20 px) z mrežo, na katerega rišeš brez skena.</p>
-<p>Nastaviš še višino rova, dodatne postaje (privzeto vsaka 2 m) in vhodno postajo. <kbd>Ctrl</kbd>+<kbd>Z</kbd> razveljavi.
-<strong>Ustvari zapisnik</strong> naredi vrstice zapisnika (obstoječe zamenja, prej vpraša); stene levo in desno izračuna iz obrisa. Postaje
-zunaj obrisa so rdeče. <strong>Shrani</strong> shrani tudi sliko in risbo, zato ju ob naslednjem odprtju spet vidiš.</p>
-<h3>Tloris in prerez</h3>
-<p>Tloris, razviti in projicirani prerez. Modre krogce na stenah vlečeš z miško – vrednost se zapiše v zapisnik. Izvoz SVG in
-PNG (300 dpi) v izbranem merilu z legendo, merilcem in severom.</p>
-<p>Ko klikneš postajo, se pokažeta drsnika <strong>Širina ×</strong> in <strong>Višina ×</strong> (0,2–5): rov pri tej postaji
-razširiš ali zvišaš za ta faktor (tloris, prerez in 3D), izmerjene vrednosti v zapisniku ostanejo. <strong>1 : 1</strong> vrne
-na izmerjeno. Faktorji se shranijo z jamo in v CSV (vrstica <code># faktor_postaje</code>); izvoz za Jame3D jih vračuna v
-stene.</p>
-<h3>3D</h3>
-<p>Po shranjevanju se 3D model zgradi v ozadju (nekaj sekund). Levi gumb vrti, desni premika, kolešček približa. Izvoz GLB.</p>
-<h3>Umestitev</h3>
-<p><strong>Samodejno umesti</strong> postavi vhod na GPS točko in lidarsko višino. Brez GPS-a klikni
-<strong>📍 Izberi na terenu</strong>: odpre se Slovenija 3D, klikni na teren, kjer je vhod – GPS vhoda in lega se nastavita
-tja (višina iz lidarja). Ročno: zasuk in premik po 0,1 m / 0,5°, <strong>Zakleni lego</strong>, <strong>Pokaži v Slovenija
-3D</strong>.</p>
-<h3>Shrani in izvozi</h3>
-<p>Pod <strong>Izvozi ▾</strong>: CSV (Excel s šumniki in decimalno vejico), .txt (ločeno s tabulatorji, decimalna vejica), Survex,
-Therion, <strong>Izvozi vse (zip)</strong> (datoteka jame, zapisnik, tloris in prerez 1:500, 3D model), GLB in za Jame3D (CSV
-+ .bat za staro aplikacijo). <strong>📦 Ustvari vse</strong> zapiše vse naenkrat v <code>user\exports\&lt;jama&gt;</code>,
-<strong>⬇ Prenesi</strong> pa jih da v eno ZIP datoteko z imenom jame v mapo Prenosi. Jama brez katastrske številke deluje
-povsod.</p>
-
-<h2 id="fotografija">7. Zapisnik s fotografije</h2>
-<p>Graditelj jam → <strong>Iz fotografije</strong> → izberi ravno, ostro, svetlo fotografijo tabele. Bere bralnik, ki je že v
-Windows (brez interneta). Rumene celice preveri in popravi (klik na celico pokaže mesto na sliki), nato
-<strong>Prenesi v zapisnik</strong>. Kratkih decimalk z vejico (npr. 2,1) in rokopisa bralnik ne bere dobro. Če na
-sliki ni tabele meritev (npr. je načrt), aplikacija opozori: »To ni videti kot tabela meritev«.</p>
-
-<!-- /samo-polna -->
-<h2 id="knjiznica">8. 🧩 Modi</h2>
+<h2 id="knjiznica">5. 🧩 Modi</h2>
 <p><strong>🧩 Modi</strong> deluje kot upravljalnik modov v igri BeamNG.drive. Modi so majhni paketi: <strong>sloji</strong>
 za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong>oznake</strong> (do 20.000 točk),
 <strong>videz</strong> aplikacije (samo barve in pisava, naenkrat en), <strong>3D videz</strong> (npr. Maketa železnice),
-3D predmeti, zbirke in <strong>razširitve</strong> (modi s kodo<!-- samo-polna -->, npr. Jame<!-- /samo-polna -->, samo podpisani). Glavna zavihka sta
+3D predmeti, zbirke in <strong>razširitve</strong> (modi s kodo, samo podpisani). Glavna zavihka sta
 <strong>🌐 Repozitorij</strong> in <strong>📦 Moji modi</strong>; ostali so 🕘 Zgodovina, ✍ Moje oddaje, ⬆ Oddaj in
 🔎 Pregled (moderatorji). Prijava je v gumbu 👤 desno zgoraj, poleg zelene pike »Povezano«.</p>
 <figure><img src="vodic/modi_repo.webp" alt="Repozitorij: kartice modov s kategorijami" width="1350" height="781" loading="lazy"><figcaption><strong>🌐 Repozitorij</strong>: kartice modov (slika, ime, avtor, ocena, prenosi, velikost), kategorije, iskanje in razvrstitev.</figcaption></figure>
 <ul>
   <li><strong>🌐 Repozitorij</strong>: mreža kartic s sliko, imenom, avtorjem, ★ oceno, ⬇ številom prenosov in velikostjo.
-      Kategorije: Vse, Sloji, Oznake, Videz, 3D predmeti, Zbirke, Razširitve<!-- samo-polna --> (Jame samo z dovoljenjem za ogled jam)<!-- /samo-polna -->.
+      Kategorije: Vse, Sloji, Oznake, Videz, 3D predmeti, Zbirke, Razširitve.
       Razvrstiš po priljubljenosti, novosti, oceni, posodobitvi ali imenu. Klik na kartico odpre <strong>stran moda</strong>:
       galerija slik, opis, različice s spremembami, ocene.</li>
   <li><strong>⬇ Naroči</strong> prenese paket, ga aplikacija še enkrat preveri (vrste datotek, velikost, kraj v Sloveniji,
@@ -538,8 +385,8 @@ za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong
   <li>Vsaka vrstica pove <strong>vir</strong> (🌐 Repozitorij, 📄 Iz datoteke – se ne posodablja sam, 🛠 Iz izvorne mape),
       ⟳ naročen, velikost in <strong>kaj mod doda</strong> (sloj, oznake, 3D videz, 3D predmete, pogled …), stanje
       (Aktiven, Izklopljen, Počiva, Velja ob naslednjem zagonu) in gumb 🗑 Odstrani.</li>
-  <li><strong>Razširitev</strong><!-- samo-polna --> (npr. Jame)<!-- /samo-polna -->: izklop velja takoj – njeni pogledi<!-- samo-polna --> (Jame, Graditelj jam)<!-- /samo-polna -->, njena stikala
-      in orodja z oznako 🧩 MOD, njene stvari v 3D<!-- samo-polna --> (npr. jame)<!-- /samo-polna --> in njeni markerji izginejo brez ponovnega zagona.
+  <li><strong>Razširitev</strong>: izklop velja takoj – njeni pogledi, njena stikala
+      in orodja z oznako 🧩 MOD, njene stvari v 3D in njeni markerji izginejo brez ponovnega zagona.
       Razširitev, ki ob zagonu ni bila naložena, se vklopi ob naslednjem zagonu.</li>
   <li><strong>Prednameščen mod</strong> (🧩 MOD · prednameščen, npr. <strong>Pokrovnost tal</strong> – gozd, voda,
       travniki, njive, asfalt): del aplikacije, a se obnaša kot mod – ima svojo vrstico in stikalo, odstraniti ga ni
@@ -559,7 +406,7 @@ za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong
   <li><strong>Oceni</strong>: 1 do 5 zvezdic in kratko mnenje (prijavljen, ne svojega moda).</li>
   <li><strong>Brez povezave</strong> s strežnikom z modi: nameščeni modi delujejo naprej, stikala tudi; repozitorij,
       naročanje in posodobitve počakajo na povezavo.</li>
-  <li>Omejitve velikosti: podatkovni paket 16 MB, 3D predmet 60 MB<!-- samo-polna -->, jama 200 MB<!-- /samo-polna -->. Prevelik paket dobi jasno sporočilo,
+  <li>Omejitve velikosti: podatkovni paket 16 MB, 3D predmet 60 MB. Prevelik paket dobi jasno sporočilo,
       npr. »Paket je prevelik: 17,0 MB. Za vrsto »sloj« je največ 16 MB.«</li>
 </ul>
 <p>Strežnik z modi (knjižnica) je ločen program: zaženeš ga z <code>Zazeni streznik modov.bat</code> (staro
@@ -571,42 +418,25 @@ za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong
       naredi lastnik (Pregled → Povabilo). Prijava ostane v aplikaciji (<code>user\secrets</code>); stran sama je nikoli ne vidi.</li>
   <li><strong>Namesti</strong> prenese paket, ga aplikacija še enkrat preveri (vrste datotek, velikost, kraj v Sloveniji,
       licenca) in ga shrani v <code>user\workshop\&lt;id&gt;\&lt;različica&gt;</code>. Predmet se takoj pokaže v
-      <strong>Slovenija 3D</strong> (stikalo 🏗 Prikaz → <em>Objekti iz delavnice</em>)<!-- samo-polna -->, jama pa pod terenom kot jame iz Graditelja
-      (v seznamu ⛰ z oznako »(delavnica)«)<!-- /samo-polna -->; sloj, oznake in videz se pokažejo takoj (glej zgoraj).</li>
+      <strong>Slovenija 3D</strong> (stikalo 🏗 Prikaz → <em>Objekti iz delavnice</em>); sloj, oznake in videz se pokažejo takoj (glej zgoraj).</li>
   <li><strong>🕘 Zgodovina</strong>: vsi modi, ki si jih kdaj namestil, tudi izbrisani, z dogodki (namestitev, posodobitev,
       vklop, izklop, izbris).</li>
-  <li><strong>Oddaj</strong>: <!-- samo-polna -->jama iz Graditelja jam (z 3D lupino ter tlorisom in prerezom), <!-- /samo-polna -->3D predmet (model .glb + kraj,
+  <li><strong>Oddaj</strong>: 3D predmet (model .glb + kraj,
       višina, zasuk, merilo) ali gotov paket <code>.fapobj</code>. Oddaje navadnih uporabnikov počakajo na pregled;
       <strong>Moje</strong> kaže stanje in opombo pregleda. Licence: CC0, CC-BY, CC-BY-SA ali ODbL; <strong>CC-BY je izbrana
-      vnaprej</strong>. Omejitve: predmet (hiša, drevo …) največ 50 MB in 200.000 trikotnikov<!-- samo-polna -->, jama največ 200 MB in
-      1.000.000 trikotnikov. Lupini jame z več kot 200.000 trikotniki aplikacija sama doda poenostavljeno lupino: v
-      Slovenija 3D je jama do 300 m od tebe polna, dlje poenostavljena (ne izgine); razdaljo spremeniš s 🖥 Zmogljivostjo
-      računalnika (100 / 300 / 600 / 1200 m)<!-- /samo-polna -->.</li>
-  <li><strong>Pregled</strong> (moderator, lastnik): rdeča številka = kaj čaka; Odobri / Zavrni (z opombo), prijave, povabila<!-- samo-polna -->;
-      lastnik in njegov pooblaščenec imata tu še <strong>Računi in ogled jam</strong><!-- /samo-polna -->.</li>
-<!-- samo-polna -->
-  <li><strong>Ogled jam</strong>: jame v knjižnici vidijo samo lastnik knjižnice, moderatorji, računi z dovoljenjem
-      <strong>ogled jam</strong> in tisti, ki je jamo naložil. Vsi drugi (tudi neprijavljeni in navadni uporabniki brez
-      dovoljenja) jam sploh ne vidijo – ne v seznamu, ne v iskanju, ne na karti. Dovoljenje da ali vzame samo lastnik ali njegov <strong>pooblaščenec</strong>
-      (kljukico <em>pooblaščenec</em> pri računu da samo lastnik; pooblaščenec jame tudi vidi, moderatorjev ne spreminja):
-      Pregled → <strong>Računi in ogled jam</strong> → kljukica <em>ogled jam</em> pri računu. <strong>Moderatorji ga imajo
-      samodejno</strong> (kljukica je zaklenjena, piše »moderator – samodejno«); če lastnik moderatorju vzame vlogo, izgubi
-      tudi ogled jam, razen če mu ga je dal posebej. Če dovoljenje vzame, jama izgine iz knjižnice za ta račun,
-      že nameščena kopija pa ostane na njegovem računalniku. Točen kraj jame vidijo avtor, potrjeni uporabniki, moderatorji in
-      lastnik; drugi z dovoljenjem dobijo kraj na ~1 km natančno.</li>
-<!-- /samo-polna -->
+      vnaprej</strong>. Omejitve: predmet (hiša, drevo …) največ 50 MB in 200.000 trikotnikov.</li>
+  <li><strong>Pregled</strong> (moderator, lastnik): rdeča številka = kaj čaka; Odobri / Zavrni (z opombo), prijave, povabila.</li>
 </ul>
-<h2 id="info">9. Gumb »i«: podatki, viri in licence</h2>
+<h2 id="info">6. Gumb »i«: podatki, viri in licence</h2>
 <p><strong>Dobrodošli</strong> kaže različico (polna ali javna), katere velike podatke je aplikacija našla in kaj pošilja
 kam. <strong>Viri in licence</strong> našteje vse sloje, markerje in druge podatke z licenco, navedbo vira in oznako, ali smejo
 v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in priporočeni računalnik
 (<a href="#zahteve">tabela v poglavju 1</a>). Ta vodič odpreš tudi tam (ali v Nastavitvah z gumbom <em>Odpri navodila</em>).</p>
 <figure><img src="vodic/info.webp" alt="Okno i, zavihek Dobrodošli: različica, najdeni podatki in zasebnost" width="1350" height="781" loading="lazy"><figcaption>Okno <strong>i</strong>, zavihek Dobrodošli: različica, kateri veliki podatki so najdeni, zasebnost.</figcaption></figure>
 
-<h2 id="podatki">10. Tvoji podatki in varnostna kopija</h2>
+<h2 id="podatki">7. Tvoji podatki in varnostna kopija</h2>
 <ul>
-  <li>Vse tvoje je v mapi <code>user</code> poleg programa: nastavitve, risbe, Moje karte, sledi<!-- samo-polna -->, jame
-      (<code>user\caves</code>)<!-- /samo-polna -->, izvozi (<code>user\exports</code>), predpomnilnik ploščic, okno brskalnika. Dnevnik je v
+  <li>Vse tvoje je v mapi <code>user</code> poleg programa: nastavitve, risbe, Moje karte, sledi, izvozi (<code>user\exports</code>), predpomnilnik ploščic, okno brskalnika. Dnevnik je v
       <code>logs</code>.</li>
   <li><strong>Varnostna kopija:</strong> zapri program in kopiraj mapo <code>user</code> (npr. na USB ključ ali v oblak).
       Predpomnilnik (<code>user\cache</code>) lahko izpustiš – se naredi znova.</li>
@@ -615,12 +445,9 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
       s ključa. Na drugem računalniku zato vidiš iste podatke.</li>
   <li>Mape <code>user</code> in <code>logs</code> ne pošiljaj drugim: v njej je lahko tvoja prijava v NAP
       (<code>user\secrets</code>).</li>
-<!-- samo-polna -->
-  <li>Izbrisane jame so v <code>user\caves\izbrisane</code> (jamo vrneš tako, da njeno datoteko premakneš nazaj v <code>user\caves</code>).</li>
-<!-- /samo-polna -->
 </ul>
 
-<h2 id="posodobitve">11. Posodobitve in nova različica</h2>
+<h2 id="posodobitve">8. Posodobitve in nova različica</h2>
 <ul>
   <li>Aplikacija vsakih 30 minut pogleda, ali je na naslovu <code>update_url</code> (nastavitev v
       <code>config\app.json</code>) nova različica. Če je, se zgoraj pokaže zelena vrstica s povezavo za prenos. Sama ničesar ne
@@ -633,7 +460,7 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
       <code>dist</code>, ju preveri in preizkusi v čisti mapi (nekaj minut).</li>
 </ul>
 
-<h2 id="razlicici">12. Polna in javna različica</h2>
+<h2 id="razlicici">9. Polna in javna različica</h2>
 <table>
   <tr><th></th><th>Polna (zasebna)</th><th>Javna</th></tr>
   <tr><td>Sloji</td><td>vsi</td><td>samo tisti, ki jih licence dovolijo javno</td></tr>
@@ -648,7 +475,7 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
 </table>
 <p>Katero imaš, piše pod »i« → Dobrodošli.</p>
 
-<h2 id="tezave">13. Ko kaj ne dela</h2>
+<h2 id="tezave">10. Ko kaj ne dela</h2>
 <ul>
   <li><strong>Okno se ne odpre:</strong> poglej <code>logs\start_error.txt</code> in <code>logs\app.log</code>. Če so
       vrata 8930 zasedena, aplikacija sama poskusi 8931–8939.</li>

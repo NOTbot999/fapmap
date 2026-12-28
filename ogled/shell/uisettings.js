@@ -18,6 +18,7 @@ import { icon } from "./icons.js";
 import { GLOWS, INKS, LOOK_DEFAULTS, cleanLook, lookVars } from "./look.js";
 import { scaleOf } from "./fab.js";
 import { openWindows } from "./windows.js";
+import { wordsSwitch } from "../shared/markinfo.js";
 import { boxOf, pointOf, scrollBack, sizeControls } from "./uisize.js";
 
 import { VIEWS } from "./views.js";
@@ -80,7 +81,8 @@ export function renderUiSettings(el, { fab, state, t }) {
 
   // ---- Velikost besedila in menijev (the same as behind the button Aa)
   const size = [h("div", { class: "ui-slabel" }, T("size_title")), h("div", { class: "ui-help" }, T("size_help")),
-    sizeControls({ state, t, moved: scrollBack }), h("div", { class: "ui-div" })];
+    sizeControls({ state, t, moved: scrollBack }), h("div", { class: "ui-div" }),
+    h("div", { class: "ui-slabel" }, t("marks.switch")), h("div", { class: "ui-help" }, t("marks.help")), wordsSwitch(h), h("div", { class: "ui-div" })];
 
   // ---- Navodila (the user's guide, web/vodic.html, with pictures of every view)
   const guide = [

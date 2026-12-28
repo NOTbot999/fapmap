@@ -11,7 +11,7 @@
 //             a typed text only when its input has dataset {choice: ""} (a title, a town; not a search); what comes into the window later is the mod's content, not a choice
 //        🗑   the mod is made anew (make() is called again, the old one is closed for good) and gets its choices back; what it keeps (M.keep) stays.
 //             (M.wiped: a kept place or tour is not drawn again until the window is opened the next time: home.js, tour.js.)
-//             A mod for which this is too much, or that would only show its kept thing again, has its own clear() and isClear().
+//             A mod for which this is too much, or that would only show its kept thing again, has its own clear() and isClear(); clear() -> false: it asks first, nothing is changed yet.
 //             precious() -> true: the user made something here that is kept nowhere (pictures, a drawing): 🗑 and ↺ ask once more first and change nothing yet
 //        ↺    🗑 and the first choices
 //   M = {T(k, v), body, host, el, say(text, bad), layer (map: a Leaflet group, on the map only while the window is open),
@@ -202,7 +202,7 @@ function tool(place, { id, icon, key, make }) {
   async function wipe() {
     if (inner.precious?.() && Date.now() - asked > 8000) { asked = Date.now(); place.toast(W("precious")); return false; }      // (false: ↺ stops too)
     asked = 0;
-    if (inner.clear) inner.clear();
+    if (inner.clear) { if (inner.clear() === false) return false; }
     else {
       owed = picks.get();
       M.end(); M.drop(); M = inner = null;

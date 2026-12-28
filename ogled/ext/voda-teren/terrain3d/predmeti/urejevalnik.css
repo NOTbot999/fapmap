@@ -45,6 +45,7 @@
 .ur-li:hover { background: rgba(255, 255, 255, 0.1); }
 .ur-li.on { background: rgba(52, 183, 255, 0.3); }
 .ur-tag { font-size: 11px; }
+.ur-away { display: block; font-size: 11px; color: #ffe08a; }
 .ur-check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .ur-help { opacity: 0.55; font-size: 11px; margin: 6px 0 0; line-height: 1.35; }
 canvas.ur-placing { cursor: crosshair; }

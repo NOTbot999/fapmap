@@ -19,8 +19,11 @@
 //   eng.setSun(azimuthDeg)   the manual sun: that azimuth, ~39° high, full daylight
 //   eng.setSunPosition(azimuthDeg, altitudeDeg)   the real sun (Sonce v živo): low sun = warm light, below the
 //                           horizon = no sun light, dim blue sky light and a dark sky / fog (night)
-//   eng.sunAz, eng.sunAlt   where the sun stands now in the scene (degrees; the manual sun: its fixed height) –
-//                           the sun in the sky (sunsky3d.js) is drawn there
+//   eng.moveSun(azimuthDeg, altitudeDeg | null, how)   the same (null = the manual sun), but a far new place is glided to
+//                           (sunglide.js; how: "glide", "hand", "follow"); frames are drawn only while it glides. With
+//                           reduced motion in the system it is there at once
+//   eng.sunAz, eng.sunAlt   where the sun stands in the scene (degrees; the manual sun: its fixed height); while it glides: where it goes
+//   eng.sunShown            {az, alt} where it is drawn in this frame (the light, and the sun in the sky, sunsky3d.js)
 //   eng.setShade(0..100), eng.setExag(x)
 //   eng.setFog(0..200)      0 = no fog, 50 = the usual haze, 100 = dense (fog distances ÷ 4), 200 = thick fog close
 //                           by (÷ 64: from ~125 m, nothing seen past ~0,5 km near the ground; user 2026-12-21)
@@ -40,6 +43,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Color, Fog, Group, Vector3, Clock, Matrix4,
 } from "./three.js";
 import { FrameBudget } from "./budget.js";
+import { SunGlide } from "./sunglide.js";
 
 const SKY = 0xa9c1d6;
 const SKY_DUSK = new Color(0xc79a80), SKY_NIGHT = new Color(0x0d1522), SKY_DAY = new Color(SKY);
@@ -83,6 +87,7 @@ export class Engine {
     this.hemi = new HemisphereLight(0xe6efff, 0x4a4632, 1.3);
     this.sun = new DirectionalLight(0xfff1dc, 2.4);
     this.scene.add(this.hemi, this.sun);
+    this._glide = new SunGlide();
     this.setSun(300);
     this.setShade(40);
     this.fogK = 1;
@@ -103,6 +108,11 @@ export class Engine {
     this.probe = null;
     this.budget = new FrameBudget();
     this._loop = () => this._tick();
+    this.onTick(() => {
+      if (!this._glide.on) return false;
+      this._drawSun(this._glide.at(performance.now()));
+      return true;
+    }, true);
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
 
@@ -133,24 +143,31 @@ export class Engine {
 
   setSun(az) { this.setSunPosition(az, null); }
 
-  // altitude null = the manual sun (fixed height, always day). The light comes from the sun's direction (azimuth
-  // from north, clockwise; north is -z); under the horizon it is kept just above it and switched off.
-  setSunPosition(az, alt) {
-    const day = alt === null || alt === undefined;
-    const h = day ? MANUAL_ALT : Math.max(0.5, alt);
+  // altitude null = the manual sun: a fixed height at which it is full day
+  setSunPosition(az, alt) { this.moveSun(az, alt, "jump"); }
+
+  moveSun(az, alt, how) {
     this.sunAz = az;
-    this.sunAlt = day ? MANUAL_ALT : alt;
+    this.sunAlt = alt ?? MANUAL_ALT;
+    if (how !== "jump" && matchMedia("(prefers-reduced-motion: reduce)").matches) how = "jump";
+    this._drawSun(this._glide.to(this.sunShown || { az, alt: this.sunAlt }, { az, alt: this.sunAlt }, how, performance.now()));
+  }
+
+  // The light comes from the sun's direction (azimuth from north, clockwise; north is -z); under the horizon it is kept
+  // just above it and switched off.
+  _drawSun({ az, alt }) {
+    const h = Math.max(0.5, alt);
+    this.sunShown = { az, alt };
     const a = (az * Math.PI) / 180, e = (h * Math.PI) / 180;
     this.sun.position.set(Math.sin(a) * Math.cos(e) * 1000, Math.sin(e) * 1000, -Math.cos(a) * Math.cos(e) * 1000);
-    this._sunK = day ? 1 : smooth(-1, 5, alt);                   // direct light fades as the sun sets
-    this._skyK = day ? 1 : 0.16 + 0.84 * smooth(-8, 6, alt);      // sky light: civil twilight → a dim night
-    const warm = day ? 0 : 1 - smooth(2, 22, alt);               // low sun: orange light and a tinted sky
+    this._sunK = smooth(-1, 5, alt);                             // direct light fades as the sun sets
+    this._skyK = 0.16 + 0.84 * smooth(-8, 6, alt);               // sky light: civil twilight → a dim night
+    const warm = 1 - smooth(2, 22, alt);                         // low sun: orange light and a tinted sky
     this.sun.color.copy(SUN_DAY).lerp(SUN_LOW, warm);
     const sky = this.scene.background;
     sky.copy(SKY_DAY).lerp(SKY_DUSK, warm * 0.75);
-    if (!day) sky.lerp(SKY_NIGHT, 1 - smooth(-9, 3, alt));
+    sky.lerp(SKY_NIGHT, 1 - smooth(-9, 3, alt));
     this.scene.fog.color.copy(sky);
-    this._sunArgs = [az, alt];
     if (this._atm) {                                             // a look's own sky wins over the sun's colours
       sky.copy(this._atm.sky);
       this.scene.fog.color.copy(this._atm.fog);
@@ -164,8 +181,7 @@ export class Engine {
       k: Math.max(0.05, Math.min(2, +(a.brightness ?? 1))) } : null;
     this.hemi.color.set(0xe6efff);
     if (this._atm) this.hemi.color.multiply(this._atm.light);
-    const [az, alt] = this._sunArgs || [this.sunAz ?? 300, null];
-    this.setSunPosition(az, alt);
+    this._drawSun(this.sunShown);
   }
 
   // shading strength: less sky light and more sun = stronger relief shading (like a hillshade)

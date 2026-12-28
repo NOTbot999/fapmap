@@ -6,7 +6,8 @@
 //   dataHere(id) -> bytes of its files on the disk that would go with the mod (0: none, or its terrain is in the app)
 
 import { h, clear } from "../shell/dom.js";
-import { eta, gb, onPacks, packDo, packsNow, readPacks, sumOf } from "../shared/terrainpacks.js";
+import { eta, gb, hiddenNote, onPacks, packDo, packsNow, readPacks, sumOf } from "../shared/terrainpacks.js";
+import { t as text } from "../shared/texts.js";
 
 export function dataHere(id) {
   const r = packsNow()?.items?.[id];
@@ -38,7 +39,7 @@ export function terrainSum(ids, { t }) {
 
 export function terrainRow(id, { t, say, fail }) {
   const box = h("div", { class: "l-ter small", dataset: { terrain: id }, onclick: (e) => e.stopPropagation() });
-  let key = "", bar = null, text = null;
+  let key = "", bar = null, line = null;
   const act = (what, label, cls = "") => h("button", { type: "button", class: `b-btn small ${cls}`, dataset: { ter: what }, onclick: async (e) => {
     if (what === "drop" && !window.confirm(t("terrain.drop_sure", { size: gb(packsNow()?.items?.[id]?.done || 0) }))) return;
     e.target.disabled = true;
@@ -53,24 +54,25 @@ export function terrainRow(id, { t, say, fail }) {
     box.hidden = !r;
     if (!r) return;
     const runs = ["wait", "get", "check"].includes(r.state), now = `${r.state}/${r.error}/${r.lying}/${all.online}`;
-    const words = r.state === "app" ? t("terrain.app") : r.state === "own" ? t("terrain.own") : r.state === "have" ? t("terrain.have", { size: gb(r.total) })
+    const hidden = hiddenNote(all, id, text);                       // a finer terrain is drawn, or the person's own
+    const words = r.state === "own" ? ["✔", hidden, t("terrain.own")].filter(Boolean).join(" ") : [r.state === "app" ? t("terrain.app") : r.state === "have" ? t("terrain.have", { size: gb(r.total) })
       : r.state === "wait" ? t("terrain.wait") : r.state === "check" ? t("terrain.check", { done: gb(r.done), total: gb(r.total) })
         : r.state === "get" ? t("terrain.get", { done: gb(r.done), total: gb(r.total) }) + (r.speed ? ` · ${gb(r.speed)}/s${left(t, eta(r))}` : "")
-          : r.state === "part" ? t("terrain.part", { done: gb(r.done), total: gb(r.total) }) : t("terrain.none", { size: gb(r.total) });
+          : r.state === "part" ? t("terrain.part", { done: gb(r.done), total: gb(r.total) }) : t("terrain.none", { size: gb(r.total) }), hidden].filter(Boolean).join(" ");
     if (now !== key) {                                     // else only the numbers move: the buttons stay under the mouse
       key = now;
-      text = h("span", { class: "l-ter-text", role: runs ? null : "status" });
+      line = h("span", { class: "l-ter-text", role: runs ? null : "status" });
       bar = runs || r.state === "part" ? h("progress", { class: "l-progress", max: "1000" }) : null;
       const can = all.online || r.lying;
       const buttons = runs ? [act("stop", t("terrain.stop"))]
         : r.state === "have" ? [act("drop", t("terrain.drop"))]
           : r.state === "none" || r.state === "part" ? [act("get", can ? t(r.state === "part" && all.online ? "terrain.go_on" : all.online ? "terrain.fetch" : "terrain.take") : t("terrain.look"), can ? "primary" : ""),
             r.done ? act("drop", t("terrain.drop")) : null] : [];
-      clear(box).append(h("div", { class: "l-ter-line" }, ...[bar, text, ...buttons].filter(Boolean)));
+      clear(box).append(h("div", { class: "l-ter-line" }, ...[bar, line, ...buttons].filter(Boolean)));
       if (r.error) box.append(h("div", { class: "l-offline small" }, r.error));
       else if (!can && (r.state === "none" || r.state === "part")) box.append(h("div", { class: "muted" }, t("terrain.by_hand", { folder: all.folder })));
     }
-    text.textContent = words;
+    line.textContent = words;
     if (bar) bar.value = String(Math.round((r.done / Math.max(1, r.total)) * 1000));
   }
   following(box, paint);

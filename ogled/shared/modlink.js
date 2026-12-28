@@ -2,8 +2,9 @@
 // modro (linkom do moda); če je mod že nameščen je ob njem kljukica, drugače pa x").
 //
 // Contract:
-//   openMod(bus, {id, name})    opens 🧩 Modi: an installed mod in 📦 Moji modi (found by its name), else the
+//   openMod(bus, {id, name})    opens 🧩 Modi: an installed mod in 📦 Moji modi (found by its name), else (also one on the shelf) the
 //                               🌐 Repozitorij searched for its name (web/library/view.js takeModLink)
+//   myMods(bus)                 🧩 Modi with 📦 Moji modi: every installed mod with its switch (the collections are in 🗂 Moje zbirke beside it)
 //   editSets(bus)               🧩 Modi with ✎ Uredi zbirke (web/library/sets.js)
 //   uploadCave(bus, id)          🧩 Modi with ⬆ Oddaj and that cave of Graditelj jam picked in its form (nothing is sent)
 //   needLink(bus, {id, name, have}, h) -> <span class="mod-need">  "✓ name" / "✗ name", the name a blue underlined link
@@ -21,6 +22,12 @@ export function openMod(bus, { id, name } = {}) {
   modLink.pending = { id: String(id || ""), name: String(name || id || "") };
   bus?.emit("view:open", { view: "library" });
   bus?.emit("library:find", modLink.pending);
+}
+
+export function myMods(bus) {
+  modLink.pending = { mine: true };
+  bus.emit("view:open", { view: "library" });
+  bus.emit("library:find", modLink.pending);
 }
 
 export function editSets(bus) {

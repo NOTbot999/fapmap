@@ -21,7 +21,7 @@
 
 import { api } from "../shared/api.js";
 import { d96ToWgs84, wgs84ToD96 } from "../shared/coords.js";
-import { KINDS, ALL_KINDS, PER_DEG, blockBbox, detailRows } from "../map/firstaidinfo.js";
+import { KINDS, ALL_KINDS, PER_DEG, blockBbox, detail } from "../map/firstaidinfo.js";
 import { pointSource } from "../shared/sources.js";
 
 const RETRY_MS = 20000, RETRY_MAX_MS = 300000;
@@ -109,7 +109,7 @@ export class Poi {
 
   async _overpass(id) {
     const doc = await api.bg(`/api/map/poi/${encodeURIComponent(id)}`, { priority: 2, group: "3d" });
-    return doc.points.map(([E, N, name, sub, info]) => ({ E, N, name, sub, info }));
+    return doc.points.map(([E, N, name, sub, info, tags]) => ({ E, N, name, sub, info, tags, kind: this.cats.get(id)?.name }));
   }
 
   update(E, N) {
@@ -131,7 +131,7 @@ export class Poi {
       d.items = doc.points.map((p) => {
         const k = KINDS[p.kind], { e, n } = wgs84ToD96(p.lat, p.lon);
         return { E: e, N: n, name: `${k.text} ${p.name || k.label}`, sub: p.name ? k.label : "",
-          info: detailRows(p).slice(1).map(([a, b]) => `${a}: ${b}`).join(" · ") + " · Vir: OpenStreetMap (ODbL)" };
+          rows: detail(p), info: "Vir: OpenStreetMap (ODbL)" };
       });
       d.block = doc.missing ? null : key;
       d.fails = 0;

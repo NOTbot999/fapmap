@@ -53,6 +53,7 @@ import { Around } from "./around.js";
 import { Bridges } from "./bridges.js";
 import { net } from "../shared/net.js";
 import { createKeep } from "../shared/keep.js";
+import { infoRows, kindName, tagRows } from "../shared/osmtags.js";
 import { createFab } from "../shell/fab.js";
 import { hasTouch } from "../shell/phone.js";
 import { BASIC_3D } from "../shell/firststate.js";
@@ -199,7 +200,7 @@ class View3D {
       onNoclip: (on) => { this.terrain.setTwoSided(on); this.panel?.refresh(this._ui()); },
       onMode: () => this.panel?.refresh(this._ui()) });
     this.labels = new Labels({ layer: this.layer, engine: eng, heightAt, onPick: (it, g) => this._pickLabel(it, g) });
-    this.pin = new Pin({ layer: this.layer, engine: eng, heightAt, rough: () => this.tiles.level > 5, t, onMap: (a) => this._toMap(a), onChange: () => this.legend?.changed() });
+    this.pin = new Pin({ layer: this.layer, engine: eng, heightAt, rough: () => this.tiles.level > 5, t, onMap: (a) => this._toMap(a), onChange: () => this.legend?.changed(), beside: () => this.fab?.el });
     this.weather = new Weather3D({ uniforms: this.uniforms, engine: eng, labels: this.labels, toast: (m) => this.toast(m) });
     const said = new Set();          // an extension source's note (a missing key) once per category
     this.poi = new Poi({ labels: this.labels, onError: (c) => this.toast(t("terrain3d.errors.poi", { name: c.name })),
@@ -680,6 +681,7 @@ class View3D {
     for (const k of [...Object.keys(DEFAULTS), ...this.ext.keys]) this._apply(k);
     this._imagerySource();
     this.panel.refresh(this._ui());
+    this._opened = true;
   }
 
   // ------------------------------------------------------------------ extensions (docs/EXTENSIONS.md, host "terrain3d")
@@ -830,6 +832,7 @@ class View3D {
   // ------------------------------------------------------------------ the real sun (Sonce v živo, sunplay.js)
   // live = the light follows the simulated clock (playing, or paused at a moment); moving the Sonce slider goes
   // back to the manual sun. The timer runs only while playing (1:1: one sun update every ~12 s).
+  // A new moment or switching over is glided to (engine.moveSun); only what the page opens with is there at once.
   _sunSetup() {
     this.sunClock = new SimClock();
     this.sunLive = false;
@@ -842,7 +845,7 @@ class View3D {
       },
       light: ({ azimuth, altitude, lat, lon }) => {
         if (!this.sunLive) return;
-        this.eng.setSunPosition(azimuth - convergence(lat, lon), altitude);      // the scene's north is grid north
+        this.eng.moveSun(azimuth - convergence(lat, lon), altitude, this._sunHow || "follow");      // the scene's north is grid north
         this._sunShown = { azimuth, altitude };
       },
       onTick: (ms) => { this.panel?.setSunClock({ ms, ...(this._sunShown || {}), live: this.sunLive }); this._skyPath(); },
@@ -875,13 +878,19 @@ class View3D {
     const P = this.S.sunPlay, c = this.sunClock;
     c.setSpeed(+P.speed || 1);
     if (P.on) { this.sunLive = true; c.play(); } else c.pause();
-    this.sunPlay.start();                // playing: the timer (new speed); paused: the sun and the clock line once
+    this._sunGo();                       // playing: the timer (new speed); paused: the sun and the clock line once
+  }
+
+  _sunGo() {
+    this._sunHow = this._opened ? "glide" : "jump";
+    this.sunPlay.start();                // the first update comes at once, those of the timer follow
+    this._sunHow = "";
   }
 
   _sunManual() {
     this.sunPlay.stop();
     this.sunLive = false;
-    this.eng.setSun(this.S.sun);
+    this.eng.moveSun(this.S.sun, null, this._opened ? "hand" : "jump");
     this.panel?.setSunClock({ ms: this.sunClock.at(), live: false });
     this._skyPath();
   }
@@ -890,7 +899,7 @@ class View3D {
     if (!Number.isFinite(ms)) return;
     this.sunClock.set(ms);
     this.sunLive = true;
-    this.sunPlay.start();
+    this._sunGo();
   }
 
   // ------------------------------------------------------------------ page parts
@@ -1069,8 +1078,14 @@ class View3D {
   }
 
   _pickLabel(it, g) {
-    const info = Array.isArray(it.info) ? it.info : it.info ? [it.info] : [];   // a source may give several lines
-    this.pin.show(it.E, it.N, it.title || `${g.icon} ${it.name}`.trim(), info);
+    let info = Array.isArray(it.info) ? it.info : it.info ? [it.info] : [], name = it.name;   // a source may give several lines
+    if (it.tags) {                                              // a marker from OpenStreetMap: the same rows as on the map (shared/osmtags.js)
+      const what = kindName(it.tags) || it.kind;
+      info = [tagRows(it.tags, it.name)];
+      if (it.name === it.kind || it.name.toLowerCase() === what?.toLowerCase()) name = what; else if (what) info.unshift(what);
+    } else if (it.rows) info = [it.rows, ...info];
+    else info = info.map((x) => infoRows(x) || x);              // point files and marker mods: "key: value · key: value"
+    this.pin.show(it.E, it.N, it.title || `${g.icon} ${name}`.trim(), info);
   }
 
   // ------------------------------------------------------------------ the interface for the cave parts

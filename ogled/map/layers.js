@@ -20,12 +20,16 @@
 //   await M.reload()                   reads it again (a mod was installed, switched or deleted): a layer that is
 //                                      gone or changed leaves the map, sync() then shows what is wanted now
 //   M.sync(base, overlays)             shows exactly these (base: id, overlays: in draw order, last on top)
+//                                      LIDAR senčenje as an overlay is cut along the border (border.js)
 //   M.cfg(id), M.list, M.categories, M.setBaseOpacity(v)     cfg("id@2026-12-11") -> the version as a layer
 //   M.layerAt(id) -> the Leaflet layer of an active overlay
 //   M.owned() -> the base map and the active overlays; M.retiringLayers() -> old base maps still fading out
 
+import { tagRows } from "../shared/osmtags.js";
+import { tagList } from "../shared/markinfo.js";
 import { createD96TileLayer } from "./d96tiles.js";
 import { createGridLayer } from "./grid.js";
+import { cutAtBorder } from "./border.js";
 import { createLiveLayer, credit } from "./live.js";
 import { h } from "../shell/dom.js";
 import { bgSlot } from "../shared/net.js";
@@ -34,6 +38,7 @@ import { layerKind } from "../shared/sources.js";
 const SI_BOUNDS = [[45.2, 13.2], [47.0, 16.8]];
 const DOWN_AFTER = 8;                 // this many failed tiles and not one loaded: the source is down
 const LOST_AFTER = 16;                // the same for a source that has answered on this page: this many in a row
+const WHITE_OUTSIDE = new Set(["lidar_hillshade"]);   // GURS draws opaque white past the border: as an overlay it is cut there (border.js)
 const VERSION_ID = /^([a-z0-9_]{1,64})@(\d{4}-\d{2}-\d{2}(?:-m)?)$/;
 
 // "lidar_hillshade@2026-12-11" -> {of: "lidar_hillshade", version: "2026-12-11"} or null
@@ -191,13 +196,17 @@ export class MapLayers {
     if (!/^\/api\/workshop\/installed\/[a-z0-9-]+\/files\//.test(cfg.url || "")) return g;
     fetch(cfg.url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))).then((doc) => {
       const field = cfg.label_field || "name";
+      const more = (p, title) => {                     // everything else the mod knows about it, drawn as every marker (markinfo.js)
+        const d = tagRows(Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== "description" && k !== (p[title] != null ? title : "name") && v !== null && typeof v !== "object")), "", true);
+        return d.signs.length + d.rows.length + d.more.length ? tagList(h, d) : null;
+      };
       gj = L.geoJSON(doc, { style, pane,
         pointToLayer: (f, ll) => L.circleMarker(ll, { ...style(), radius: st.radius ?? 5 }),
         onEachFeature: (f, layer) => {
           const p = f.properties || {}, name = p[field] ?? p.name;
           if (name != null && name !== "") layer.bindTooltip(h("span", {}, String(name)), { sticky: true });
-          layer.on("click", (e) => this.ctx.popup(e.latlng, h("div", { class: "m-pop" }, h("b", {}, String(name ?? cfg.name)),
-            h("div", { class: "muted" }, `🧩 ${cfg.name}`), p.description ? h("div", { class: "m-pop-info" }, String(p.description)) : null)));
+          layer.on("click", (e) => L.DomEvent.stopPropagation(e) && this.ctx.popup(e.latlng, h("div", { class: "m-pop m-pop-big" }, h("b", {}, String(name ?? cfg.name)),
+            h("div", { class: "muted" }, `🧩 ${cfg.name}`), p.description ? h("div", { class: "m-pop-info" }, String(p.description)) : null, more(p, field))));
         } });
       g.addLayer(gj);
     }).catch(() => this.ctx.toast(this.ctx.t("map.layers.mod_failed", { name: cfg.name })));
@@ -256,6 +265,7 @@ export class MapLayers {
       if (!layer) {
         layer = this.make(cfg, o.opacity ?? cfg.opacity ?? 1, "overlays", o.z);
         this._watch(cfg, layer);
+        if (WHITE_OUTSIDE.has(cfg.versionOf || id)) cutAtBorder(layer, this.ctx.api);
         this.active.set(id, layer);
         layer.addTo(map);
       } else {

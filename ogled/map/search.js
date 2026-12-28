@@ -108,7 +108,7 @@ export function createPanel(ctx) {
       if (c.kind === "safe") {
         const { lat, lon } = d96ToWgs84(c.e, c.n);
         view.goTo({ lat, lon, zoom: 16 });
-        ctx.popup([lat, lon], h("div", { class: "m-pop" }, h("b", {}, c.name), h("div", {}, c.sub), h("div", { class: "m-pop-info" }, c.info),
+        ctx.popup([lat, lon], h("div", { class: "m-pop m-pop-big" }, h("b", {}, c.name), h("div", {}, c.sub), h("div", { class: "m-pop-info" }, c.info),
           h("div", { class: "m-pop-btns" }, h("button", { type: "button", class: "m-btn", onclick: () => ctx.bus.emit("view:open", { view: "3d", at: { e: c.e, n: c.n } }) }, t("map.ctx.here3d")))));
         return;
       }

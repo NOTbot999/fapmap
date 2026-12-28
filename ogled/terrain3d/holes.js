@@ -14,7 +14,10 @@
 //
 // Contract:
 //   HOLES                         shared uniforms {uCut*, uPort*} (scene coordinates)
-//   setCuts(cuts, exag)           cuts from terraincut.cropCut (at most MAX_CUTS); [] = no cut
+//   setCuts(cuts, exag)           cuts from terraincut.cropCut / rimCut (at most MAX_CUTS; cut.soft: how much of an
+//                                 edge cell is open, for a smooth rim, else cut.open); [] = no cut. Every cave in the country can
+//                                 be open at once: a point asks a grid (indexData) which cuts lie near it, so the cost does
+//                                 not grow with their number
 //   setCutExag(exag)              the height exaggeration (the cut levels are true metres)
 //   HOLE_GLSL                     declarations + bool fapInHole(vec2 xz) (terrain open: inside a cut)
 //                                 + bool fapCut(vec3 p, bool wall) (cave shell cut away; wall = a steep surface,
@@ -26,8 +29,15 @@
 
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector2, Vector4 } from "./three.js";
 
-export const MAX_CUTS = 12;
+export const MAX_CUTS = 1024;
+const GRID = 128, INDEX_W = 512;
 export const MAX_PORTALS = 16;
+
+function emptyIndex() {
+  const t = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType);
+  t.needsUpdate = true;
+  return t;
+}
 
 function emptyTexture() {
   const t = new DataTexture(new Float32Array([0, 1e6, 0, 1e6]), 1, 1, RGBAFormat, FloatType);
@@ -36,8 +46,8 @@ function emptyTexture() {
 }
 
 export const HOLES = {
-  uCutBox: { value: Array.from({ length: MAX_CUTS }, () => new Vector4(0, 0, 1, 0)) },
-  uCutAt: { value: Array.from({ length: MAX_CUTS }, () => new Vector4(0, 0, 1, 1)) },
+  uCutGrid: { value: new Vector4(0, 0, 1, 1) },          // x0, z0 of the grid, its cell in x and z (m)
+  uCutIdx: { value: emptyIndex() },
   uCutN: { value: 0 },
   uCutTex: { value: emptyTexture() },
   uCutSize: { value: new Vector2(1, 1) },
@@ -65,10 +75,11 @@ export function setPortalExag(exag) { HOLES.uPortExag.value = exag; }
 
 export function setCuts(cuts, exag = 1) {
   const list = cuts.slice(0, MAX_CUTS);
-  const old = HOLES.uCutTex.value;
+  const old = HOLES.uCutTex.value, oldIdx = HOLES.uCutIdx.value;
   if (!list.length) {
     HOLES.uCutN.value = 0;
     HOLES.uCutTex.value = emptyTexture();
+    HOLES.uCutIdx.value = emptyIndex();
     HOLES.uCutSize.value.set(1, 1);
   } else {
     const pack = packAtlas(list);
@@ -76,35 +87,42 @@ export function setCuts(cuts, exag = 1) {
     tex.minFilter = tex.magFilter = NearestFilter;
     tex.generateMipmaps = false;
     tex.needsUpdate = true;
-    list.forEach((c, i) => {
-      HOLES.uCutBox.value[i].set(c.x0, c.z0, c.cell, 0);
-      HOLES.uCutAt.value[i].set(pack.at[i].ox, pack.at[i].oy, c.nx, c.nz);
-    });
+    const ix = indexData(list, pack), idx = new DataTexture(ix.data, INDEX_W, ix.h, RGBAFormat, FloatType);
+    idx.minFilter = idx.magFilter = NearestFilter;
+    idx.generateMipmaps = false;
+    idx.needsUpdate = true;
+    HOLES.uCutIdx.value = idx;
+    HOLES.uCutGrid.value.set(ix.x0, ix.z0, ix.cx, ix.cz);
     HOLES.uCutN.value = list.length;
     HOLES.uCutTex.value = tex;
     HOLES.uCutSize.value.set(pack.w, pack.h);
   }
   old.dispose();
+  oldIdx.dispose();
   setCutExag(exag);
 }
 
 export function setCutExag(exag) { HOLES.uCutExag.value = exag; }
 
 export const HOLE_GLSL = /* glsl */`
-uniform vec4 uCutBox[${MAX_CUTS}];
-uniform vec4 uCutAt[${MAX_CUTS}];
+uniform vec4 uCutGrid;
+uniform highp sampler2D uCutIdx;
 uniform int uCutN;
-uniform sampler2D uCutTex;
+uniform highp sampler2D uCutTex;
 uniform vec2 uCutSize;
 uniform float uCutExag;
 vec4 fapCutTexel(vec4 a, vec2 ij) {
   return texture2D(uCutTex, (a.xy + clamp(ij, vec2(0.0), a.zw - 1.0) + 0.5) / uCutSize);
 }
+vec4 fapCutRow(int k) { return texelFetch(uCutIdx, ivec2(k % ${INDEX_W}, k / ${INDEX_W}), 0); }
 vec4 fapCutAt(vec2 xz) {                    // x shell cut 0..1, y the shell's cut level (scene y; the cell's own),
                                             // z terrain cut 0..1 (x, z bilinear), w the ground (scene y)
-  for (int i = 0; i < ${MAX_CUTS}; i++) {
-    if (i >= uCutN) break;
-    vec4 b = uCutBox[i], a = uCutAt[i];
+  vec2 q = floor((xz - uCutGrid.xy) / uCutGrid.zw);
+  if (q.x < 0.0 || q.y < 0.0 || q.x >= ${GRID}.0 || q.y >= ${GRID}.0) return vec4(0.0, 1e9, 0.0, 1e9);
+  vec4 here = fapCutRow(int(q.y) * ${GRID} + int(q.x));   // where the cuts of this cell of the grid stand, how many
+  int from = int(here.x + 0.5), many = int(here.y + 0.5);
+  for (int i = 0; i < many; i++) {
+    vec4 b = fapCutRow(from + 2 * i), a = fapCutRow(from + 2 * i + 1);
     vec2 g = (xz - b.xy) / b.z - 0.5;
     if (g.x < -0.5 || g.y < -0.5 || g.x > a.z - 0.5 || g.y > a.w - 0.5) continue;
     vec2 i0 = floor(g), f = g - i0;
@@ -177,6 +195,41 @@ export function cutShader(material) {
   return material;
 }
 
+// ------------------------------------------------------------------ which cuts lie near a point
+// indexData(cuts, pack) -> {data, h, x0, z0, cx, cz}: one float texture INDEX_W wide, h high. Its first GRID × GRID texels are a
+// grid over all the cuts: (where the cell's cuts stand, how many); then, two texels each: x0, z0, cell, 0 | ox, oy, nx, nz.
+export function indexData(cuts, pack) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const c of cuts) {
+    x0 = Math.min(x0, c.x0); z0 = Math.min(z0, c.z0);
+    x1 = Math.max(x1, c.x0 + c.nx * c.cell); z1 = Math.max(z1, c.z0 + c.nz * c.cell);
+  }
+  x0 -= 1; z0 -= 1;                                        // room for the rounding of far coordinates
+  const cx = (x1 + 1 - x0) / GRID, cz = (z1 + 1 - z0) / GRID, cells = new Map();
+  const at = (v) => Math.max(0, Math.min(GRID - 1, Math.floor(v)));
+  cuts.forEach((c, n) => {
+    for (let j = at((c.z0 - 0.1 - z0) / cz); j <= at((c.z0 + c.nz * c.cell + 0.1 - z0) / cz); j++) {
+      for (let i = at((c.x0 - 0.1 - x0) / cx); i <= at((c.x0 + c.nx * c.cell + 0.1 - x0) / cx); i++) {
+        const k = j * GRID + i, list = cells.get(k);
+        if (!list) cells.set(k, [n]); else list.push(n);
+      }
+    }
+  });
+  let size = GRID * GRID;
+  for (const l of cells.values()) size += 2 * l.length;
+  const h = Math.ceil(size / INDEX_W), data = new Float32Array(INDEX_W * h * 4);
+  let next = GRID * GRID;
+  for (const [k, l] of cells) {
+    data[4 * k] = next; data[4 * k + 1] = l.length;
+    for (const n of l) {
+      const c = cuts[n];
+      data.set([c.x0, c.z0, c.cell, 0, pack.at[n].ox, pack.at[n].oy, c.nx, c.nz], 4 * next);
+      next += 2;
+    }
+  }
+  return { data, h, x0, z0, cx, cz };
+}
+
 // ------------------------------------------------------------------ the cut atlas (were in terraincut.js, now the mod Jame)
 // packAtlas(cuts, width) -> {w, h, at: [{ox, oy}]}: the cut grids side by side in one texture; atlasData -> its RGBA floats
 export function packAtlas(cuts, width = 1024) {
@@ -202,7 +255,7 @@ export function atlasData(cuts, pack) {
         const s = j * c.nx + i, t = ((oy + j) * pack.w + ox + i) * 4, h = c.level[s];
         d[t] = c.mask[s] ? 1 : 0;
         d[t + 1] = Number.isFinite(h) ? h : 1e6;
-        d[t + 2] = c.open?.[s] ? 1 : 0;
+        d[t + 2] = c.soft ? c.soft[s] : c.open?.[s] ? 1 : 0;
         d[t + 3] = Number.isFinite(c.ground?.[s]) ? c.ground[s] : 1e6;
       }
     }

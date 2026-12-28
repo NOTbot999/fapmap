@@ -32,9 +32,11 @@ import { fitPhone, seedFirst, guideWaits } from "./firststate.js";
 import { startPhone } from "./phone.js";
 import { openTour } from "./guide.js";
 import { startF11 } from "./f11.js";
+import { startSelecting } from "./selecting.js";
 import { applyLook } from "./look.js";
 import { startWindows } from "./windows.js";
 import { applySize, sizeButton } from "./uisize.js";
+import { bindWords } from "../shared/markinfo.js";
 
 const mounted = new Map();          // view id -> {el, mod}
 const mounting = new Map();         // view id -> promise of {el, mod} while its module loads and mounts
@@ -301,6 +303,7 @@ export async function start() {
   if (!solo) await seedFirst(state, api);                 // a window of one view (Slovenija 3D.exe) has no guide, so no first look either
   fitPhone(state);
   applySize(state.get("settings").ui?.textSize);            // before anything is drawn: no jump
+  bindWords(state);
   loadTheme(api, document.documentElement.style);
   bus.on("workshop:installed", () => loadTheme(api, document.documentElement.style));
   // the views of mods come and go with them (web/shared/extensions.js); one view alone (solo) shows no pill to change
@@ -330,6 +333,7 @@ export async function start() {
   checkRestart();
   startWindows({ root: document.getElementById("views"), state, t });     // movable windows with tabs (windows.js)
   startF11({ t, api });
+  startSelecting();
   soloMode = solo;
   applyLook(document.documentElement.style, state.get("settings").ui?.look);
   topBar(solo, view);

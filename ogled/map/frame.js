@@ -13,6 +13,8 @@
 //   farness(zoom) -> 0 (the photo's own colours) ... 1 (evened out)
 // CSS (map.css): .m-framed (the colour around), .m-far with --m-far 0 ... 1 (the evened photo), panes "frametint" (one hue over the photo) and "frame"
 
+import { askBorder } from "./border.js";
+
 const NEAR = 13, FAR = 9, TRUE = 12;
 const ENDS_AT_BORDER = new Set(["gurs_dof", "lidar_hillshade"]);
 const WORLD = [[25, -25], [65, -25], [65, 55], [25, 55]];
@@ -23,7 +25,7 @@ export function createFrame({ L, map, api }) {
   const el = map.getContainer();
   map.createPane("frametint").style.zIndex = 240;              // both over the base map, under every layer
   map.createPane("frame").style.zIndex = 250;
-  let id = "", shape = null, asked = null;
+  let id = "", shape = null, asked = false;
   const F = {
     shown: false,
     base(next) { id = String(next || "").split("@")[0]; update(); },
@@ -40,13 +42,15 @@ export function createFrame({ L, map, api }) {
     el.classList.toggle("m-framed", want);
   }
   function load() {
-    asked ??= api.get("/api/map/border").then((d) => {
+    if (asked) return;
+    asked = true;
+    askBorder(api).then((d) => {
       const renderers = {};
       const part = (pane, rings, className) => L.polygon(rings, { pane, className, interactive: false, smoothFactor: 0.5,
         renderer: renderers[pane] ??= L.svg({ pane, padding: 1 }) });
       shape = L.layerGroup([part("frametint", d.rings, "m-frame-tint"), part("frame", [d.sea], "m-frame-sea"), part("frame", [WORLD, ...d.rings], "m-frame")]);
       update();
-    }).catch(() => { asked = null; });                         // no border: the map stays as it was, asked again later
+    }).catch(() => { asked = false; });                         // no border: the map stays as it was, asked again later
   }
   map.on("zoomend", update);
   return F;

@@ -7,6 +7,7 @@
 //   seedFirst(state, api) -> Promise<bool>   true: this is a new user and the first look was set (saved with the next save of the state)
 //   showBasic(state)                the basic buttons in the usual column on the right, in the usual size, and the row of views
 //   fitPhone(state)                 on a phone the untouched first look gives way to the basic buttons at the edge (three big ones in the middle cover its map)
+//   bareBefore(column, viewId) -> bool   a saved column of alpha 2 that is still as the first look put it (Aa was no button of the list then, and not in sight)
 //   guideWaits(state)               the guide was not finished or skipped yet
 
 import { LOOK_DEFAULTS } from "./look.js";
@@ -71,6 +72,11 @@ export function fitPhone(state) {
   state.setSetting("fab", fab);
   const ui = state.get("settings").ui, { btnOpacity, panelOpacity } = LOOK_DEFAULTS;
   state.setSetting("ui", { ...ui, look: { ...ui.look, btnOpacity, panelOpacity } });      // small buttons on a bright map are not read through
+}
+
+export function bareBefore(c, viewId) {
+  const basic = { map: MAP_BASIC, "3d": BASIC_3D }[viewId], has = (id) => !!c?.hidden?.includes(id) || !!c?.order?.includes(id);
+  return !!basic && !has("textsize") && c?.pos?.x === FIRST_POS.x && c.pos.y === FIRST_POS.y && basic.every((id) => id === "textsize" || c.hidden?.includes(id));
 }
 
 export const guideWaits = (state) => state.get("settings").guide?.done === false;

@@ -3,7 +3,7 @@
 // Contract:
 //   KINDS = {shop, pharmacy, doctor, post, school, kinder, stop, park, play, cemetery, bench, crossing}      kindsOf(tags) -> [kind …] (pure)
 //   askAround(api, box [e0, n0, e1, n1], kinds) -> Promise<[{kind, e, n, name, tags}]>
-//   walkable(tags) -> bool;  secs(link, forward, pace = 1) -> seconds: 4.5 km/h and 1 h for 600 m of climb, as 🧭 Navigacija (pure)
+//   walkable(tags) -> bool;  secs(link, forward, pace = 1) -> seconds by walk.js: 4.5 km/h on a flat street, and the climbs and descents (pure)
 //   askFoot(api, box) -> Promise<A>;  footOf(N, z?) -> A (pure)
 //   A = {N (network of pathnet.js), gone (share of nodes without a height),
 //        near(e, n, most = 250) -> {i, d} | null      the nearest node of a path for people; a loose piece of a path in a yard counts only when nothing of the connected net is near
@@ -16,6 +16,7 @@
 import { askPaths, build, heights, slopes, best as cheapest } from "/shared/pathnet.js";
 import { network, reach, wayTo } from "/shared/route.js";
 import { d96ToWgs84, wgs84ToD96 } from "/shared/coords.js";
+import { hours, STREET } from "/shared/walk.js";
 
 export const ll = (p) => { const q = d96ToWgs84(p[0], p[1]); return [q.lat, q.lon]; };
 export function emoji(L, p, text, size = 24, tip = null) { const m = L.marker(ll(p), { icon: L.divIcon({ className: "", html: `<div style="font-size:${size}px;line-height:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)">${text}</div>`, iconSize: [size + 4, size + 4] }), interactive: !!tip }); if (tip) m.bindTooltip(document.createTextNode(tip).textContent.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]), { className: "mk-tip", direction: "top" }); return m; }
@@ -33,7 +34,7 @@ export async function askAround(api, box, kinds) {
   return d.elements.flatMap((o) => { const lat = o.lat ?? o.center?.lat, lon = o.lon ?? o.center?.lon; if (!Number.isFinite(lat)) return []; const p = wgs84ToD96(lat, lon); return kindsOf(o.tags).filter((k) => kinds.includes(k)).map((kind) => ({ kind, e: p.e, n: p.n, name: o.tags.name || "", tags: o.tags })); });
 }
 export const walkable = (t) => /^(yes|designated|permissive)$/.test(t.foot || "") || !/^(private|no)$/.test(t.foot || t.access || "");
-export function secs(l, forward, pace = 1) { const up = Number.isFinite(l.g) ? Math.max(0, l.g * (forward ? 1 : -1)) * l.long : 0; return (l.long / 1000 / 4.5 + up / 600) * 3600 / pace; }
+export function secs(l, forward, pace = 1) { const dh = Number.isFinite(l.g) ? l.g * (forward ? 1 : -1) * l.long : 0; return hours(l.long, Math.max(0, dh), Math.max(0, -dh), STREET) * 3600 / pace; }
 export function footOf(N, z = null) {
   const ok = N.links.map((l) => walkable(N.ways[l.way].tags)), open = N.ends.map((e) => e.some((k) => ok[k])), out = [], back = []; N.links.forEach((l, k) => { const f = ok[k] ? secs(l, true) : Infinity, b = ok[k] ? secs(l, false) : Infinity; out.push(l.a, l.b, f, l.b, l.a, b); back.push(l.b, l.a, f, l.a, l.b, b); });
   // pieces that hang together

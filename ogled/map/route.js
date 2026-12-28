@@ -10,8 +10,8 @@
 // own alternatives were three nearly equal detours, so the 2nd and 3rd way are asked with a no-go circle on the far
 // part of the ways before (diverse(): the point of a way farthest from A and B; nogos=lon,lat,radius), and a way that
 // runs mostly over another one is left out. The last metres: when the road ends short of A or B (rough tracks grade
-// 4–5 and paths are not for a car), that part is drawn dashed as a walk and the panel says how far it is. Walking time: 4.5 km/h + 1 h per
-// 600 m of climb. Points come from map clicks ("Izberi na karti"), the search box or the right-click menu.
+// 4–5 and paths are not for a car), that part is drawn dashed as a walk and the panel says how far it is. Walking time: web/shared/walk.js
+// (4 km/h, climbs and descents; the heights are BRouter's). Points come from map clicks ("Izberi na karti"), the search box or the right-click menu.
 // The last route is kept in /api/store/map/route.
 //
 // Contract: createPanel(ctx) -> panel; panel.open({from: [lat, lon]} | {to: [lat, lon]} | undefined); panel.result
@@ -20,6 +20,7 @@ import { h, clear } from "../shell/dom.js";
 import { makePanel, fmtLen, profile as lidarProfile, showProfile as profileIn, download } from "./panel.js";
 import { parseCoords } from "./search.js";
 import { toGPX } from "./geoio.js";
+import { hours, lineHours } from "../shared/walk.js";
 
 const STORE = "/api/store/map/route";
 const LONGER = 1.4;                  // another road way at most this many times the shortest one (no far round-trips)
@@ -68,6 +69,12 @@ export function gravelTime(messages) {
   }
   return { seconds, worst, trackMeters };
 }
+// {seconds, descend (m | null: the heights are not known, then only the climb counts)} of a walk over a way of brouter()
+export function walkTime({ pts, z = [], meters, ascend }) {
+  const s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + metres(pts[i - 1], pts[i]));
+  const k = meters / s[s.length - 1] || 1, t = z.length === pts.length ? lineHours(s.map((v) => v * k), z) : null, ends = z.filter(Number.isFinite);
+  return t === null ? { seconds: hours(meters, ascend || 0, 0) * 3600, descend: null } : { seconds: t * 3600, descend: Math.max(0, (ascend || 0) - (ends[ends.length - 1] - ends[0])) };
+}
 const fmtDur = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`; };
 
 export function createPanel(ctx) {
@@ -113,7 +120,7 @@ export function createPanel(ctx) {
     const geo = await view.fetchJson(`https://brouter.de/brouter?lonlats=${lonlats}&profile=${profileName}&alternativeidx=${alt}&format=geojson${ng}${params}`, 30 * 86400);
     const f = geo?.features?.[0];
     if (!f) throw new Error(T("no_route"));
-    const out = { pts: f.geometry.coordinates.map((c) => [c[1], c[0]]), meters: +f.properties["track-length"] || 0,
+    const out = { pts: f.geometry.coordinates.map((c) => [c[1], c[0]]), z: f.geometry.coordinates.map((c) => c[2]), meters: +f.properties["track-length"] || 0,
       seconds: +f.properties["total-time"] || 0, ascend: +f.properties["filtered ascend"] || null, ...extra };
     // any car way that uses tracks (also one pushed off the roads by a no-go circle) gets the time counted here
     if (profileName.startsWith("car")) {
@@ -153,7 +160,7 @@ export function createPanel(ctx) {
     if (my !== seq) return;
     busy = false;
     if (!alts.length) { result = null; layer.clearLayers(); tell(); err = T("failed", { error: firstErr?.message || "" }); render(); return; }
-    for (const a of alts) if (mode === "foot") a.seconds = (a.meters / 4500 + (a.ascend || 0) / 600) * 3600;
+    for (const a of alts) if (mode === "foot") Object.assign(a, walkTime(a));
     result = { alts, sel: 0 };
     lastMetres(pts, alts);
     drawRoute();
@@ -257,7 +264,10 @@ export function createPanel(ctx) {
     try { r = await view.fetchJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=si&accept-language=sl`, 30 * 86400); } catch { /* told as not found */ }
     if (row.ask !== my || at() < 0) return;                       // typed on, picked elsewhere or the stop is gone
     row.ask = undefined;
-    if (r?.[0]) { put(at(), [+r[0].lat, +r[0].lon]); changed(); } else { row.none = q; view.toast(T("not_found", { q })); }
+    if (r?.[0]) { put(at(), [+r[0].lat, +r[0].lon]); changed(); } else {
+      row.none = q; view.toast(T("not_found", { q }));
+      if (Array.isArray(r) && wps[at()]) { wps[at()] = null; changed(); }              // the old point does not belong to the text that stands there now (no answer at all: it stays)
+    }
   }
 
   // the window is drawn anew also while the user types (the way is found, the walks are known): the text, the field and the cursor stay
@@ -292,7 +302,8 @@ export function createPanel(ctx) {
     if (result) {
       const a = result.alts[result.sel];
       b.append(h("div", { class: "m-row m-stat", id: "m-route-result" }, h("b", {}, fmtLen(a.meters)), h("span", {}, fmtDur(a.seconds)),
-        a.ascend != null ? h("span", {}, `↗ ${Math.round(a.ascend)} m`) : null),
+        a.ascend != null ? h("span", {}, `↗ ${Math.round(a.ascend)} m`) : null, a.descend ? h("span", {}, `↘ ${Math.round(a.descend)} m`) : null),
+      ...(a.descend === null ? [h("p", { class: "muted" }, T("no_descent"))] : []),
       ...(result.alts.length > 1 ? [h("div", { class: "m-route-alts", id: "m-route-alts" }, h("small", { class: "muted" }, T("alts_title")),
         result.alts.map((x, i) => h("button", { type: "button", class: `m-route-alt${i === result.sel ? " on" : ""}`, dataset: { alt: i },
           onclick: () => pick(i) }, h("i", { class: "m-route-dot", style: `background:${ALT_COLOURS[i % ALT_COLOURS.length]}` }),

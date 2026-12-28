@@ -1,5 +1,5 @@
 // One kind of the map's markers for the whole of Slovenia (GET /api/map/poi/{id}): the first time the server is still asking and answers 202. © OpenStreetMap (ODbL)
-//   poi(kind) -> Promise<[[e, n, name, more] …]>      rejects when nothing came; kept for this page
+//   poi(kind) -> Promise<[[e, n, name, sub, info, tags] …]>      rejects when nothing came; kept for this page
 //   named(points) -> those with a name of their own (pure): a place without one carries the name of its kind, so that name is on more than 5 % of a long list
 import { bgFetch } from "/shared/net.js";
 const kept = new Map();

@@ -29,6 +29,8 @@
 // and the editor draws a copy of it where it is now (web/terrain3d/buildings.js pick / hide / extract); the change is
 // an object of the scene (cat "osm", scene.js), saved with it. »Ponastavi« puts the building back as it was (also all
 // at once in 📋 Seznam); with »Pokaži predmete« off the map shows its buildings as they were.
+// An object whose mod is off (or gone) stays in the scene and is saved as it was: 📋 Seznam and ✏ Uredi say its name and that the mod is off, with a
+// link to it in 🧩 Modi (27. 12. 2026: it was »? grajski-stolp« and »Nalagam …« for ever); switched on again, the object stands where it was.
 // The scene and the panel's choices are kept in the app's user folder (keep.js: /api/store/urejevalnik-3d, not the
 // window's temporary profile) and come back at the next start; heights follow the terrain as
 // its finer tiles arrive (each object stands on the lowest ground under its footprint, plus its own height).
@@ -45,6 +47,7 @@ import { pickGround } from "/terrain3d/pick.js";
 import { loadGlb } from "/terrain3d/glb.js";
 import { Box3, BoxHelper, BufferGeometry, Color, DoubleSide, Group, Line, LineBasicMaterial, MeshLambertMaterial,
   Raycaster, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from "/terrain3d/three.js";
+import { needLink } from "/shared/modlink.js";
 import { createKeep } from "./keep.js";
 import { AXIS_COLOURS, createRocice, quatOf } from "./rocice.js";
 import { copyOf, corners, createScene, EXTRA, footprint, isPlain, joinRows, localToWorld, mergeDocs, midOf, restDh, rowPositions, wireCurve } from "./scene.js";
@@ -55,6 +58,9 @@ const num = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace
 const FIRST = { cat: "", newPack: "klasicno", shown: true, others: false, handles: "pvm" };   // the panel's choices of a new user
 const HELD = ["E", "N", "dh", "heading", "scale", "rx", "ry", "sx", "sy", "sz"];        // what a locked object keeps
 const SIZES = ["sx", "sy", "sz"];
+// the signs of »Predmeti 3D« have one mod for each group; every other object of it has its own, predmet-<item>
+const SIGN_MODS = { "crka-velika": "predmet-crke-velike", "crka-mala": "predmet-crke-male", stevilka: "predmet-stevilke", simbol: "predmet-znaki" };
+const plain = (id) => { const s = String(id).replace(/[-_:]+/g, " ").trim(); return s.charAt(0).toUpperCase() + s.slice(1); };      // "grajski-stolp" -> "Grajski stolp"
 const okHandles = (v) => (typeof v === "string" ? ["p", "v", "m"].filter((k) => v.includes(k)).join("") : "pvm");
 
 export function createUrejevalnik(host) {
@@ -69,6 +75,8 @@ export function createUrejevalnik(host) {
   const items = new Map();           // "<cat>/<item>" -> {key, cat, id, name, icon, category, url, slots, wires, span_m, size_m, desc}
   const textures = new Map();        // texture id -> {id, name, url, size_m, for, cat}
   const models = new Map();          // model url -> Promise<{group, box}>
+  const broken = new Set();          // model urls that could not be read
+  const seen = new Map();            // "<cat>/<item>" -> {name, icon} of all objects of the catalogues read in this window, also of the mods that are off
   const texCache = new Map();        // texture id -> Texture
   const nodes = new Map();           // uid -> Group in the scene
   const root = new Group();
@@ -116,6 +124,7 @@ export function createUrejevalnik(host) {
       for (const t of doc.textures || []) textures.set(t.id, { ...t, url: entry.base + t.file, cat: entry.id });
       const catName = new Map((doc.categories || []).map((c) => [c.id, c.name]));
       for (const it of doc.items || []) {
+        seen.set(`${entry.id}/${it.id}`, { name: it.name, icon: it.icon || "📦" });
         if (entry.only && !entry.only(it)) continue;       // only the objects of the mods that are on (mods/predmeti-3d parts.js)
         items.set(`${entry.id}/${it.id}`, { key: `${entry.id}/${it.id}`, cat: entry.id, id: it.id, name: it.name, icon: it.icon || "📦",
           category: catName.get(it.category) || it.category || entry.name, url: entry.base + it.model, slots: it.slots || [],
@@ -123,20 +132,32 @@ export function createUrejevalnik(host) {
           glyph: typeof it.glyph === "string" ? it.glyph : null, rowAxis: it.row_axis === "x" || it.id === "ograja" ? "x" : "z", packs: Array.isArray(it.packs) ? it.packs : [] });
       }
     } catch (err) {
+      mine.failed = true;
       console.error("urejevalnik-3d: catalogue", entry.id, err);
     }
     rebuildSoon();
     paint();
   }
+  let shopRead = false, shopTurn = 0;
   async function addWorkshop() {
+    const turn = ++shopTurn;
     try {
       const doc = await host.api.get("/api/workshop/objects");
+      if (turn !== shopTurn) return;                       // a mod was switched in the meantime: the later answer counts
+      const here = new Set((doc.objects || []).map((o) => `workshop/${o.id}`));
+      for (const [k, it] of [...items]) {                  // its mod was switched off: as in dropCatalog
+        if (it.cat !== "workshop" || here.has(k)) continue;
+        items.delete(k); models.delete(it.url); broken.delete(it.url);
+        for (const o of sc.objects) if (`${o.cat}/${o.item}` === k) drop(o.uid);
+      }
       for (const o of doc.objects || []) {
         if (!o.model) continue;
+        seen.set(`workshop/${o.id}`, { name: o.name || o.id, icon: "🧩" });
         items.set(`workshop/${o.id}`, { key: `workshop/${o.id}`, cat: "workshop", id: o.id, name: o.name || o.id, icon: "🧩",
           category: T("cat_workshop"), url: o.model, slots: [], wires: null, span_m: null, size_m: null, desc: "", rowAxis: "z" });
       }
     } catch { /* no workshop objects */ }
+    shopRead = true;
     rebuildSoon();
     paint();
   }
@@ -147,14 +168,67 @@ export function createUrejevalnik(host) {
   // a catalogue mod was switched off: its objects are not shown (they stay in the scene, and come back with it)
   const dropCatalog = (id) => {
     if (!cats.delete(id)) return;
-    for (const [k, it] of [...items]) if (it.cat === id) { items.delete(k); models.delete(it.url); }
+    for (const [k, it] of [...items]) if (it.cat === id) { items.delete(k); models.delete(it.url); broken.delete(it.url); }
     for (const [k, t] of [...textures]) if (t.cat === id) { textures.delete(k); texCache.get(k)?.dispose(); texCache.delete(k); }
     for (const o of sc.objects) if (o.cat === id) drop(o.uid);
     rebuildAll(); paint();
   };
   (reg.off ||= new Set()).add(dropCatalog);
   ready.push(addWorkshop());
-  host.bus?.on?.("workshop:installed", () => addWorkshop());
+  host.bus?.on?.("workshop:installed", () => { mods = null; modsTurn++; startWait(); addWorkshop(); });
+
+  // ------------------------------------------------------------------ objects whose mod is off
+  // The mods that are here, also those that are off: asked for only when 📋 Seznam, ✏ Uredi or the menu shows an object that no catalogue has now.
+  let mods = null, modsTurn = 0, modsAsked = -1;             // mods: id -> row of GET /api/workshop/mods; null = not known yet
+  // a mod that was switched on just now offers its catalogue a moment later: until then its objects are on their way, not lost
+  const START_WAIT = 4000;
+  let startTimer = null;
+  function startWait() { clearTimeout(startTimer); startTimer = setTimeout(() => { startTimer = null; if (st.tab === "edit") paintEdit(); else paint(); }, START_WAIT); }
+  async function askMods() {
+    if (modsAsked === modsTurn) return;
+    const turn = modsAsked = modsTurn, got = new Map();
+    try {
+      const m = await host.api.get("/api/workshop/mods?local=1");
+      for (const r of [...(m?.shelf || []), ...(m?.items || []), ...(m?.extensions || [])]) got.set(r.id, r);
+    } catch { /* no answer: only that the mod is off is told */ }
+    if (turn !== modsTurn) return askMods();                 // a mod was switched in the meantime: asked again
+    mods = got;
+    if (st.tab === "edit") paintEdit(); else paint();
+  }
+  // -> {row, own}: the mod that brings this object (own: it brings only this one or its group of signs), row null = there is no such mod here; null = not known yet
+  function modOf(o) {
+    if (!mods) { askMods(); return null; }
+    if (o.cat === "workshop") return { row: mods.get(String(o.item).split(":")[0]) || null, own: true };
+    const sign = Object.keys(SIGN_MODS).find((k) => String(o.item).startsWith(`${k}-`));
+    const row = o.cat === "predmeti-3d" && mods.get(sign ? SIGN_MODS[sign] : `predmet-${o.item}`);
+    return row ? { row, own: true, rest: sign ? String(o.item).slice(sign.length + 1) : "" } : { row: mods.get(o.cat) || null, own: false };
+  }
+  const runs = (r) => (r.type === "extension" ? r.active === true : r.source !== "shelf" && r.enabled !== false);
+  // why an object is not in the landscape: "off" | "gone" (no such mod here) | "lost" (its mod is on, but the model cannot be read); "" = it is, or it is on its way
+  function lackOf(o) {
+    if (isOsm(o)) return "";
+    const key = `${o.cat}/${o.item}`, it = items.get(key), c = cats.get(o.cat);
+    if (it) return broken.has(it.url) ? "lost" : "";
+    if (c ? !c.doc && !c.failed : o.cat === "workshop" && !shopRead) return "";
+    const m = modOf(o);
+    if (!m) return "";
+    if (m.row) return !runs(m.row) ? "off" : !c && startTimer ? "" : "lost";
+    return mods.size ? "gone" : "off";
+  }
+  const lookupOf = (o) => items.get(`${o.cat}/${o.item}`) || seen.get(`${o.cat}/${o.item}`);
+  function kindName(o) {                                     // what it is, without the name the person gave it
+    if (isOsm(o)) return T("osm_name");
+    const it = lookupOf(o), m = it ? null : modOf(o);
+    if (it) return it.name;
+    if (!m?.own || !m.row?.name) return plain(o.item);
+    return m.rest ? `${m.row.name} (${m.rest.replace(/-/g, " ")})` : m.row.name;
+  }
+  const iconOf = (o) => (isOsm(o) ? (o.gone ? "🏚" : "🏠") : lookupOf(o)?.icon || modOf(o)?.row?.icon || "❔");
+  const lackText = (o, lack) => {
+    const row = lack === "off" && modOf(o)?.row;
+    return h("div", { class: "ur-msg" }, T(`away_${lack}`), row ? " " : null,
+      row ? needLink(host.bus, { id: row.id, name: row.name || row.id, have: false }, h) : null);
+  };
 
   // ------------------------------------------------------------------ models and textures
   function model(url) {
@@ -298,7 +372,12 @@ export function createUrejevalnik(host) {
     const it = items.get(`${o.cat}/${o.item}`);
     if (!it) return;                                  // its catalogue is not (yet) here
     let got;
-    try { got = await model(it.url); } catch (err) { console.error("urejevalnik-3d: model", it.url, err); return; }
+    try { got = await model(it.url); if (broken.delete(it.url) && st.tab === "list") paint(); } catch (err) {
+      console.error("urejevalnik-3d: model", it.url, err);
+      broken.add(it.url);
+      if (st.tab === "list") paint(); else if (st.sel === o.uid) paintEdit();
+      return;
+    }
     if (!sc.get(o.uid)) return;
     const old = nodes.get(o.uid);
     if (old) { freeMaterials(old); root.remove(old); }
@@ -925,7 +1004,7 @@ export function createUrejevalnik(host) {
       h("button", { type: "button", class: "ur-mi", role: "menuitem", disabled: off, dataset: { do: k }, onclick: () => { closeMenu(); fn(); } }, T(`menu_${k}`), key ? h("kbd", {}, key) : null);
     const pasteAt = () => paste(p.E, p.N);
     menu = h("div", { class: "ur-menu", role: "menu" },
-      o ? h("div", { class: "ur-mt" }, (o.lock ? "🔒 " : "") + (o.name || (osm ? T("osm_name") : items.get(`${o.cat}/${o.item}`)?.name) || o.item)) : null,
+      o ? h("div", { class: "ur-mt" }, (o.lock ? "🔒 " : "") + (o.name || kindName(o))) : null,
       o ? item("edit", () => { st.tab = "edit"; paint(); }) : null,
       o ? item(o.lock ? "unlock" : "lock", () => setLock(uid, !o.lock)) : null,
       o && !osm ? item("duplicate", () => duplicate(), { key: "Ctrl+D" }) : null,
@@ -1201,8 +1280,8 @@ export function createUrejevalnik(host) {
     const o = st.sel && sc.get(st.sel);
     if (!o) return h("div", {}, othersSwitch(), h("div", { class: "ur-note" }, T(st.others ? "no_selection_others" : "no_selection")));
     if (isOsm(o)) return osmTab(o);
-    const it = items.get(`${o.cat}/${o.item}`);
-    const name = h("input", { class: "ur-input", value: o.name, placeholder: it?.name || o.item, maxlength: "80",
+    const it = items.get(`${o.cat}/${o.item}`), lack = lackOf(o);
+    const name = h("input", { class: "ur-input", value: o.name, placeholder: kindName(o), maxlength: "80",
       onchange: () => edit({ name: name.value.slice(0, 80) }) });
     const node = nodes.get(o.uid);
     const slotIds = [];
@@ -1223,7 +1302,8 @@ export function createUrejevalnik(host) {
     });
     const H = node?.userData.H;
     return h("div", {}, othersSwitch(),
-      h("div", { class: "ur-title" }, h("span", { class: "ur-ico" }, it?.icon || "📦"), h("b", {}, o.name || it?.name || o.item)),
+      h("div", { class: "ur-title" }, h("span", { class: "ur-ico" }, iconOf(o)), h("b", {}, o.name || kindName(o))),
+      lack ? lackText(o, lack) : null,
       h("div", { class: "ur-muted" }, T("where", { e: Math.round(o.E), n: Math.round(o.N), h: H !== undefined ? num(H) : "?" })
         + (o.line ? " · " + T("in_row") : "")),
       h("div", { class: "ur-rowflex" }, steps ? null : btn(T("undo"), () => undo(), null, "ur-btn"), btn(T("fly"), () => flyTo(o.uid)),
@@ -1233,20 +1313,18 @@ export function createUrejevalnik(host) {
       it?.packs?.length ? h("label", { class: "ur-lab" }, T("packs")) : null,
       it?.packs?.length ? h("div", { class: "ur-rowflex" }, ...it.packs.map((k) =>
         btn(k.name, () => setPack(k.id), T("pack_title"), "ur-btn" + (packNow(o) === k.id ? " on" : "")))) : null,
-      h("label", { class: "ur-lab" }, T("parts")),
-      slotRows.length ? h("div", {}, ...slotRows) : h("div", { class: "ur-muted" }, T("loading")),
+      lack ? null : h("label", { class: "ur-lab" }, T("parts")),
+      lack ? null : slotRows.length ? h("div", {}, ...slotRows) : h("div", { class: "ur-muted" }, T("loading")),
       h("p", { class: "ur-help" }, T("help_edit")));
   }
 
   function listTab() {
     const shown = h("input", { type: "checkbox", checked: st.shown, onchange: () => setShown(shown.checked) });
     const rows = sc.objects.map((o) => {
-      const it = items.get(`${o.cat}/${o.item}`);
-      const osm = isOsm(o);
-      const icon = osm ? (o.gone ? "🏚" : "🏠") : it?.icon || "❔";
-      const nm = osm ? (o.name || T("osm_name")) + (o.gone ? " " + T("osm_gone") : "") : o.name || it?.name || o.item;
+      const lack = lackOf(o), nm = (o.name || kindName(o)) + (isOsm(o) && o.gone ? " " + T("osm_gone") : "");
       return h("div", { class: "ur-li" + (st.sel === o.uid ? " on" : ""), onclick: () => { select(o.uid); flyTo(o.uid); } },
-        h("span", { class: "ur-ico" }, icon), h("span", { class: "ur-nm" }, nm),
+        h("span", { class: "ur-ico" }, iconOf(o)),
+        h("span", { class: "ur-nm" }, nm, lack ? h("span", { class: "ur-away" }, T(`away_${lack}_tag`)) : null),
         o.lock || o.line ? h("span", { class: "ur-tag" }, (o.lock ? "🔒" : "") + (o.line ? "⚡" : "")) : null,
         h("span", { class: "ur-sz" }, `${Math.round(o.E)}, ${Math.round(o.N)}`));
     });
@@ -1304,7 +1382,7 @@ export function createUrejevalnik(host) {
   host.own?.(() => {
     clearInterval(groundT); close(); tools.delete("urejevalnik-3d");
     joined.then(() => keep.flush());
-    eng.canvas.removeEventListener("pointerdown", onRDown, true); eng.canvas.removeEventListener("pointerup", onRUp, true);
+    clearTimeout(startTimer); eng.canvas.removeEventListener("pointerdown", onRDown, true); eng.canvas.removeEventListener("pointerup", onRUp, true);
     grips?.dispose(); grips = null;
     window.removeEventListener("fapmap:risalnik", onPainter); painter()?.on.delete(repaint);
     reg.on.delete(onCatalog); reg.off.delete(dropCatalog);

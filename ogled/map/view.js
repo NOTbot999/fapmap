@@ -15,6 +15,7 @@
 
 import { t, loadPartTexts } from "../shared/texts.js";
 import { h, clear } from "../shell/dom.js";
+import { clearPlace } from "./popupplace.js";
 import { wgs84ToD96, d96ToWgs84 } from "../shared/coords.js";
 import { net, bgFetch } from "../shared/net.js";
 import { openMenu } from "../shell/menus.js";
@@ -105,7 +106,7 @@ export class MapView {
       fetchJson: (url, ttl) => this.fetchJson(url, ttl), fetchText: (url, ttl) => this.fetchText(url, ttl),
       bgJson: (url, ttl) => this.fetchJson(url, ttl, true), bgText: (url, ttl) => this.fetchText(url, ttl, true),
       bg: (url, init) => bgFetch(url, { group: "map", priority: 6, init }), every: (fn, ms) => this.every(fn, ms),
-      popup: (ll, content) => L.popup({ maxWidth: 340, autoPanPadding: [40, 40] }).setLatLng(ll).setContent(content).openOn(map),
+      popup: (ll, content) => L.popup({ autoPanPadding: [40, 40], ...this._popupWidth(content) }).setLatLng(ll).setContent(content).openOn(map),
       view: this, openPanel: (n, arg) => this.openPanel(n, arg),
       addPanelTool: (tool) => this.docks.add(tool),       // a mod's panel as a fold in one of the map's own (docks.js)
       steps: (tool) => createSteps(tool, t) };      // ↶ ↷ 🗑 ↺ of a mod's panel (shared/steps.js)
@@ -380,30 +381,73 @@ export class MapView {
     return null;
   }
 
-  // A popup opens clear of the open side panels (they lie above the map, so a covered button would not take the
-  // click): it pans right of them when the map is wide enough, otherwise the panels fold to their title bars until
-  // the popup closes.
+  // A popup is seen whole when it opens and when it grows: the map moves so that it stands beside the button column, the windows and the row of
+  // the views, wherever they are (they lie above the map: a covered button would not take the click). No such place: the side panels at the left
+  // edge fold to their bars (shell/windows.js) until the popup closes.
   _clearOfPanels(popup) {
-    const corner = this.mapEl.getBoundingClientRect();
-    const open = [...this.panelHost.querySelectorAll(".m-panel:not([hidden])")].filter((p) => {   // moved away (windows.js): not in the way
-      const r = p.getBoundingClientRect();
-      return r.width && r.left - corner.left < 60 * scale() && r.top - corner.top < 100 * scale();
-    });
-    const el = popup.getElement();
-    if (!open.length || !el) return;
-    const box = this.mapEl.getBoundingClientRect(), W = box.width;
-    const railLeft = Math.min(W, this.rail.getBoundingClientRect().left - box.left);
-    const panelsRight = Math.max(...open.map((p) => p.getBoundingClientRect().right)) - box.left;
-    const padR = Math.max(40, W - railLeft + 10);
-    if (el.offsetWidth <= railLeft - panelsRight - 20) {
-      popup.options.autoPanPaddingTopLeft = [panelsRight + 10, 40];
-    } else {
-      this._collapsePanels(true);
-      const heads = open.map((p) => p.getBoundingClientRect());
-      popup.options.autoPanPaddingTopLeft = [40, Math.max(...heads.map((r) => r.bottom)) - box.top + 10];
+    if (popup.options.autoPan === false || !popup.getElement()) return;
+    if (popup.options.big) {                           // the window or the phone was turned: the width is another
+      const turned = () => { Object.assign(popup.options, this._popupWidth(popup.getContent())); popup.update(); if (popup.options.wide) this._railAway(popup); };
+      this.map.on("resize", turned);
+      popup.once("remove", () => this.map.off("resize", turned));
     }
-    popup.options.autoPanPaddingBottomRight = [padR, 40];
-    popup._adjustPan?.();                               // Leaflet's own auto-pan, again with these paddings
+    if (popup.options.wide) this._railAway(popup);      // the whole width of a phone: no place beside the buttons
+    let mine = true;                                  // until the user moves the map: then it stays as they put it
+    popup._adjustPan = () => { if (mine && popup.isOpen() && popup.getElement()) this._keepSeen(popup); };      // Leaflet asks for it again with every new content
+    popup._adjustPan();
+    // text that comes later (the address, the height) makes it higher without Leaflet knowing
+    const grown = new ResizeObserver(() => popup._adjustPan()), el = popup.getElement(), left = () => { mine = false; grown.disconnect(); };
+    grown.observe(el);
+    this.map.once("dragstart zoomstart", left);
+    popup.once("remove", () => { grown.disconnect(); this.map.off("dragstart zoomstart", left); });
+  }
+
+  _keepSeen(popup) {
+    this.map._panAnim?.stop();                         // its place is measured at rest
+    const m = this.mapEl.getBoundingClientRect(), k = scale();
+    const move = (windows = ", .fw-win:not(.fw-away), .fw-bar") => {
+      const q = popup.getElement().getBoundingClientRect();
+      const over = [...(this.rail.classList.contains("m-under") ? [] : [this.rail]), ...document.querySelectorAll(`.view-pill, .m-search:not([hidden])${windows}`)]
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
+      const to = clearPlace({ x: q.left, y: q.top, w: q.width, h: q.height }, { l: m.left + 8 - (popup.options.wide ? 4 : 0), t: m.top + (popup.options.wide ? 44 * k : 8), r: m.right - 8, b: m.bottom - 30 * k }, over, 8 * k);
+      if (!to) return false;
+      const dx = Math.round(q.left - to.x), dy = Math.round(q.top - to.y);
+      if (dx || dy) this.map.panBy([dx, dy]);
+      return true;
+    };
+    if (move()) return;
+    const open = [...this.panelHost.querySelectorAll(".m-panel:not([hidden])")].filter((p) => {      // moved away (windows.js): not in the way
+      const r = p.getBoundingClientRect();
+      return r.width && r.left - m.left < 60 * k && r.top - m.top < 100 * k;
+    });
+    if (open.length) { this._collapsePanels(true); if (move()) return; }
+    if (!open.length && move("")) return;              // a window over the whole map: at least beside the buttons
+    if (popup.options.big && !this.rail.classList.contains("m-under")) { this._railAway(popup); if (move()) return; }      // a marker's rows are read: the buttons wait
+    // still none: under the folded bars, at the usual distance from the edges
+    const side = popup.options.autoPanPadding[0];
+    popup.options.autoPanPaddingTopLeft = [side, Math.max(40, ...open.map((p) => p.getBoundingClientRect().bottom - m.top + 10))];
+    const rail = this.rail.getBoundingClientRect();
+    popup.options.autoPanPaddingBottomRight = [!this.rail.classList.contains("m-under") && rail.left > m.left + m.width / 2 ? Math.max(side, m.right - rail.left + 10) : side, 40];      // beside the buttons
+    Object.getPrototypeOf(popup)._adjustPan.call(popup);
+  }
+
+  // the button column is out of sight until this popup closes
+  _railAway(popup) {
+    if (popup.railAway) return;
+    const seen = popup.railAway = () => {             // dragged out of the picture: the buttons are back
+      const p = popup.getElement()?.getBoundingClientRect(), m = this.mapEl.getBoundingClientRect();
+      this.rail.classList.toggle("m-under", !!p && p.right > m.left && p.left < m.right && p.bottom > m.top && p.top < m.bottom);
+    };
+    this.rail.classList.add("m-under");
+    this.map.on("moveend", seen);
+    popup.once("remove", () => { popup.railAway = null; this.map.off("moveend", seen); this.rail.classList.remove("m-under"); });
+  }
+
+  // what a marker says is wide enough to read; on a narrow screen it takes the whole width (Leaflet counts in the px of the popup: the text size Aa)
+  _popupWidth(content) {
+    if (!content?.classList?.contains("m-pop-big")) return { maxWidth: 340 };
+    const w = Math.floor(this.mapEl.getBoundingClientRect().width / scale()) - 60;      // 48 are its own edges
+    return w < 400 ? { maxWidth: w, minWidth: w, autoPanPadding: [6, 40], wide: true, big: true } : { maxWidth: 420, minWidth: 400, autoPanPadding: [40, 40], wide: false, big: true };
   }
 
   _collapsePanels(on) {

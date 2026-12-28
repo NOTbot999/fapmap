@@ -23,6 +23,7 @@
 //   tools() -> [buttons of mods whose line stands in this menu] (web/map/docks.js)
 //   versions3d: {kept() -> {layer id: [{name, date, kind}]}, get(id) -> version name or "", set(id, name|"")}
 
+import { legendBox } from "../shared/markinfo.js";
 import { h, clear } from "./dom.js";
 import { t, has } from "../shared/texts.js";
 import { needsBox, openMod } from "../shared/modlink.js";
@@ -537,4 +538,5 @@ function pois(doc, ui, opts, render) {
   const more = packsBox(ui, opts, "markers", (c) => !filter3d || c.in3d, render);
   if (more) body.append(more);
   if (!matches.length && !tools && !more && ui.q) body.append(noHits(ui, t));
+  if (!ui.q) body.append(legendBox(h, ui.signs, (on) => { ui.signs = on; }));      // what the signs in a marker's window mean; it stays open while the kinds are ticked
 }
