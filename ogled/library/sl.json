@@ -493,6 +493,7 @@
   },
   "find": {
     "title": "Natančneje določi",
+    "fold": "Skrči", "unfold": "Pokaži filtre", "chosen": "Izbranih filtrov: {n}",
     "box": "Išči po imenu, opisu, vsebini, avtorju, modpacku …",
     "count_of": "Zadetkov: {n} od {all}",
     "clear": "✕ Počisti iskanje",

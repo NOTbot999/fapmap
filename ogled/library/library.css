@@ -467,6 +467,9 @@
 #view-library .l-pane.sided > .l-find, #view-library .l-pane.sided > .l-tools { grid-column: 1 / -1; }
 #view-library .l-side { background: rgb(255 255 255 / .035); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 13px; }
 #view-library .l-side-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#view-library .l-side-head { flex-wrap: wrap; } #view-library .l-side-head b { margin-right: auto; } #view-library .l-side-head .l-badge { margin-left: 6px; }
+#view-library .l-side.shut .l-facet { display: none; }
+#view-library a.b-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 #view-library .l-facet { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 #view-library .l-facet summary { cursor: pointer; font-weight: 600; }
 #view-library .l-facet-all { display: flex; gap: 12px; margin: 4px 0 2px; }

@@ -563,14 +563,19 @@ function found(rows, known = S.items) {                    // known: the modpack
   paintSide(got.counts, names);
   ui.count.textContent = !rows.length ? "" : limited() ? t("find.count_of", { n: got.rows.length, all: rows.length }) : t("count", { n: rows.length });
   ui.clear.hidden = !limited();
-  return sortRows(got.rows, S.q && S.sort === "name" ? "match" : S.sort, S.q && S.sort === "name" ? "desc" : S.dir, { q: S.q, ctx: c });
+  const out = sortRows(got.rows, S.q && S.sort === "name" ? "match" : S.sort, S.q && S.sort === "name" ? "desc" : S.dir, { q: S.q, ctx: c });
+  return S.q && S.viewer ? [...out.filter((r) => !r.app_only), ...out.filter((r) => r.app_only)] : out;      // in the browser: first what runs here
 }
 
 const valueText = (g, v, names) => (g === "pack" ? names.get(v) || v : g === "licence" ? v : g === "source" ? t(`mgr.src.${v}`) : g === "kind" ? t(`kinds.${v}`) : t(`find.${g}.${v}`));
 
 function paintSide(counts, names) {
   const at = document.activeElement?.dataset?.facet, groups = [...ui.side.children].filter((d) => d.dataset?.group), shut = new Set(groups.filter((d) => !d.open).map((d) => d.dataset.group)), first = !groups.length;
-  clear(ui.side).append(h("div", { class: "l-side-head" }, h("b", {}, t("find.title")), ui.clear));
+  // folded: a narrow window begins so, what the person chooses is kept; how many ticks are on is said also then
+  const fold = S.fold ?? matchMedia("(max-width: 860px)").matches, ticks = GROUPS.reduce((n, g) => n + (S.picks[g]?.size || 0), 0);
+  ui.side.classList.toggle("shut", fold);
+  clear(ui.side).append(h("div", { class: "l-side-head" }, h("b", {}, t("find.title"), ticks ? h("span", { class: "l-badge up", id: "l-ticks", title: t("find.chosen", { n: ticks }), "aria-label": t("find.chosen", { n: ticks }) }, String(ticks)) : null), ui.clear,
+    h("button", { type: "button", class: "l-facet-more l-fold", id: "l-fold", dataset: { facet: "#fold" }, "aria-expanded": String(!fold), "aria-controls": "l-side", onclick: () => { S.fold = !fold; ui.keep.save({ fold: S.fold }); paintList(); } }, t(fold ? "find.unfold" : "find.fold"))));
   for (const g of GROUPS) {
     const vals = [...counts[g]], on = S.picks[g] || new Set();
     if (vals.length < 2 && !on.size) continue;              // nothing to choose from
@@ -1731,6 +1736,7 @@ export async function mount(el, context) {
   const reading = ui.keep.load();
   await loadPartTexts("library", "/library/sl.json");
   const kept = await reading;                                 // before anything can be clicked: the choices of the last time
+  if (typeof kept.fold === "boolean") S.fold = kept.fold;
   if (SORT_KEYS.includes(kept.sort)) { S.sort = kept.sort; S.dir = kept.dir === "asc" || kept.dir === "desc" ? kept.dir : SORT_DIR[S.sort]; }
   ui.account = h("div", { class: "l-account", id: "l-account" });
   ui.conn = h("div", { class: "l-connbox", id: "l-connbox" });

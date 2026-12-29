@@ -155,13 +155,16 @@ function relief(g, { h: v, count }, look, C, { w, h, u, x, make }) {
     g.stroke();
   }
 }
+// EDGE: what a printer may cut off a picture printed over the whole sheet (4 mm on the first print of the user, 29. 12. 2026) and a little more: 5.8 mm on A4. A name that would reach into it moves inward,
+// as long as it still lies under its sign
+const EDGE = 30;
 // signs of our own with a name; a sign or a name that would lie on another one is left out, peaks and castles go first
 function points(g, list, C, { w, h, u }) {
   const taken = [], free = (b) => !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), s = 11 * u;
   g.textAlign = "center"; g.lineJoin = "round"; g.font = `600 ${17 * u}px ${FONT}`;
   for (const p of list.sort((a, b) => MARKS.indexOf(a.k) - MARKS.indexOf(b.k) || (b.up || 0) - (a.up || 0))) {
     const { x, y } = p, box = [x - s * 1.3, y - s * 1.3, x + s * 1.3, y + s * 1.3];
-    if (x < 30 * u || x > w - 30 * u || y < 30 * u || y > h - 370 * u || !free(box)) continue;
+    if (x < (EDGE + 14) * u || x > w - (EDGE + 14) * u || y < (EDGE + 14) * u || y > h - 370 * u || !free(box)) continue;
     taken.push(box);
     g.beginPath();
     if (p.k === "peak") { g.moveTo(x, y - s); g.lineTo(x + s, y + s * 0.8); g.lineTo(x - s, y + s * 0.8); }
@@ -172,10 +175,10 @@ function points(g, list, C, { w, h, u }) {
     else g.arc(x, y, s * 0.8, 0, 7);
     g.closePath(); g.strokeStyle = C.paper; g.lineWidth = 5 * u; g.stroke(); g.fillStyle = C.ink; g.fill();
     if (p.k === "viewpoint" || p.k === "train_station") { g.beginPath(); g.arc(x, y, s * 0.36, 0, 7); g.fillStyle = C.paper; g.fill(); }
-    const text = String(p.name || "").slice(0, 28), wide = g.measureText(text).width / 2, top = y + s * 1.31, under = [x - wide, top, x + wide, top + 21 * u];
-    if (!text || under[0] < 8 * u || under[2] > w - 8 * u || !free(under)) continue;
+    const text = String(p.name || "").slice(0, 28), wide = g.measureText(text).width / 2, top = y + s * 1.31, mid = Math.max(EDGE * u + wide, Math.min(w - EDGE * u - wide, x)), under = [mid - wide, top, mid + wide, top + 21 * u];
+    if (!text || Math.abs(mid - x) > wide || !free(under)) continue;
     taken.push(under);
-    g.strokeText(text, x, top + 16 * u); g.fillStyle = C.ink; g.fillText(text, x, top + 16 * u);
+    g.strokeText(text, mid, top + 16 * u); g.fillStyle = C.ink; g.fillText(text, mid, top + 16 * u);
   }
 }
 export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rails = [], houses = [], forest = null, lakes = null, heights = null, marks = {} }, { style = "neon", title = "", line = "SLOVENIJA", place = "", foot = "© OpenStreetMap", mark = null, ...more } = {},
