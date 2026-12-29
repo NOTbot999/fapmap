@@ -1,5 +1,5 @@
 // »Razglednica«, the poster (plakat.js): a place and a square chosen on the map, a style, the words, and the picture as a PNG for a print or a post.
-import { btn, row, note, choice, check, slider, field, num, saveFile, keeper, clear, h } from "/shared/modkit.js";
+import { mapTool, btn, row, note, choice, check, slider, field, num, saveFile, keeper, clear, h } from "/shared/modkit.js";
 import { squareTool } from "/shared/gridtool.js";
 import { wgs84ToD96 } from "/shared/coords.js";
 import { draw, coords, withDpi, cleanLook, coloursOf, randomLook, swatches, SHAPES, DROP, LOOK, OWN, FAMILIES, FACES, MARKS, CONTOURS } from "./plakat.js";
@@ -36,7 +36,7 @@ export function make(M) {
     tell(T("reading"));
     const web = await viewer;
     if (web && size > MOST) { sq.setSize(MOST); return; }
-    const where = wgs84ToD96(...at), [got, name] = await Promise.all([load({ e, n, size }, go, web ? ask({ e, n, size }, turns).then((d) => { turns = 0; return d; }, (err) => { turns++; throw err; }) : null), nameAt(where.e, where.n)]);
+    const where = wgs84ToD96(...at), [got, name] = await Promise.all([load({ e, n, size }, go, web ? ask({ e, n, size }, turns).then((d) => { turns = 0; return d; }, (err) => { if (!err.old) turns++; throw err; }) : null), nameAt(where.e, where.n)]);
     if (!got || !go()) return;
     data = got;
     // moved a little: it is still the poster of the same place
@@ -67,7 +67,7 @@ export function make(M) {
   async function save() {
     if (!data) return;
     const shape = st.shape, sort = st.look.style, { w, h: hh } = SHAPES[shape], c = Object.assign(document.createElement("canvas"), { width: w, height: hh }), what = say(), of = data, at = { ...sq.st };
-    tell(T("making")); const came = await ready4(what); await more1(); what.mark = mark; await new Promise((r) => setTimeout(r, 30));
+    tell(T("making")); const came = await ready4(what), lack = await more1(of, at, what); what.mark = mark; await new Promise((r) => setTimeout(r, 30));
     draw(c.getContext("2d"), { w, h: hh }, at, of, what);
     const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
     if (!blob) { tell(t("atelje.failed"), true); return; }
@@ -79,20 +79,19 @@ export function make(M) {
       const file = new File([bytes], name, { type: "image/png" });
       if (ready.src) URL.revokeObjectURL(ready.src);
       ready.src = URL.createObjectURL(file); ready.alt = name; share.hidden = !navigator.canShare?.({ files: [file] }); share.onclick = () => navigator.share({ files: [file] }).catch(() => {}); get.onclick = () => saveFile(name, bytes, "image/png");
-      finished.hidden = false; finished.scrollIntoView({ block: "nearest" }); tell(T(part ? "no_letters" : "done_phone"), !!part);
+      finished.hidden = false; finished.scrollIntoView({ block: "nearest" }); tell(T(lack ? "no_heights" : part ? "no_letters" : "done_phone"), !!(part || lack));
       return;
     }
     saveFile(name, bytes, "image/png");
-    tell(part ? T("no_letters") : T("done", { f: name, w: num(w), h: num(hh) }), !!part);
+    tell(lack ? T("no_heights") : part ? T("no_letters") : T("done", { f: name, w: num(w), h: num(hh) }), !!(part || lack));
   }
   const ready = h("img", { class: "mk-pic", id: "rz-ready" }), share = btn(T("share"), () => {}, { primary: true, id: "rz-share" }), get = btn(T("download"), () => {}, { id: "rz-get" });
   const finished = h("div", { id: "rz-finished", hidden: true }, note(T("press")), ready, row(share, get));
-  // the same square for a 3D printer: the mod »Hrib na polici« makes it, when it is there and switched on
   // on paper: always the shape of A4, upright, on one page, whatever the printer was set to before
   const paper = async () => {
     if (!data) return;
     const { w, h: hh } = SHAPES.a4, c = Object.assign(document.createElement("canvas"), { width: w, height: hh }), what = say(), of = data, at = { ...sq.st };
-    tell(T("making")); await ready4(what); await more1(); what.mark = mark;
+    tell(T("making")); await ready4(what); const lack = await more1(of, at, what); what.mark = mark;
     draw(c.getContext("2d"), { w, h: hh }, at, of, what);
     const url = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok, "image/png"))), f = h("iframe", { style: "position:fixed;right:0;bottom:0;width:0;height:0;border:0", id: "rz-paper-page", title: T("paper") });
     document.getElementById("rz-paper-page")?.remove(); document.body.append(f);
@@ -100,13 +99,26 @@ export function make(M) {
     css.textContent = "@page{size:A4 portrait;margin:8mm}html,body{margin:0;padding:0}img{display:block;margin:0 auto;height:270mm;width:auto;max-width:100%;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}";
     d.head.append(css); d.title = what.title || "FAP MAP"; i.src = url; d.body.append(i); await i.decode();
     f.contentWindow.onafterprint = () => { URL.revokeObjectURL(url); };
-    tell(T("paper_tip")); f.contentWindow.focus(); f.contentWindow.print();
+    tell(T(lack ? "no_heights" : "paper_tip"), lack); f.contentWindow.focus(); f.contentWindow.print();
   };
-  const print = () => {
+  // the same square for a 3D printer. The part that makes it is the mod »Hrib na polici«; the person does not have to find it (the user 29. 12.: »to naj bo vse avtomatsko v razglednici«):
+  // when it is not there yet, its window is opened from here, and in the app, which gives no files of a mod that is off, the press switches it on
+  let bringing = null;
+  const maker = async () => {
+    const at = "/ext/hrib-na-polici/", get = async () => { const [m, r] = await Promise.all([import(`${at}map/tool.js`), fetch(`${at}sl.json`)]); if (!r.ok) throw new Error(`sl.json ${r.status}`); return [m.make, (await r.json()).hribnapolici]; };
+    const [make, words] = await get().catch(async () => { await M.host.api.put("/api/workshop/installed/hrib-na-polici", { enabled: true }); const r = await fetch(`${at}map/tool.js`); if (!r.ok) throw new Error(`hrib-na-polici ${r.status}`); return [(await import(`${at}map/tool.js?on`)).make, (await (await fetch(`${at}sl.json`)).json()).hribnapolici]; });
+    const say = (k, v = {}) => (k.startsWith("hribnapolici.") && words[k.slice(13)] !== undefined ? words[k.slice(13)].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "") : t(k, v));
+    mapTool(Object.create(M.host, { t: { value: say } }), { id: "hrib-na-polici", icon: "🖨️", key: "hribnapolici", make });
+  };
+  const print = async () => {
     let there = false;
-    const tell3d = (cmd, args) => dispatchEvent(new CustomEvent("fapmap:mod-command", { detail: { id: "hrib-na-polici", cmd, args } })), { e, n, size: side } = sq.st;
-    size(false); tell3d("open"); tell3d("square", { e, n, size: side, title: st.title.trim(), done: () => { there = true; } });
-    if (!there) tell(T("print_off"), true);
+    const { e, n, size: side } = sq.st, title3d = st.title.trim(), tell3d = (cmd, args) => dispatchEvent(new CustomEvent("fapmap:mod-command", { detail: { id: "hrib-na-polici", cmd, args } }));
+    const go = () => { tell3d("open"); tell3d("square", { e, n, size: side, title: title3d, done: () => { there = true; } }); };
+    size(false); go();
+    if (there) return;
+    tell(T("print_wait"));
+    try { await (bringing ||= maker()); go(); } catch (err) { console.error("razglednica 3d", err); bringing = null; }
+    tell(there ? "" : T("print_off"), !there);
   };
   const again = btn(T("again"), read);
   // ---- what the person sets: only the picture is painted again, nothing is read
@@ -116,16 +128,17 @@ export function make(M) {
     try { put(JSON.parse(whole.value), style.value.startsWith("moj:") ? style.value : null, false); } catch { /* it stays as it is */ }
   } });
   // heights and points are read only when the look asks for them; one reading for a square, a kind of points once
-  const more1 = async () => {
-    const of = data, { e, n, size } = sq.st, L = st.look, jobs = [];
-    if (!of) return;
+  const more1 = async (of = data, { e, n, size } = sq.st, L = st.look) => {          // -> true: something did not come
+    const jobs = [];
+    if (!of) return false;
     if ((L.contours || L.hills) && !of.heights) jobs.push((of.asked ||= readGrid(M.host.api, { e, n, size, count: 180 })).then((g) => { of.heights = g; }));
     for (const k of L.marks) if (!of.marks?.[k]) jobs.push(poi(k).then((all) => { const own = new Set(withName(all)); (of.marks ||= {})[k] = all.filter((p) => Math.abs(p[0] - e) < size / 2 && Math.abs(p[1] - n) < size / 2).map((p) => ({ e: p[0], n: p[1], name: own.has(p) ? p[2] : "" })); }));
-    if (!jobs.length) return;
+    if (!jobs.length) return false;
     tell(T("reading_more"));
     const got = await Promise.allSettled(jobs), bad = got.some((x) => x.status === "rejected");
     if (bad) { of.asked = null; console.warn("razglednica", got.find((x) => x.reason)?.reason); }
     if (of === data) { tell(bad ? T("part_lost") : "", bad); cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); }
+    return bad;
   };
   const later = () => { more1(); whole.value = JSON.stringify(st.look); cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); const look = st.look; ready4(look).then(() => { if (look !== st.look) return; cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); }); };
   const kept = keeper(M.host.api, "razglednica", "slogi");
@@ -202,6 +215,6 @@ export function make(M) {
   addEventListener("keydown", (e) => { if (big && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); size(false); } }, { capture: true, signal: M.host.signal });
   out.append(h("div", { class: "rz-top" }, pic), h("div", { class: "rz-side" }, row(grow), said, late, row(again), field(T("style"), style), field(T("title_is"), title), field(T("line_is"), line), field(T("shape"), shape), more, row(btn(T("save"), save, { primary: true, id: "rz-save" }), ...(finger ? [] : [btn(T("paper"), paper, { id: "rz-paper-print" })]), btn(T("print"), print, { id: "rz-print" })), finished));
   M.body.append(...sq.els, note(T("frame")), out, note(T("sources")));
-  viewer.then((web) => { if (web) for (const o of M.body.querySelectorAll("option")) if (Number(o.value) > MOST) o.remove(); });      // asked of a public server: not more than that
+  viewer.then((web) => { if (web) for (const o of M.body.querySelectorAll("option")) if (Number(o.value) > MOST) o.remove(); if (web) M.body.append(note(T("asked"))); });      // asked of a public server: not more than that
   return { close: () => { job++; size(false); }, open: () => { if (sq.st.grid && !data) read(); }, cmd: { place: ({ at }) => sq.place(at), size: ({ value }) => sq.setSize(+value), style: ({ value }) => put({ ...st.look, style: value }) }, state: () => ({ ready: !!data, ...st }) };
 }

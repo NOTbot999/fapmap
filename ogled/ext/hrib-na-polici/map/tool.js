@@ -4,10 +4,10 @@ import { d96ToWgs84, wgs84ToD96 } from "/shared/coords.js";
 import { squareTool } from "/shared/gridtool.js";
 import { cleanTrack } from "/map/tracks.js";
 import { buildingsIn } from "/shared/atlas.js";
-import { field as shape, solid, stl, volume, scaleOf, smooth, withHouses, maskOf, filled, part, number, triangles, zip, around, finerBy, finePiece, inside, NOZZLE } from "./model.js";
+import { field as shape, solid, stl, volume, scaleOf, smooth, withHouses, maskOf, filled, part, number, triangles, zipper, around, finerBy, finePiece, inside, NOZZLE } from "./model.js";
 
 const W = 640, H = 420, FINE = { quick: 200, fine: 400, most: 800 }, EVEN = { no: 0, some: 0.5, much: 1.5 };      // points on a side; mm in the print
-const PARTS = 36, BIG = 30e6, HOUSES = 2000, FAR = 15000, REAL = 50;       // more pieces are not made; a file over BIG bytes is said; a square up to HOUSES m has houses; at 1 : REAL and larger it is a file in true measures, not a print
+const PARTS = 36, PHONE = 100e6, BIG = 30e6, HOUSES = 2000, FAR = 15000, REAL = 50;       // more pieces are not made; a file over BIG bytes is said; a square up to HOUSES m has houses; at 1 : REAL and larger it is a file in true measures, not a print
 
 export function make(M) {
   const { T, host: { view, api, t } } = M, st = { by: "mm", mm: 120, scale: 10000, times: 1.5, base: 4, name: "", way: null, fine: "quick", even: "no", houses: true, plate: 220, ring: null }, out = h("div", { hidden: true }), info = h("div", {});
@@ -22,15 +22,18 @@ export function make(M) {
   }).filter(Boolean));
   // a square over HOUSES m: every piece is read once more when it is saved, finer and with its houses
   const large = () => st.houses && sq.st.size > HOUSES && sq.st.size <= FAR && !st.ring && !real();
-  async function richer(f, p, some) {
-    const g = sq.st.grid, corner = { e: sq.st.e - sq.st.size / 2, n: sq.st.n + sq.st.size / 2 }, per = width() / sq.st.size, a = around(p, g, corner, finerBy(f), 30 + 4 * EVEN[st.even] / per), low = g.h.reduce((x, y) => Math.min(x, y), Infinity);
+  // what the person set when the saving began: a slider or a place changed meanwhile must not get into the later pieces
+  const frozen = () => ({ g: sq.st.grid, corner: { e: sq.st.e - sq.st.size / 2, n: sq.st.n + sq.st.size / 2 }, per: width() / sq.st.size, even: EVEN[st.even], times: st.times, base: st.base, scale: Math.round(scale()), name: st.name, file: `hrib-${Math.round(sq.st.e)}-${Math.round(sq.st.n)}`, most: matchMedia("(pointer: coarse)").matches ? PHONE : undefined });
+  const moved = (j) => { if (sq.st.grid === j.g) return false; M.say(T("changed"), true); return true; };
+  async function richer(f, p, some, { g, corner, per, even, times, base, most }) {
+    const a = around(p, g, corner, finerBy(f, most), 30 + 4 * even / per), low = g.h.reduce((x, y) => Math.min(x, y), Infinity);
     if (p.r0 >= g.count - 1) return part(f, p);                     // only the lip with the name
     const pts = Array.from({ length: a.cols * a.rows }, (_, i) => [Math.round((a.e + (i % a.cols) * a.step) * 100) / 100, Math.round((a.n - Math.floor(i / a.cols) * a.step) * 100) / 100]), h = new Float64Array(pts.length), finest = Math.max(0, Math.min(5, Math.floor(Math.log2(a.step))));
     for (let i = 0; i < pts.length; i += 5000) (await api.post("/api/terrain/heights", { points: pts.slice(i, i + 5000), finest })).h.forEach((v, j) => { h[i + j] = v ?? low; });
     const near = await housesIn([a.e, a.n - (a.rows - 1) * a.step, a.e + (a.cols - 1) * a.step, a.n]), wide = near.filter((o) => o.W * per >= NOZZLE);
-    const x = withHouses({ h: EVEN[st.even] ? smooth(h, a.cols, EVEN[st.even] / (f.cell / a.s), a.rows) : h, count: a.cols, rows: a.rows, step: a.step }, a, wide, per);
+    const x = withHouses({ h: even ? smooth(h, a.cols, even / (f.cell / a.s), a.rows) : h, count: a.cols, rows: a.rows, step: a.step }, a, wide, per);
     some.shown += x.shown; some.left += near.length - wide.length;
-    return finePiece(f, g, p, a, x.h, { low, k: per * st.times, base: st.base });
+    return finePiece(f, g, p, a, x.h, { low, k: per * times, base });
   }
   // the houses of the square and how fine its terrain is
   async function come(g) {
@@ -144,26 +147,26 @@ export function make(M) {
   }
   async function saveAll() {
     if (!(await settled())) return;
-    const f = build(), rich = large(), some = { shown: 0, left: 0 }, all = cut(f), at = sq.st.at, files = [], base = `hrib-${Math.round(sq.st.e)}-${Math.round(sq.st.n)}`;
+    const f = build(), rich = large(), some = { shown: 0, left: 0 }, all = cut(f), j = frozen(), base = j.file, box = zipper((data) => new Blob([data]));
     for (const p of all) {
-      if (rich) M.say(T("piece", { i: files.length + 1, n: all.length }));
+      if (rich) M.say(T("piece", { i: box.count + 1, n: all.length }));
       let x;
-      try { x = rich ? await richer(f, p, some) : part(f, p); } catch (err) { console.error("hrib-na-polici", err); M.say(T("no_houses_piece"), true); return; }
-      if (sq.st.at !== at || !sq.st.grid) return;                   // another place meanwhile
-      files.push({ name: `${base}-${p.name}.stl`, data: stl(solid(x, { under: number(x, p.name) }), `FAP MAP ${p.name} ${st.name} 1:${Math.round(scale())} teren GURS`) });
+      try { x = rich ? await richer(f, p, some, j) : part(f, p); } catch (err) { console.error("hrib-na-polici", err); M.say(T("no_houses_piece"), true); return; }
+      if (moved(j)) return;
+      box.add(`${base}-${p.name}.stl`, stl(solid(x, { under: number(x, p.name) }), `FAP MAP ${p.name} ${j.name} 1:${j.scale} teren GURS`));
       await new Promise((r) => setTimeout(r));
     }
-    saveFile(`${base}-kosi.zip`, zip(files), "application/zip");
-    M.say(T("done_parts", { f: `${base}-kosi.zip`, n: files.length }) + (rich ? ` ${T("houses_done", { n: some.shown, out: some.left })}` : ""));
+    saveFile(`${base}-kosi.zip`, new Blob(box.end()), "application/zip");
+    M.say(T("done_parts", { f: `${base}-kosi.zip`, n: box.count }) + (rich ? ` ${T("houses_done", { n: some.shown, out: some.left })}` : ""));
   }
   async function save() {
     if (!(await settled())) return;
-    const f = build(), all = cut(f), rich = large() && all.length === 1, some = { shown: 0, left: 0 }, at = sq.st.at;
+    const f = build(), all = cut(f), rich = large() && all.length === 1, some = { shown: 0, left: 0 }, j = frozen();
     let x = f;
-    if (rich) try { x = await richer(f, all[0], some); } catch (err) { console.error("hrib-na-polici", err); M.say(T("no_houses_piece"), true); return; }
-    if (sq.st.at !== at || !sq.st.grid) return;
-    const tri = solid(x), file = `hrib-${Math.round(sq.st.e)}-${Math.round(sq.st.n)}.stl`;
-    saveFile(file, stl(tri, `FAP MAP ${st.name} 1:${Math.round(scale())} teren GURS`), "model/stl");
+    if (rich) try { x = await richer(f, all[0], some, j); } catch (err) { console.error("hrib-na-polici", err); M.say(T("no_houses_piece"), true); return; }
+    if (moved(j)) return;
+    const tri = solid(x), file = `${j.file}.stl`;
+    saveFile(file, stl(tri, `FAP MAP ${j.name} 1:${j.scale} teren GURS`), "model/stl");
     M.say(T("done", { f: file, v: num(volume(tri)) }) + (rich ? ` ${T("houses_done", { n: some.shown, out: some.left })}` : ""));
   }
   // the size of the print: how wide it is, or 1 : how much
@@ -186,10 +189,12 @@ export function make(M) {
   async function square({ e, n, size, title, done }) {
     if (![e, n, size].every(Number.isFinite) || !(size >= 10 && size <= 30000)) { M.say(T("area_bad"), true); return; }
     done?.();
-    st.ring = null; st.name = name.value = String(title || "").slice(0, 24);
+    const had = !!st.ring;
+    st.ring = null; if (title) st.name = name.value = String(title).slice(0, 24);
     sq.st.at = null; sq.setSize(size);
     const c = d96ToWgs84(e, n);
     await sq.place([c.lat, c.lon]);
+    if (had) M.say(T("outline_gone"));
   }
   out.append(pic, info, outline, field(T("by"), by), wide, scaled, field(T("even"), even), note(T("even_note")), check(T("houses"), st.houses, (v) => { st.houses = v; paint(); }), set("times", { label: T("times"), min: 1, max: 4, step: 0.5, show: (v) => `${num(v, 1)} ×` }),
     set("base", { label: T("base"), min: 2, max: 15, show: mm }), set("plate", { label: T("plate"), min: 100, max: 500, step: 10, show: mm }), row(name), field(T("way_from"), from), row(wayBtn, btn(T("save"), save, { primary: true }), saveParts));

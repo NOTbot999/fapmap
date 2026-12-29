@@ -22,23 +22,31 @@ export function sort(doc, toD96 = wgs84ToD96) {
 }
 let last = null;                             // {e, n, half, data}: what was read, larger than the square
 const holds = (sq) => last && Math.abs(sq.e - last.e) + sq.size / 2 <= last.half && Math.abs(sq.n - last.n) + sq.size / 2 <= last.half;
+let now = null;                              // the question on its way (AbortController)
+const WAIT = 500;                            // ms: a hand that is still moving the square asks nothing
 const coming = new Map();                    // a question on its way: the same place asked again meanwhile waits for the same answer
 export function ask(sq, turn = 0) {
   if (holds(sq)) return Promise.resolve(last.data);
   const k = `${Math.round(sq.e)}_${Math.round(sq.n)}_${sq.size}`;
+  // a square chosen meanwhile makes the older question needless: it is stopped, never two at once
+  if (!coming.has(k)) now?.abort();
   if (!coming.has(k)) coming.set(k, bring(sq, turn).finally(() => coming.delete(k)));
   return coming.get(k);
 }
 async function bring({ e, n, size }, turn) {
+  const mine = now = new AbortController(), clock = setTimeout(() => mine.abort(), 40000);
   const wide = Math.max(LEAST, Math.min(WHOLE, size * ROUND)), keep = (doc) => { const data = sort(doc); last = { e, n, half: wide / 2, data }; return data; };
   globalThis.caches?.delete?.(OLD);
   const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => d96ToWgs84(e + x * wide / 2, n + y * wide / 2)), la = corners.map((p) => p.lat), lo = corners.map((p) => p.lon);
   const key = `${location.origin}/razglednica-osm/${Math.round(e)}_${Math.round(n)}_${size}`, store = await globalThis.caches?.open(KEPT).catch(() => null), had = await store?.match(key);
   if (had && Date.now() - Number(had.headers.get("x-day")) < DAYS * 86400e3) return keep(await had.json());
   const first = (() => { try { return Number(localStorage.getItem(GOOD)) || 0; } catch { return 0; } })(), which = (first + turn) % SERVERS.length;
-  const r = await fetch(SERVERS[which], { method: "POST", body: new URLSearchParams({ data: question([Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)]) }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+  await new Promise((ok) => setTimeout(ok, WAIT));
+  if (mine !== now || mine.signal.aborted) { clearTimeout(clock); throw Object.assign(new Error("another square"), { old: true }); }
+  const r = await fetch(SERVERS[which], { method: "POST", body: new URLSearchParams({ data: question([Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)]) }), signal: mine.signal }).catch(() => null);
+  if (mine !== now) { clearTimeout(clock); throw Object.assign(new Error("another square"), { old: true }); }
   if (!r?.ok) throw Object.assign(new Error(`overpass ${r?.status ?? "no answer"}`), { busy: true });
-  const text = await r.text(), doc = JSON.parse(text);
+  const text = await r.text().finally(() => clearTimeout(clock)), doc = JSON.parse(text);
   if (doc.remark) throw Object.assign(new Error("overpass remark"), { busy: true });      // it ran out of time or place: a part of the roads would look like all of them
   try { localStorage.setItem(GOOD, String(which)); } catch { /* it starts with the first one again */ }
   if (store) try {

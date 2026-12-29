@@ -28,6 +28,7 @@
     "houses_pieces": "Hiše pridejo v model ob »Shrani po kosih«, vsak kos ima gostejšo mrežo. Hiš, ožjih od {m} m, ne bo, ker bi bile v tisku pod {mm} mm.",
     "houses_later": "Hiše pridejo v model ob shranjevanju. Hiš, ožjih od {m} m, ne bo, ker bi bile v tisku pod {mm} mm.",
     "houses_done": "Hiš v modelu: {n}, preozkih in izpuščenih: {out}.", "piece": "Delam kos {i} od {n} …", "no_houses_piece": "Terena ali hiš za kos ni bilo mogoče prebrati. Datoteka ni shranjena, poskusi znova.",
+    "changed": "Izrez se je med delom spremenil, zato datoteka ni shranjena. Klikni shranjevanje še enkrat.", "outline_gone": "Izrez je zdaj iz Razglednice, prej narisani obris ni več v modelu (v Risanju ostane).",
     "thin": "Pretanke za tisk (pod {mm} mm): {n}. Povečaj izdelek ali izberi manjši kvadrat.",
     "plate": "Plošča tiskalnika (stranica)", "in_pieces": "Za ploščo {w} mm bo kosov: {n}. Številka je vrezana na dno, če je zanjo dovolj prostora, in v imenu datoteke.", "too_many": "To bi bilo {n} kosov, največ jih je {most}. Zmanjšaj izdelek.",
     "save_parts": "🧩 Shrani po kosih (ZIP)", "done_parts": "Shranjeno: {f}, kosov: {n}.",

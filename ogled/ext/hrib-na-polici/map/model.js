@@ -76,11 +76,11 @@ export function withHouses({ h, count, rows = count, step }, { e, n }, houses, k
   return { h: out, shown, thin };
 }
 // a piece of a large model with a grid of its own, finer by `s` in each direction. The neighbours have the same points on the edge between them, so they fit.
-//   finerBy(f, share) -> s: the points stay 0.4 mm apart or more and all files together under MOST_BYTES
+//   finerBy(f, most = MOST_BYTES) -> s: the points stay 0.4 mm apart or more and all files together under `most` bytes
 //   around({c0, c1, r0, r1}, {step, count}, {e, n}, s, edge) -> {e, n (its north-west corner), step, cols, rows, m}: the points to read, with a strip of m points (edge metres) around, so that a house on the seam stands the same in both
 //   finePiece(f, g, p, a, h (heights of the points, houses included), {low, k, base}) -> as part(): the way and the name come from the coarse model
 export const MOST_BYTES = 300e6;
-export const finerBy = (f) => Math.max(1, Math.floor(Math.min(f.cell / 0.4, Math.sqrt(MOST_BYTES / (100 * f.cols * f.rows)))));
+export const finerBy = (f, most = MOST_BYTES) => Math.max(1, Math.floor(Math.min(f.cell / 0.4, Math.sqrt(most / (100 * f.cols * f.rows)))));
 export function around({ c0, c1, r0, r1 }, { step, count }, { e, n }, s, edge) {
   const fine = step / s, m = Math.ceil(edge / fine), last = Math.min(r1, count - 1);
   return { e: e + c0 * step - m * fine, n: n - r0 * step + m * fine, step: fine, cols: (c1 - c0) * s + 1 + 2 * m, rows: Math.max(0, last - r0) * s + 1 + 2 * m, m, s };
@@ -171,20 +171,29 @@ export function number({ cols, rows, cell, mask }, text) {      // cut into the 
   }
   return out;
 }
-export function zip(files) {                                  // without packing: STL files in one download
+// STL files in one download, without packing. zipper(keep) takes them one after another: keep(bytes) puts a file away (a Blob, which a browser may keep on the disk), so not all of them lie in the memory at once
+//   -> {add(name, data), end() -> [parts of the zip in order], count}
+export function zipper(keep = (x) => x) {
   const T = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; }), enc = new TextEncoder(), out = [], end = [];
-  let at = 0;
-  for (const { name, data } of files) {
+  let at = 0, count = 0;
+  const add = (name, data) => {
     let crc = 0xffffffff; for (const b of data) crc = T[(crc ^ b) & 255] ^ crc >>> 8;
     const nm = enc.encode(name), head = (sig, more) => { const v = new DataView(new ArrayBuffer(more ? 46 : 30)), k = more ? 2 : 0; v.setUint32(0, sig, true); if (more) v.setUint16(4, 20, true); v.setUint16(4 + k, 20, true); v.setUint16(6 + k, 0x800, true); v.setUint16(12 + k, 0x5c21, true);
       v.setUint32(14 + k, (crc ^ 0xffffffff) >>> 0, true); v.setUint32(18 + k, data.length, true); v.setUint32(22 + k, data.length, true); v.setUint16(26 + k, nm.length, true); if (more) v.setUint32(42, at, true); return new Uint8Array(v.buffer); };
-    end.push(head(0x02014b50, true), nm); out.push(head(0x04034b50, false), nm, data);
-    at += 30 + nm.length + data.length;
-  }
+    end.push(head(0x02014b50, true), nm); out.push(head(0x04034b50, false), nm, keep(data));
+    at += 30 + nm.length + data.length; count++;
+  };
+  const finish = () => {
   const size = end.reduce((n, x) => n + x.length, 0), v = new DataView(new ArrayBuffer(22));
-  v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true);
-  const all = new Uint8Array(at + size + 22); let i = 0;
-  for (const x of [...out, ...end, new Uint8Array(v.buffer)]) { all.set(x, i); i += x.length; }
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, count, true); v.setUint16(10, count, true); v.setUint32(12, size, true); v.setUint32(16, at, true);
+  return [...out, ...end, new Uint8Array(v.buffer)];
+  };
+  return { add, end: finish, get count() { return count; } };
+}
+export function zip(files) {
+  const z = zipper(); for (const { name, data } of files) z.add(name, data);
+  const parts = z.end(), all = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let i = 0;
+  for (const x of parts) { all.set(x, i); i += x.length; }
   return all;
 }
 export function volume(t) {
