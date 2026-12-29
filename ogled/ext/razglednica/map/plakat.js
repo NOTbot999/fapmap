@@ -8,6 +8,8 @@
 //   LOOK = everything the person can set, as it is at first; cleanLook(any) -> a whole LOOK (what is not right is as at first);   randomLook(rnd) -> LOOK with own colours
 //        {style: one of STYLES | "own", roads, houses, forest, glow (strengths), water, rails, paths, where (the coordinates), second (shown or not), letters, gap (× the name), colours: {paper, main, small, water, house, ink}}
 //        family: one of FAMILIES[style] | "" (the style's own), shade: -1 … 1 (the ground darker or lighter), paint: {any of OWN: colour} (changed by the person in any style)
+//        face: one of FACES | "" (the letters of the computer); made, brand, logo, link: the signature at the bottom left (»narejeno z«, FAP MAP, its sign, the address)
+//   FACES: {id: {name, file (web/pisave, OFL), weight, k (size), gap (x the spacing), own (small letters stay)}}; who draws loads the file first as the font family `rz-<id>`;   draw(..., {mark: the picture of the sign})
 //   swatches(look, kind) -> five colours that go with the look
 //   coloursOf(look) -> {...the colours that are painted, fixed: bool}      fixed: the words would not be read on that ground, so they are lighter or darker than chosen;   contrast(a, b) -> 1 … 21
 //   DROP: the words cover the bottom, so the square lies lower than the chosen place (gridtool.js drop)
@@ -50,13 +52,22 @@ export const FAMILIES = {
   modrotisk: { zelena: ["#ffffff", "#e4f5ea", "#14523a"], vinska: ["#ffffff", "#fbe6ea", "#5c1a2c"], siva: ["#ffffff", "#e9edf1", "#2f3943"], vijolicna: ["#ffffff", "#ede6fb", "#3b2a6b"] },
   zlato: { srebro: ["#f2f5f8", "#b4bec8"], baker: ["#ffb088", "#cf7446"], rozato: ["#ffd0c4", "#d99a8b"], smaragd: ["#9ff0c8", "#3f9f74"] },
 };
-const RANGE = { shade: [-1, 1], roads: [0.5, 3], houses: [0, 2], forest: [0, 2], glow: [0, 2], letters: [0.5, 1.4], gap: [0, 2] }, TICKS = ["water", "rails", "paths", "where", "second"];
-export const LOOK = { style: "neon", roads: 1.3, houses: 1, forest: 1, glow: 1, water: true, rails: true, paths: true, where: true, second: true, letters: 1, gap: 1, family: "", shade: 0, paint: {}, colours: COLOURS };
+export const FACES = {
+  oswald: { name: "Oswald", file: "oswald.woff", weight: 500, k: 1.05, gap: 0.8 },
+  bebas: { name: "Bebas Neue", file: "bebas.woff", weight: 400, k: 1.25, gap: 0.6 },
+  bodoni: { name: "Bodoni Moda", file: "bodoni.woff", weight: 600, k: 1, gap: 0.7 },
+  grotesk: { name: "Space Grotesk", file: "grotesk.woff", weight: 500, k: 1, gap: 0.8 },
+  caveat: { name: "Caveat", file: "caveat.woff", weight: 700, k: 1.6, gap: 0.05, own: true },
+};
+export const ADDRESS = "notbot999.github.io/fapmap";
+const RANGE = { shade: [-1, 1], roads: [0.5, 3], houses: [0, 2], forest: [0, 2], glow: [0, 2], letters: [0.5, 1.6], gap: [0, 2] }, TICKS = ["water", "rails", "paths", "where", "second", "made", "brand", "logo", "link"];
+export const LOOK = { style: "neon", roads: 1.3, houses: 1, forest: 1, glow: 1, water: true, rails: true, paths: true, where: true, second: true, made: false, brand: true, logo: true, link: false, face: "", letters: 1, gap: 1, family: "", shade: 0, paint: {}, colours: COLOURS };
 export function cleanLook(v) {
   const o = v && typeof v === "object" ? v : {}, out = { ...LOOK, paint: {}, style: o.style === "own" || Object.hasOwn(STYLES, o.style ?? "") ? o.style : LOOK.style, colours: { ...COLOURS } };
   for (const [k, [a, b]] of Object.entries(RANGE)) if (typeof o[k] === "number" && Number.isFinite(o[k])) out[k] = Math.max(a, Math.min(b, o[k]));
   for (const k of TICKS) if (typeof o[k] === "boolean") out[k] = o[k];
   for (const k of OWN) for (const part of ["colours", "paint"]) if (/^#[0-9a-f]{6}$/i.test(o[part]?.[k])) out[part][k] = o[part][k].toLowerCase();
+  if (typeof o.face === "string" && Object.hasOwn(FACES, o.face)) out.face = o.face;
   if (typeof o.family === "string" && Object.hasOwn(FAMILIES[out.style] || {}, o.family)) out.family = o.family;
   return out;
 }
@@ -97,10 +108,10 @@ export function randomLook(rnd = Math.random) {
 }
 const FONT = '"Segoe UI", "Helvetica Neue", system-ui, sans-serif';
 
-export function spaced(g, text, x, y, { size, gap = 0.3, most = Infinity, weight = 300 }) {
+export function spaced(g, text, x, y, { size, gap = 0.3, most = Infinity, weight = 300, font = FONT }) {
   const s = [...text];
   if (!s.length) return size;
-  const wide = (z) => { g.font = `${weight} ${z}px ${FONT}`; return s.reduce((n, c) => n + g.measureText(c).width, 0) + (s.length - 1) * gap * z; };
+  const wide = (z) => { g.font = `${weight} ${z}px ${font}`; return s.reduce((n, c) => n + g.measureText(c).width, 0) + (s.length - 1) * gap * z; };
   let z = size, w = wide(z);
   if (w > most) { z *= most / w; w = wide(z); }
   g.textAlign = "left";
@@ -119,7 +130,7 @@ function cells(g, c, colour, x, y, side, make) {
   g.drawImage(k, x, y, side, side);
 }
 
-export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rails = [], houses = [], forest = null, lakes = null }, { style = "neon", title = "", line = "SLOVENIJA", place = "", foot = "© OpenStreetMap", ...more } = {},
+export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rails = [], houses = [], forest = null, lakes = null }, { style = "neon", title = "", line = "SLOVENIJA", place = "", foot = "© OpenStreetMap", mark = null, ...more } = {},
   make = (a, b) => Object.assign(document.createElement("canvas"), { width: a, height: b })) {
   const look = cleanLook({ ...LOOK, roads: 1, ...more, style }), C = coloursOf(look), u = w / 1080, k = h / size, x0 = w / 2 - e * k, y0 = h / 2 + n * k, fat = u * Math.sqrt(7500 / size), bold = fat * look.roads, way = (pts) => { g.moveTo(x0 + pts[0][0] * k, y0 - pts[0][1] * k); for (let i = 1; i < pts.length; i++) g.lineTo(x0 + pts[i][0] * k, y0 - pts[i][1] * k); };
   const lines = (list, colour, width) => { if (!list.length) return; g.beginPath(); for (const x of list) way(x.pts); g.strokeStyle = colour; g.lineWidth = width; g.stroke(); };
@@ -152,11 +163,20 @@ export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rail
     v.addColorStop(0, "rgba(120,80,30,0)"); v.addColorStop(1, "rgba(120,80,30,.26)"); g.fillStyle = v; g.fillRect(0, 0, w, h);
   }
   g.textBaseline = "alphabetic"; g.fillStyle = C.ink;
-  spaced(g, title.toLocaleUpperCase("sl"), w / 2, h - 172 * u, { size: 104 * u * look.letters, gap: 0.3 * look.gap, most: w * 0.88, weight: 600 });
+  const face = FACES[look.face];
+  spaced(g, face?.own ? title : title.toLocaleUpperCase("sl"), w / 2, h - 172 * u, { size: 104 * u * look.letters * (face?.k || 1), gap: 0.3 * look.gap * (face?.gap ?? 1), most: w * 0.88, weight: face?.weight || 600, font: face ? `"rz-${look.face}", ${FONT}` : FONT });
   g.strokeStyle = C.main; g.lineWidth = 3 * u; g.lineCap = "butt"; g.beginPath(); g.moveTo(w / 2 - 46 * u, h - 136 * u); g.lineTo(w / 2 + 46 * u, h - 136 * u); g.stroke();
   if (look.second) spaced(g, line, w / 2, h - 92 * u, { size: 27 * u, gap: 0.5, most: w * 0.8, weight: 400 });
   g.fillStyle = C.soft; if (look.where) spaced(g, place, w / 2, h - 54 * u, { size: 21 * u, gap: 0.12, most: w * 0.8, weight: 400 });
   g.font = `400 ${14 * u}px ${FONT}`; g.textAlign = "right"; g.fillText(foot, w - 26 * u, h - 20 * u);
+  // the signature, as small as the source; »narejeno z« alone says nothing
+  g.textAlign = "left";
+  let at = 26 * u;
+  const word = (s) => { g.fillText(s, at, h - 20 * u); at += g.measureText(s).width + 6 * u; }, sign = look.logo && mark;
+  if (look.made && (look.brand || look.link || sign)) word("narejeno z");
+  if (sign) { const high = 28 * u, wide = high * (mark.width / mark.height); g.drawImage(mark, at, h - 20 * u - high * 0.72, wide, high); at += wide + 6 * u; }
+  if (look.brand) word("FAP MAP");
+  if (look.link) word(look.brand ? `· ${ADDRESS}` : ADDRESS);
   g.restore();
 }
 

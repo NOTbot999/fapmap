@@ -8,7 +8,7 @@
     "size": "Višina izreza",
     "look": "Predogled plakata",
     "reading": "Berem ceste, vode in hiše … Prvič lahko traja do minute.",
-    "frame": "Kraj stoji nad sredino, spodaj je prostor za napis. Plakat je ožji od kvadrata na zemljevidu.",
+    "frame": "Kraj stoji nad sredino, spodaj je prostor za napis. Plakat je ožji od kvadrata na zemljevidu. Izrez premakneš z ročico ✥ na zemljevidu.",
     "roads_late": "Nekaj cest še ni prišlo. Čez minuto klikni »Preberi znova«.",
     "part_lost": "Del podatkov manjka.",
     "no_roads": "Za ta kraj ni cest. Preveri povezavo z internetom in poskusi znova.",
@@ -26,7 +26,7 @@
     "save": "💾 Shrani PNG",
     "making": "Rišem sliko …",
     "done": "Shranjeno: {f} ({w} × {h} pik).",
-    "sources": "Viri: © OpenStreetMap (ODbL). Vir ostane na plakatu.",
+    "sources": "Viri: © OpenStreetMap (ODbL). Vir ostane na plakatu. Pisave: OFL.",
     "modrotisk": "modrotisk",
     "zlato": "zlato na črnem",
     "own": "po meri",
@@ -86,6 +86,18 @@
     "done_phone": "Slika je pripravljena spodaj.",
     "press": "Dolgo pritisni na sliko in jo shrani ali klikni »Deli«.",
     "share": "📤 Deli",
-    "download": "⬇ Prenesi"
+    "download": "⬇ Prenesi",
+    "face": "Pisava",
+    "face_own": "osnovna",
+    "signature": "Podpis levo spodaj",
+    "with_made": "narejeno z",
+    "with_logo": "Logotip",
+    "with_brand": "FAP MAP",
+    "with_link": "Naslov strani",
+    "no_letters": "Slika je narejena, a pisave ali logotipa ni bilo mogoče naložiti. Poskusi znova.",
+    "big": "⛶ Večji plakat",
+    "small": "✕ Nazaj v okno",
+    "move": "Povleci in premakni izrez",
+    "size_m": "Poljubno v metrih (10–10.000)"
   }
 }

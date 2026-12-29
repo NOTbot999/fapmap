@@ -1,8 +1,8 @@
-// The library of mods: a click shows the whole mod. ?vrsta=, ?mod= and ?isci= can be linked to.
+// The library of mods: a click shows the whole mod. ?skupina=, ?del=, ?vrsta=, ?mod= and ?isci= can be linked to.
 import { IME } from "./vrste.js?v=7cd2097e5f";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=7cd2097e5f";
+import { $, make, picture, things, load, browse } from "./seznam.js?v=aa7b1f1adb";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
-let by = new Map(), list = null;
+let by = new Map(), list = null, all = { groups: [] };
 
 function card(m) {
   const b = make("button", { type: "button" }, picture(m, true), make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }));
@@ -11,7 +11,7 @@ function card(m) {
 }
 function open(m) {
   if (!/cave/.test(m.id)) window.fapmapStej?.(`Modi: ${m.name}`);          // what is opened most: the name only (make_site.py)
-  const rows = [IME[m.kind], `različica ${m.version}`, m.data ? `prenos ${size(m.data)}` : null, m.in_app ? "že v aplikaciji" : null].filter(Boolean).join(" · ");
+  const rows = [IME[m.kind], all.groups.find((g) => g.id === m.group)?.name, `različica ${m.version}`, m.data ? `prenos ${size(m.data)}` : null, m.in_app ? "že v aplikaciji" : null].filter(Boolean).join(" · ");
   const inside = m.members.map((i) => by.get(i)).filter(Boolean);
   const link = (x) => { const a = make("a", { href: `?mod=${x.id}`, textContent: x.name }); a.onclick = (e) => { e.preventDefault(); open(x); }; return a; };
   const parts = inside.length ? inside.map((x) => make("li", {}, link(x))) : m.includes.map((t) => make("li", { textContent: t }));
@@ -28,9 +28,9 @@ function open(m) {
 $("okno").addEventListener("close", () => list.remember());
 $("okno").addEventListener("click", (e) => { if (e.target === $("okno")) $("okno").close(); });
 try {
-  const all = await load();
+  all = await load();
   by = all.by;
-  list = browse({ mods: all.mods, item: card });
+  list = browse({ mods: all.mods, groups: all.groups, item: card });
   list.draw();
   if (by.has(wanted)) open(by.get(wanted));
 } catch { $("koliko").textContent = "Seznama modov ni bilo mogoče naložiti. Osveži stran."; }

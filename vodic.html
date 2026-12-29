@@ -43,11 +43,7 @@
 <div class="wrap">
 <p><a href="index.html">← Nazaj na stran</a></p>
 <h1>FAP MAP 3.0 – vodič</h1>
-<p class="muted">Stanje: 11. 12. 2026 pozno ponoči (zgrajene faze 1–11, prva pomoč, 🧩 Modi, višine stavb iz
-katastra, razdelki plošče 3D, varne jame, predori, zmogljivost računalnika, sonce na nebu,
-zbirke in slike modov). Strežnik z modi
-(knjižnica in delavnica) teče zaenkrat samo na tem računalniku. Ta stran se dopolni ob vsaki fazi. Slike zaslona
-(23. 12. 2026) naredi <code>python tools/guide_screenshots.py</code>; odpreš jo tudi v Nastavitvah (gumb <em>Odpri navodila</em>).</p>
+<p class="muted">Kako aplikacijo zaženeš, kaj je na zemljevidu in v Slovenija 3D, kako dodajaš mode in kje so tvoji podatki. Izberi poglavje v vsebini ali išči po strani s Ctrl+F. Zadnja posodobitev: 29. 12. 2026.</p>
 
 <nav class="toc" aria-label="Vsebina">
 <strong>Vsebina</strong>
@@ -100,9 +96,6 @@ zbirke in slike modov). Strežnik z modi
 </table>
 <p class="muted">Izmerjeno na AMD Ryzen 7 3700X, 32 GB RAM, NVIDIA RTX 2060, 1920 × 1080: »Šibek« ~575, »Srednji« ~355,
 »Zelo močan« ~170 sličic/s v povprečju; grafični pomnilnik 1–1,25 GB. Druge kartice so ocenjene iz te rezerve.</p>
-<h3>Iz izvorne kode (razvoj)</h3>
-<p>V mapi <code>FAP MAP 3.0</code> dvoklikni <code>Zazeni FAP MAP 3.0.bat</code>. Teste zaženeš z
-<code>Zazeni teste.bat</code>, nov paket narediš z <code>Zgradi paket.bat</code> (glej <a href="#posodobitve">poglavje 8</a>).</p>
 <h3>Cel zaslon ali okno</h3>
 <p>Aplikacija in Slovenija 3D se odpreta čez cel zaslon. Majhen gumb <b>F11 v okno</b> desno zgoraj ali tipka <b>F11</b> te prestavi v navadno okno, še enkrat F11 pa nazaj čez cel zaslon.</p>
 <h3>Zapiranje</h3>
@@ -359,7 +352,7 @@ ali na 1 m, 20 GB, tudi po delih Slovenije) je mod: dodaš ga v 🧩 Modi → �
 za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong>oznake</strong> (do 20.000 točk),
 <strong>videz</strong> aplikacije (samo barve in pisava, naenkrat en), <strong>3D videz</strong> (npr. Maketa železnice),
 3D predmeti, zbirke in <strong>razširitve</strong> (modi s kodo, samo podpisani). Glavna zavihka sta
-<strong>🌐 Repozitorij</strong> in <strong>📦 Moji modi</strong>; ostali so 🕘 Zgodovina, ✍ Moje oddaje, ⬆ Oddaj in
+<strong>🌐 Repozitorij</strong> in <strong>📦 Moji modi</strong>; ob njiju je 🗂 Moje zbirke, pod <strong>Vse</strong> pa so še 🕘 Zgodovina, ✍ Moje oddaje, ⬆ Oddaj in
 🔎 Pregled (moderatorji). Prijava je v gumbu 👤 desno zgoraj, poleg zelene pike »Povezano«.</p>
 <figure><img src="vodic/modi_repo.webp" alt="Repozitorij: kartice modov s kategorijami" width="1350" height="781" loading="lazy"><figcaption><strong>🌐 Repozitorij</strong>: kartice modov (slika, ime, avtor, ocena, prenosi, velikost), kategorije, iskanje in razvrstitev.</figcaption></figure>
 <ul>
@@ -367,7 +360,7 @@ za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong
       Kategorije: Vse, Sloji, Oznake, Videz, 3D predmeti, Zbirke, Razširitve.
       Razvrstiš po priljubljenosti, novosti, oceni, posodobitvi ali imenu. Klik na kartico odpre <strong>stran moda</strong>:
       galerija slik, opis, različice s spremembami, ocene.</li>
-  <li><strong>⬇ Naroči</strong> prenese paket, ga aplikacija še enkrat preveri (vrste datotek, velikost, kraj v Sloveniji,
+  <li><strong>➕ Dodaj</strong> vklopi mod, ki je že v aplikaciji. <strong>⬇ Naroči</strong> prenese paket, ga aplikacija še enkrat preveri (vrste datotek, velikost, kraj v Sloveniji,
       licenca) in namesti. Naročen mod se <strong>sam posodobi</strong>, ko na strežniku izide nova odobrena različica
       (20 s po zagonu in nato vsakih 30 minut); to izklopiš s kljukico »Samodejno posodabljaj«. <strong>Odjavi</strong>
       mod odstrani iz aplikacije in z diska.</li>
@@ -409,10 +402,7 @@ za zemljevid (spletni sloj WMS/WMTS/XYZ ali vektorski GeoJSON do 10 MB), <strong
   <li>Omejitve velikosti: podatkovni paket 16 MB, 3D predmet 60 MB. Prevelik paket dobi jasno sporočilo,
       npr. »Paket je prevelik: 17,0 MB. Za vrsto »sloj« je največ 16 MB.«</li>
 </ul>
-<p>Strežnik z modi (knjižnica) je ločen program: zaženeš ga z <code>Zazeni streznik modov.bat</code> (staro
-<code>Zazeni knjiznico.bat</code> še eno različico deluje; iz paketa: <code>FAPMAP3.exe -m library serve</code>), aplikacija pa se z njim poveže v pogledu <strong>🧩 Modi</strong> (naslov:
-<code>http://127.0.0.1:8960</code>, spremeniš ga pod »Naslov strežnika z modi«; strežnik na drugem računalniku mora imeti
-<code>https://</code>).</p>
+<p>Seznam javnih modov pride s spleta. Ocene, prijava in oddaja svojega moda delajo šele, ko je dosegljiv strežnik z modi; javnega za zdaj še ni.</p>
 <ul>
   <li><strong>Prijava</strong>: ime in geslo. Nov račun narediš samo s <strong>kodo povabila</strong> (»Imam povabilo«), ki jo
       naredi lastnik (Pregled → Povabilo). Prijava ostane v aplikaciji (<code>user\secrets</code>); stran sama je nikoli ne vidi.</li>
@@ -449,16 +439,13 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
 
 <h2 id="posodobitve">8. Posodobitve in nova različica</h2>
 <ul>
-  <li>Aplikacija vsakih 30 minut pogleda, ali je na naslovu <code>update_url</code> (nastavitev v
-      <code>config\app.json</code>) nova različica. Če je, se zgoraj pokaže zelena vrstica s povezavo za prenos. Sama ničesar ne
-      prenese in ne zažene.</li>
+  <li>Aplikacija vsakih 30 minut na spletu pogleda, ali je izšla nova različica. Če je, se pokaže obvestilo »Na voljo je nova različica« z gumbom <strong>Prenesi</strong>, ki odpre
+      stran za prenos. Sama ničesar ne prenese in ne zažene.</li>
   <li><strong>Namestitev nove različice:</strong> razširi novi zip v <em>novo</em> mapo, zapri staro aplikacijo in vanjo
       prekopiraj mapo <code>user</code> iz stare mape. Ko vse dela, staro mapo lahko izbrišeš.</li>
   <li>Preveri, da zip ni poškodovan: v PowerShellu <code>Get-FileHash .\ime.zip -Algorithm SHA256</code>; številka mora biti
       enaka tisti v <code>Preberi_me.txt</code> ob zipu.</li>
-  <li><strong>Nov paket</strong> (iz izvorne kode): dvoklikni <code>Zgradi paket.bat</code>. Naredi polni in javni zip v mapi
-      <code>dist</code>, ju preveri in preizkusi v čisti mapi (nekaj minut).</li>
-</ul>
+  </ul>
 
 <h2 id="razlicici">9. Polna in javna različica</h2>
 <table>
