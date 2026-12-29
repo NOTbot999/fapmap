@@ -100,7 +100,7 @@
     "move": "Povleci in premakni izrez",
     "size_m": "Poljubno v metrih (10–10.000)",
     "print": "🖨️ 3D-tisk",
-    "print_off": "3D-tiska zdaj ni bilo mogoče odpreti. Preveri povezavo in klikni še enkrat.",
+    "print_off": "Moda »Hrib na polici« ni bilo mogoče vklopiti. Preveri ga v oknu 🧩 Modi.",
     "contours": "Plastnice",
     "contours_no": "brez",
     "contours_auto": "samodejno",
@@ -119,6 +119,9 @@
     "paper_tip": "Plakat je pripravljen za eno pokončno stran A4.",
     "no_heights": "Slika je narejena, a višin ali točk ni bilo mogoče prebrati, zato jih na njej ni.",
     "asked": "Za ceste pošlje brskalnik območje izreza strežniku ovp.dresel.systems ali overpass.private.coffee. Napisa in slike ne pošlje nikamor.",
-    "print_wait": "Pripravljam 3D-tisk …"
+    "print_wait": "Pripravljam 3D-tisk …",
+    "print_on": "3D-tisk je pripravljen. Vklopljen je mod »Hrib na polici«, izklopiš ga v oknu 🧩 Modi.",
+    "print_old": "Tvoja različica moda »Hrib na polici« tega še ne zna. Posodobi jo v oknu 🧩 Modi.",
+    "print_net": "3D-tiska zdaj ni bilo mogoče naložiti. Preveri povezavo in klikni še enkrat."
   }
 }

@@ -1,10 +1,11 @@
 // »Razglednica«, the poster (plakat.js): a place and a square chosen on the map, a style, the words, and the picture as a PNG for a print or a post.
-import { mapTool, btn, row, note, choice, check, slider, field, num, saveFile, keeper, clear, h } from "/shared/modkit.js";
+import { btn, row, note, choice, check, slider, field, num, saveFile, keeper, clear, h } from "/shared/modkit.js";
 import { squareTool } from "/shared/gridtool.js";
 import { wgs84ToD96 } from "/shared/coords.js";
 import { draw, coords, withDpi, cleanLook, coloursOf, randomLook, swatches, SHAPES, DROP, LOOK, OWN, FAMILIES, FACES, MARKS, CONTOURS } from "./plakat.js";
 import { load } from "./podatki.js";
 import { ask, MOST } from "./osm.js";
+import { bring as switchOn, ID as HRIB } from "./tisk3d.js";
 import { readGrid } from "/shared/grid.js";
 import { poi, named as withName } from "/shared/poi.js";
 
@@ -101,24 +102,22 @@ export function make(M) {
     f.contentWindow.onafterprint = () => { URL.revokeObjectURL(url); };
     tell(T(lack ? "no_heights" : "paper_tip"), lack); f.contentWindow.focus(); f.contentWindow.print();
   };
-  // the same square for a 3D printer. The part that makes it is the mod »Hrib na polici«; the person does not have to find it (the user 29. 12.: »to naj bo vse avtomatsko v razglednici«):
-  // when it is not there yet, its window is opened from here, and in the app, which gives no files of a mod that is off, the press switches it on
+  // the same square for a 3D printer (tisk3d.js)
   let bringing = null;
-  const maker = async () => {
-    const at = "/ext/hrib-na-polici/", get = async () => { const [m, r] = await Promise.all([import(`${at}map/tool.js`), fetch(`${at}sl.json`)]); if (!r.ok) throw new Error(`sl.json ${r.status}`); return [m.make, (await r.json()).hribnapolici]; };
-    const [make, words] = await get().catch(async () => { await M.host.api.put("/api/workshop/installed/hrib-na-polici", { enabled: true }); const r = await fetch(`${at}map/tool.js`); if (!r.ok) throw new Error(`hrib-na-polici ${r.status}`); return [(await import(`${at}map/tool.js?on`)).make, (await (await fetch(`${at}sl.json`)).json()).hribnapolici]; });
-    const say = (k, v = {}) => (k.startsWith("hribnapolici.") && words[k.slice(13)] !== undefined ? words[k.slice(13)].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "") : t(k, v));
-    mapTool(Object.create(M.host, { t: { value: say } }), { id: "hrib-na-polici", icon: "🖨️", key: "hribnapolici", make });
-  };
   const print = async () => {
     let there = false;
-    const { e, n, size: side } = sq.st, title3d = st.title.trim(), tell3d = (cmd, args) => dispatchEvent(new CustomEvent("fapmap:mod-command", { detail: { id: "hrib-na-polici", cmd, args } }));
+    const { e, n, size: side } = sq.st, title3d = st.title.trim(), tell3d = (cmd, args) => dispatchEvent(new CustomEvent("fapmap:mod-command", { detail: { id: HRIB, cmd, args } }));
     const go = () => { tell3d("open"); tell3d("square", { e, n, size: side, title: title3d, done: () => { there = true; } }); };
     size(false); go();
-    if (there) return;
+    if (there || bringing) return;                                 // the second press of two
     tell(T("print_wait"));
-    try { await (bringing ||= maker()); go(); } catch (err) { console.error("razglednica 3d", err); bringing = null; }
-    tell(there ? "" : T("print_off"), !there);
+    try {
+      const how = await (bringing = import("/shared/extensions.js").then((X) => switchOn(M.host.api, X)));
+      if (how === "on") go();
+      if (there) M.host.toast(T("print_on"));
+      tell(there ? "" : T(how === "off" ? "print_off" : "print_old"), !there);
+    } catch (err) { console.error("razglednica 3d", err); tell(T("print_net"), true); }
+    bringing = null;
   };
   const again = btn(T("again"), read);
   // ---- what the person sets: only the picture is painted again, nothing is read
