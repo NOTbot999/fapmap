@@ -5,6 +5,7 @@ import { squareTool } from "/shared/gridtool.js";
 import { cleanTrack } from "/map/tracks.js";
 import { buildingsIn } from "/shared/atlas.js";
 import { field as shape, solid, stl, volume, scaleOf, smooth, withHouses, maskOf, filled, part, number, triangles, zipper, around, finerBy, finePiece, inside, NOZZLE } from "./model.js";
+import { createView } from "./pogled3d.js";
 
 const W = 640, H = 420, FINE = { quick: 200, fine: 400, most: 800 }, EVEN = { no: 0, some: 0.5, much: 1.5 };      // points on a side; mm in the print
 const PARTS = 36, PHONE = 100e6, BIG = 30e6, HOUSES = 2000, FAR = 15000, REAL = 50;       // more pieces are not made; a file over BIG bytes is said; a square up to HOUSES m has houses; at 1 : REAL and larger it is a file in true measures, not a print
@@ -108,6 +109,38 @@ export function make(M) {
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) z[r * cols + c] = seen(c * s, r * s) ? f.z[r * s * f.cols + c * s] : 0;
     return { z, cols, rows, cell: f.cell * s, top: f.top, depth: f.depth };
   }
+  // ---- the look in 3D; without WebGL, or when the graphics card takes it away, the picture stays and the reason is said. Saving never depends on it
+  const why = note("", "bad"), hint = note(T("turn"));
+  let turn = null, view3 = null, starting = null, later3 = 0, full = false, off3 = false;
+  const flat = (text) => { whole3(false); view3?.dispose(); view3 = null; stage.hidden = true; pic.hidden = false; why.textContent = text; why.hidden = !text; };
+  const stage = h("div", { class: "hp-stage", hidden: true }), bigger = btn(T("bigger"), () => whole3(!full), { id: "hp-big" });
+  function whole3(on) {
+    if (on === full) return;
+    full = on; bigger.textContent = T(on ? "smaller" : "bigger"); stage.classList.toggle("hp-full", on);
+    if (on) { stage.popover = "manual"; stage.showPopover(); turn?.focus(); } else { stage.hidePopover?.(); stage.removeAttribute("popover"); }
+    view3?.fit();
+  }
+  addEventListener("keydown", (e) => { if (full && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); whole3(false); } }, { capture: true, signal: M.host.signal });
+  function show3(f) {
+    clearTimeout(later3);
+    if (off3) return;
+    later3 = setTimeout(async () => {
+      try {
+        if (!view3) {
+          if (starting) return void (await starting, sq.st.grid && view3 && show3(thinner3()));
+          turn = h("canvas", { class: "hp-turn", tabindex: 0, role: "img", "aria-label": T("look3") }); clear(stage).append(turn, h("div", { class: "hp-bar" }, bigger, btn(T("home"), () => view3?.home()))); stage.hidden = false;
+          starting = createView(turn, { lost: () => { off3 = true; flat(T("lost_3d")); } });
+          view3 = await starting; starting = null;
+          if (!M.isOpen()) { flat(""); return; }
+        }
+        const cols = f.cols - 1, mask = new Uint8Array(cols * (f.rows - 1)); let all = true;
+        for (let i = 0; i < mask.length; i++) { const a = Math.floor(i / cols) * f.cols + i % cols; mask[i] = f.z[a] && f.z[a + 1] && f.z[a + f.cols] && f.z[a + f.cols + 1] ? 1 : 0; if (!mask[i]) all = false; }
+        view3.show(solid({ ...f, mask: all ? null : mask }), { w: cols * f.cell, d: (f.rows - 1) * f.cell, h: f.top });
+        pic.hidden = true; stage.hidden = false; why.hidden = true;
+      } catch (err) { starting = null; off3 = true; console.warn("hrib-na-polici 3d", err); flat(T("no_3d")); }
+    }, 60);
+  }
+  const thinner3 = () => { const whole = build(); return thinner(whole); };
   function paint() {
     if (!sq.st.grid) return;
     wayBtn.classList.toggle("on", !!st.way);
@@ -121,6 +154,7 @@ export function make(M) {
       g.fillRect(X(c), y, f.cell * k + 0.7, Math.max(1.5, Y(r, 0) - y));
       if (r === f.rows - 1 || z - f.z[(r + 1) * f.cols + c] > f.cell * 4) { g.fillStyle = "#8f8878"; g.fillRect(X(c), y + 1.5, f.cell * k + 0.7, Y(r, 0) - y); }      // the wall in front, above the lip too
     }
+    show3(f);
     const all = cut(whole), bytes = 84 + 50 * (whole.mask ? 4 * whole.mask.reduce((a, b) => a + b, 0) : triangles(whole.cols, whole.rows)), n = made.houses, warn = (k, v) => note(T(k, v), "bad");
     clear(info).append(note(T("size_of", { w: mm(width()), d: mm(whole.depth), h: mm(whole.top), s: num(scale(), scale() < 10 ? 1 : 0) })),
       note(`${ground ? T("ground", { m: ground }) : ""} ${T("point", { m: num(sq.st.grid.step, sq.st.grid.step < 10 ? 2 : 0) })} ${T("file", { mb: num(bytes / 1e6, bytes < 1e7 ? 1 : 0) })}`.trim()));
@@ -196,8 +230,11 @@ export function make(M) {
     await sq.place([c.lat, c.lon]);
     if (had) M.say(T("outline_gone"));
   }
-  out.append(pic, info, outline, field(T("by"), by), wide, scaled, field(T("even"), even), note(T("even_note")), check(T("houses"), st.houses, (v) => { st.houses = v; paint(); }), set("times", { label: T("times"), min: 1, max: 4, step: 0.5, show: (v) => `${num(v, 1)} ×` }),
+  why.hidden = true;
+  if (!document.getElementById("hp-css")) document.head.append(Object.assign(document.createElement("link"), { id: "hp-css", rel: "stylesheet", href: "/ext/hrib-na-polici/map/hrib.css" }));
+  M.gone?.(() => flat(""));
+  out.append(stage, pic, why, hint, info, outline, field(T("by"), by), wide, scaled, field(T("even"), even), note(T("even_note")), check(T("houses"), st.houses, (v) => { st.houses = v; paint(); }), set("times", { label: T("times"), min: 1, max: 4, step: 0.5, show: (v) => `${num(v, 1)} ×` }),
     set("base", { label: T("base"), min: 2, max: 15, show: mm }), set("plate", { label: T("plate"), min: 100, max: 500, step: 10, show: mm }), row(name), field(T("way_from"), from), row(wayBtn, btn(T("save"), save, { primary: true }), saveParts));
   M.body.append(...sq.els, field(T("fine"), fine), out, note(T("note")), note(T("sources")));
-  return { open: () => M.ready(tracks()), area, cmd: { square, place: ({ at }) => { st.ring = null; return sq.place(at); }, size: ({ value }) => sq.setSize(+value) }, state: () => ({ ready: !!sq.st.grid, ...st }) };
+  return { close: () => { clearTimeout(later3); flat(""); }, open: () => { off3 = false; if (sq.st.grid) paint(); return M.ready(tracks()); }, area, cmd: { square, place: ({ at }) => { st.ring = null; return sq.place(at); }, size: ({ value }) => sq.setSize(+value) }, state: () => ({ ready: !!sq.st.grid, ...st }) };
 }

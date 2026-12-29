@@ -6,6 +6,8 @@
     "picking": "Klikni sredino kvadrata (Esc prekliče).",
     "size": "Stranica kvadrata",
     "look": "Predogled",
+    "look3": "3D-predogled izdelka, ki ga lahko vrtiš", "turn": "Model zavrtiš z miško ali prstom, s koleščkom ali dvema prstoma ga približaš.", "bigger": "⛶ Večji 3D-pogled", "smaller": "✕ Nazaj v okno", "home": "↺ Prvi pogled",
+    "no_3d": "Ta brskalnik ne pokaže 3D-pogleda (WebGL), zato je tu slika. Shranjevanje datoteke dela enako.", "lost_3d": "Grafična kartica je 3D-pogled ustavila, zato je tu slika. Shranjevanje datoteke dela enako. Za nov poskus okno zapri in odpri.",
     "what": "Gora ali dolina za 3D-tiskalnik",
     "mm": "Širina izdelka",
     "times": "Povečaj višine",

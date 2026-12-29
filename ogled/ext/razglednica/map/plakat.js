@@ -56,11 +56,12 @@ export const FAMILIES = {
   zlato: { srebro: ["#f2f5f8", "#b4bec8"], baker: ["#ffb088", "#cf7446"], rozato: ["#ffd0c4", "#d99a8b"], smaragd: ["#9ff0c8", "#3f9f74"] },
 };
 export const FACES = {
-  oswald: { name: "Oswald", file: "oswald.woff", weight: 500, k: 1.05, gap: 0.8 },
-  bebas: { name: "Bebas Neue", file: "bebas.woff", weight: 400, k: 1.25, gap: 0.6 },
-  bodoni: { name: "Bodoni Moda", file: "bodoni.woff", weight: 600, k: 1, gap: 0.7 },
-  grotesk: { name: "Space Grotesk", file: "grotesk.woff", weight: 500, k: 1, gap: 0.8 },
-  caveat: { name: "Caveat", file: "caveat.woff", weight: 700, k: 1.6, gap: 0.05, own: true },
+  // (woff files; ".bin" because a signed mod may not hold ".woff", library/extpack.py EXTS)
+  oswald: { name: "Oswald", file: "oswald.bin", weight: 500, k: 1.05, gap: 0.8 },
+  bebas: { name: "Bebas Neue", file: "bebas.bin", weight: 400, k: 1.25, gap: 0.6 },
+  bodoni: { name: "Bodoni Moda", file: "bodoni.bin", weight: 600, k: 1, gap: 0.7 },
+  grotesk: { name: "Space Grotesk", file: "grotesk.bin", weight: 500, k: 1, gap: 0.8 },
+  caveat: { name: "Caveat", file: "caveat.bin", weight: 700, k: 1.6, gap: 0.05, own: true },
 };
 export const ADDRESS = "notbot999.github.io/fapmap";
 export const MARKS = ["peak", "viewpoint", "church", "castle", "museum", "waterfall", "spring", "train_station"], CONTOURS = [0, -1, 5, 10, 20, 50, 100];

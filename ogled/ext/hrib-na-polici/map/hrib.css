@@ -1,0 +1,8 @@
+.hp-stage { position: relative; }
+.hp-stage[hidden] { display: none; }
+.hp-turn { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; cursor: grab; touch-action: pan-y; }
+.hp-turn:active { cursor: grabbing; }
+.hp-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.hp-full { position: fixed; inset: 0; box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0f1822; color: inherit; overflow: hidden; }
+.hp-full .hp-turn { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; touch-action: none; }
+.hp-full .hp-bar { position: absolute; left: 12px; top: 12px; margin: 0; }
