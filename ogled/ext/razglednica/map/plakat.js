@@ -10,12 +10,15 @@
 //        family: one of FAMILIES[style] | "" (the style's own), shade: -1 … 1 (the ground darker or lighter), paint: {any of OWN: colour} (changed by the person in any style)
 //        face: one of FACES | "" (the letters of the computer); made, brand, logo, link: the signature at the bottom left (»narejeno z«, FAP MAP, its sign, the address)
 //   FACES: {id: {name, file (web/pisave, OFL), weight, k (size), gap (x the spacing), own (small letters stay)}}; who draws loads the file first as the font family `rz-<id>`;   draw(..., {mark: the picture of the sign})
+//        contours: 0 none | -1 by itself | metres between them, hills: 0 … 2 (shaded relief), marks: [kinds of MARKS]      they need data.heights {h, count} (rows from the north-west, the middles of the cells) and data.marks {kind: [{e, n, name}]}
+//   stepOf(low, high) -> metres between the contours that suit such a relief;   MARKS: the kinds of points a poster can show, their ids are those of /api/map/poi/<id>
 //   swatches(look, kind) -> five colours that go with the look
 //   coloursOf(look) -> {...the colours that are painted, fixed: bool}      fixed: the words would not be read on that ground, so they are lighter or darker than chosen;   contrast(a, b) -> 1 … 21
 //   DROP: the words cover the bottom, so the square lies lower than the chosen place (gridtool.js drop)
 //   withDpi(png bytes, dpi) -> bytes that say how large the picture is on paper
 //   draw(g, {w, h}, {e, n, size (the square, m: as high as the picture)}, {roads, water, rails, houses, forest, lakes}, {title, line, place, foot, ...LOOK})
 //        roads [{pts, type}], water [{pts, k}], rails [{pts}], houses [{ring}] in D96; forest, lakes {px, on} of the square (atlas.js)
+import { contour } from "/shared/contour.js";
 export const SHAPES = { objava: { w: 1080, h: 1350 }, a4: { w: 2480, h: 3508 } };
 export const STYLES = {
   neon: { paper: "#0a0818", forest: "#120f2b", house: "#3b3080", lake: "#0d3550", water: "#1f7fa6", main: "#ff3f9a", mid: "#2ee6dc", small: "#2f7fb8", faint: "#243a6b", rail: "#b48cff", ink: "#f4f0ff", soft: "#8f86c4", glow: 1 },
@@ -60,10 +63,12 @@ export const FACES = {
   caveat: { name: "Caveat", file: "caveat.woff", weight: 700, k: 1.6, gap: 0.05, own: true },
 };
 export const ADDRESS = "notbot999.github.io/fapmap";
-const RANGE = { shade: [-1, 1], roads: [0.5, 3], houses: [0, 2], forest: [0, 2], glow: [0, 2], letters: [0.5, 1.6], gap: [0, 2] }, TICKS = ["water", "rails", "paths", "where", "second", "made", "brand", "logo", "link"];
-export const LOOK = { style: "neon", roads: 1.3, houses: 1, forest: 1, glow: 1, water: true, rails: true, paths: true, where: true, second: true, made: false, brand: true, logo: true, link: false, face: "", letters: 1, gap: 1, family: "", shade: 0, paint: {}, colours: COLOURS };
+export const MARKS = ["peak", "viewpoint", "church", "castle", "museum", "waterfall", "spring", "train_station"], CONTOURS = [0, -1, 5, 10, 20, 50, 100];
+export const stepOf = (low, high) => [2, 5, 10, 20, 50, 100].find((s) => (high - low) / s <= 22) || 200;
+const RANGE = { hills: [0, 2], shade: [-1, 1], roads: [0.5, 3], houses: [0, 2], forest: [0, 2], glow: [0, 2], letters: [0.5, 1.6], gap: [0, 2] }, TICKS = ["water", "rails", "paths", "where", "second", "made", "brand", "logo", "link"];
+export const LOOK = { style: "neon", roads: 1.3, houses: 1, forest: 1, glow: 1, water: true, rails: true, paths: true, where: true, second: true, made: false, brand: true, logo: true, link: false, contours: 0, hills: 0, marks: [], face: "", letters: 1, gap: 1, family: "", shade: 0, paint: {}, colours: COLOURS };
 export function cleanLook(v) {
-  const o = v && typeof v === "object" ? v : {}, out = { ...LOOK, paint: {}, style: o.style === "own" || Object.hasOwn(STYLES, o.style ?? "") ? o.style : LOOK.style, colours: { ...COLOURS } };
+  const o = v && typeof v === "object" ? v : {}, out = { ...LOOK, marks: MARKS.filter((k) => Array.isArray(o.marks) && o.marks.includes(k)), contours: CONTOURS.includes(o.contours) ? o.contours : 0, paint: {}, style: o.style === "own" || Object.hasOwn(STYLES, o.style ?? "") ? o.style : LOOK.style, colours: { ...COLOURS } };
   for (const [k, [a, b]] of Object.entries(RANGE)) if (typeof o[k] === "number" && Number.isFinite(o[k])) out[k] = Math.max(a, Math.min(b, o[k]));
   for (const k of TICKS) if (typeof o[k] === "boolean") out[k] = o[k];
   for (const k of OWN) for (const part of ["colours", "paint"]) if (/^#[0-9a-f]{6}$/i.test(o[part]?.[k])) out[part][k] = o[part][k].toLowerCase();
@@ -130,7 +135,49 @@ function cells(g, c, colour, x, y, side, make) {
   g.drawImage(k, x, y, side, side);
 }
 
-export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rails = [], houses = [], forest = null, lakes = null }, { style = "neon", title = "", line = "SLOVENIJA", place = "", foot = "© OpenStreetMap", mark = null, ...more } = {},
+// the light from the north-west, and the lines of equal height; every fifth is stronger
+function relief(g, { h: v, count }, look, C, { w, h, u, x, make }) {
+  if (look.hills) {
+    const c = make(count, count), p = c.getContext("2d"), im = p.createImageData(count, count), step = look.metres || 1;
+    for (let r = 0; r < count; r++) for (let q = 0; q < count; q++) {
+      const at = (a, b) => v[Math.max(0, Math.min(count - 1, a)) * count + Math.max(0, Math.min(count - 1, b))], s = Math.max(-1, Math.min(1, ((at(r, q + 1) - at(r, q - 1)) + (at(r + 1, q) - at(r - 1, q))) / (4 * step) * -1.1)), i = (r * count + q) * 4;
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = s < 0 ? 255 : 0; im.data[i + 3] = Math.min(255, Math.abs(s) * 120 * look.hills);
+    }
+    p.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(c, x, 0, h, h);
+  }
+  if (!look.contours) return;
+  const low = v.reduce((a, b) => Math.min(a, b), Infinity), high = v.reduce((a, b) => Math.max(a, b), -Infinity), step = look.contours > 0 ? look.contours : stepOf(low, high), k = h / count;
+  g.strokeStyle = mix(C.paper, C.ink, 0.34);
+  for (let z = Math.ceil(low / step) * step, i = 0; z < high && i < 400; z += step, i++) {
+    g.lineWidth = (Math.round(z / step) % 5 ? 0.9 : 2) * u; g.beginPath();
+    for (const line of contour(v, count, z + 1e-4)) line.forEach(([a, b], j) => (j ? g.lineTo : g.moveTo).call(g, x + a * k, b * k));
+    g.stroke();
+  }
+}
+// signs of our own with a name; a sign or a name that would lie on another one is left out, peaks and castles go first
+function points(g, list, C, { w, h, u }) {
+  const taken = [], free = (b) => !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), s = 11 * u;
+  g.textAlign = "center"; g.lineJoin = "round"; g.font = `600 ${17 * u}px ${FONT}`;
+  for (const p of list.sort((a, b) => MARKS.indexOf(a.k) - MARKS.indexOf(b.k) || (b.up || 0) - (a.up || 0))) {
+    const { x, y } = p, box = [x - s * 1.3, y - s * 1.3, x + s * 1.3, y + s * 1.3];
+    if (x < 30 * u || x > w - 30 * u || y < 30 * u || y > h - 370 * u || !free(box)) continue;
+    taken.push(box);
+    g.beginPath();
+    if (p.k === "peak") { g.moveTo(x, y - s); g.lineTo(x + s, y + s * 0.8); g.lineTo(x - s, y + s * 0.8); }
+    else if (p.k === "church") for (const [a, b, c, d] of [[-0.22, -1, 0.44, 2], [-0.75, -0.5, 1.5, 0.44]]) g.rect(x + a * s, y + b * s, c * s, d * s);
+    else if (p.k === "castle") for (const [a, b, c, d] of [[-0.9, -0.3, 1.8, 1.2], [-0.9, -0.9, 0.45, 0.7], [-0.22, -0.9, 0.45, 0.7], [0.45, -0.9, 0.45, 0.7]]) g.rect(x + a * s, y + b * s, c * s, d * s);
+    else if (p.k === "spring" || p.k === "waterfall") { g.moveTo(x, y - s); g.quadraticCurveTo(x + s * 1.2, y + s * 0.5, x, y + s); g.quadraticCurveTo(x - s * 1.2, y + s * 0.5, x, y - s); }
+    else if (p.k === "museum" || p.k === "train_station") g.rect(x - s * 0.8, y - s * 0.8, s * 1.6, s * 1.6);
+    else g.arc(x, y, s * 0.8, 0, 7);
+    g.closePath(); g.strokeStyle = C.paper; g.lineWidth = 5 * u; g.stroke(); g.fillStyle = C.ink; g.fill();
+    if (p.k === "viewpoint" || p.k === "train_station") { g.beginPath(); g.arc(x, y, s * 0.36, 0, 7); g.fillStyle = C.paper; g.fill(); }
+    const text = String(p.name || "").slice(0, 28), wide = g.measureText(text).width / 2, top = y + s * 1.31, under = [x - wide, top, x + wide, top + 21 * u];
+    if (!text || under[0] < 8 * u || under[2] > w - 8 * u || !free(under)) continue;
+    taken.push(under);
+    g.strokeText(text, x, top + 16 * u); g.fillStyle = C.ink; g.fillText(text, x, top + 16 * u);
+  }
+}
+export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rails = [], houses = [], forest = null, lakes = null, heights = null, marks = {} }, { style = "neon", title = "", line = "SLOVENIJA", place = "", foot = "© OpenStreetMap", mark = null, ...more } = {},
   make = (a, b) => Object.assign(document.createElement("canvas"), { width: a, height: b })) {
   const look = cleanLook({ ...LOOK, roads: 1, ...more, style }), C = coloursOf(look), u = w / 1080, k = h / size, x0 = w / 2 - e * k, y0 = h / 2 + n * k, fat = u * Math.sqrt(7500 / size), bold = fat * look.roads, way = (pts) => { g.moveTo(x0 + pts[0][0] * k, y0 - pts[0][1] * k); for (let i = 1; i < pts.length; i++) g.lineTo(x0 + pts[i][0] * k, y0 - pts[i][1] * k); };
   const lines = (list, colour, width) => { if (!list.length) return; g.beginPath(); for (const x of list) way(x.pts); g.strokeStyle = colour; g.lineWidth = width; g.stroke(); };
@@ -139,6 +186,7 @@ export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rail
   cells(g, forest, C.forest, w / 2 - h / 2, 0, h, make);
   if (look.water) cells(g, lakes, C.lake, w / 2 - h / 2, 0, h, make);
   g.lineCap = g.lineJoin = "round";
+  if (heights) relief(g, heights, { ...look, metres: size / heights.count }, C, { w, h, u, x: w / 2 - h / 2, make });
   if (look.water) for (const x of water) lines([x], C.water, Math.max(0.9 * fat, Math.min(9 * fat, (x.k || 0.4) * 2.5 * k)));
   g.beginPath(); for (const x of houses) if (x.ring.length > 2) { way(x.ring); g.closePath(); }
   g.fillStyle = C.house; g.fill();
@@ -154,6 +202,7 @@ export function draw(g, { w, h }, { e, n, size }, { roads = [], water = [], rail
   if (look.rails) { lines(rails, C.rail, 2.4 * fat); g.setLineDash([5 * fat, 6 * fat]); g.lineCap = "butt"; lines(rails, C.paper, 1.1 * fat); g.setLineDash([]); g.lineCap = "round"; }
   for (const { group, t, list } of order) lines(list, C[group], t * bold);
   if (C.white && C.glow) { g.globalAlpha = 0.75; for (const { group, t, list } of order) if (group === "main" || group === "mid") lines(list, "#ffffff", t * 0.28 * bold); g.globalAlpha = 1; }
+  points(g, look.marks.flatMap((kind) => (marks[kind] || []).map((p) => ({ ...p, k: kind, x: x0 + p.e * k, y: y0 - p.n * k }))), C, { w, h, u });
   // the picture goes over into the paper, where the words stand
   const rgb = [1, 3, 5].map((i) => parseInt(C.paper.slice(i, i + 2), 16)).join(","), fade = (a, b, from, to) => { const f = g.createLinearGradient(0, a, 0, b); f.addColorStop(0, `rgba(${rgb},${from})`); f.addColorStop(1, `rgba(${rgb},${to})`); g.fillStyle = f; g.fillRect(0, Math.min(a, b), w, Math.abs(b - a) + 1); };
   const foot0 = h - 330 * u;

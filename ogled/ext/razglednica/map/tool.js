@@ -2,9 +2,11 @@
 import { btn, row, note, choice, check, slider, field, num, saveFile, keeper, clear, h } from "/shared/modkit.js";
 import { squareTool } from "/shared/gridtool.js";
 import { wgs84ToD96 } from "/shared/coords.js";
-import { draw, coords, withDpi, cleanLook, coloursOf, randomLook, swatches, SHAPES, DROP, LOOK, OWN, FAMILIES, FACES } from "./plakat.js";
+import { draw, coords, withDpi, cleanLook, coloursOf, randomLook, swatches, SHAPES, DROP, LOOK, OWN, FAMILIES, FACES, MARKS, CONTOURS } from "./plakat.js";
 import { load } from "./podatki.js";
 import { ask, MOST } from "./osm.js";
+import { readGrid } from "/shared/grid.js";
+import { poi, named as withName } from "/shared/poi.js";
 
 const WIDE = 720, BIG = 1280, MINE = 30, TOWNS = 3;                                  // px, how wide the look is drawn; how many own styles are kept; kinds of kraji.json up to a hamlet
 let places = null;
@@ -52,7 +54,7 @@ export function make(M) {
     look.face && bring(look.face, async () => { const f = new FontFace(`rz-${look.face}`, await (await fetch(new URL(`../pisave/${FACES[look.face].file}`, import.meta.url))).arrayBuffer(), { weight: String(FACES[look.face].weight) }); document.fonts.add(await f.load()); return true; }),
     look.logo && bring("logo", async () => { const i = new Image(); i.src = new URL("../logotip.webp", import.meta.url).href; await i.decode(); mark = i; return true; }),
   ]);
-  const say = () => ({ mark, ...st.look, title: st.title.trim(), line: st.line.trim(), place: coords(...sq.st.at), foot: "© OpenStreetMap" });
+  const say = () => ({ mark, ...st.look, title: st.title.trim(), line: st.line.trim(), place: coords(...sq.st.at), foot: st.look.contours || st.look.hills ? "© OpenStreetMap, višine © GURS" : "© OpenStreetMap" });
   function paint() {
     finished.hidden = true;                                    // the finished picture below is of an older look
     if (!data) return;
@@ -65,7 +67,7 @@ export function make(M) {
   async function save() {
     if (!data) return;
     const shape = st.shape, sort = st.look.style, { w, h: hh } = SHAPES[shape], c = Object.assign(document.createElement("canvas"), { width: w, height: hh }), what = say(), of = data, at = { ...sq.st };
-    tell(T("making")); const came = await ready4(what); what.mark = mark; await new Promise((r) => setTimeout(r, 30));
+    tell(T("making")); const came = await ready4(what); await more1(); what.mark = mark; await new Promise((r) => setTimeout(r, 30));
     draw(c.getContext("2d"), { w, h: hh }, at, of, what);
     const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
     if (!blob) { tell(t("atelje.failed"), true); return; }
@@ -85,6 +87,27 @@ export function make(M) {
   }
   const ready = h("img", { class: "mk-pic", id: "rz-ready" }), share = btn(T("share"), () => {}, { primary: true, id: "rz-share" }), get = btn(T("download"), () => {}, { id: "rz-get" });
   const finished = h("div", { id: "rz-finished", hidden: true }, note(T("press")), ready, row(share, get));
+  // the same square for a 3D printer: the mod »Hrib na polici« makes it, when it is there and switched on
+  // on paper: always the shape of A4, upright, on one page, whatever the printer was set to before
+  const paper = async () => {
+    if (!data) return;
+    const { w, h: hh } = SHAPES.a4, c = Object.assign(document.createElement("canvas"), { width: w, height: hh }), what = say(), of = data, at = { ...sq.st };
+    tell(T("making")); await ready4(what); await more1(); what.mark = mark;
+    draw(c.getContext("2d"), { w, h: hh }, at, of, what);
+    const url = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok, "image/png"))), f = h("iframe", { style: "position:fixed;right:0;bottom:0;width:0;height:0;border:0", id: "rz-paper-page", title: T("paper") });
+    document.getElementById("rz-paper-page")?.remove(); document.body.append(f);
+    const d = f.contentDocument, css = d.createElement("style"), i = d.createElement("img");
+    css.textContent = "@page{size:A4 portrait;margin:8mm}html,body{margin:0;padding:0}img{display:block;margin:0 auto;height:270mm;width:auto;max-width:100%;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}";
+    d.head.append(css); d.title = what.title || "FAP MAP"; i.src = url; d.body.append(i); await i.decode();
+    f.contentWindow.onafterprint = () => { URL.revokeObjectURL(url); };
+    tell(T("paper_tip")); f.contentWindow.focus(); f.contentWindow.print();
+  };
+  const print = () => {
+    let there = false;
+    const tell3d = (cmd, args) => dispatchEvent(new CustomEvent("fapmap:mod-command", { detail: { id: "hrib-na-polici", cmd, args } })), { e, n, size: side } = sq.st;
+    size(false); tell3d("open"); tell3d("square", { e, n, size: side, title: st.title.trim(), done: () => { there = true; } });
+    if (!there) tell(T("print_off"), true);
+  };
   const again = btn(T("again"), read);
   // ---- what the person sets: only the picture is painted again, nothing is read
   // the whole look as one hidden choice of the window: ↶, 🗑 and ↺ of the frame (modkit.js) bring back the colours and 🎲 too, which are no choices of their own
@@ -92,7 +115,19 @@ export function make(M) {
     if (whole.value === JSON.stringify(st.look)) return;
     try { put(JSON.parse(whole.value), style.value.startsWith("moj:") ? style.value : null, false); } catch { /* it stays as it is */ }
   } });
-  const later = () => { whole.value = JSON.stringify(st.look); cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); const look = st.look; ready4(look).then(() => { if (look !== st.look) return; cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); }); };
+  // heights and points are read only when the look asks for them; one reading for a square, a kind of points once
+  const more1 = async () => {
+    const of = data, { e, n, size } = sq.st, L = st.look, jobs = [];
+    if (!of) return;
+    if ((L.contours || L.hills) && !of.heights) jobs.push((of.asked ||= readGrid(M.host.api, { e, n, size, count: 180 })).then((g) => { of.heights = g; }));
+    for (const k of L.marks) if (!of.marks?.[k]) jobs.push(poi(k).then((all) => { const own = new Set(withName(all)); (of.marks ||= {})[k] = all.filter((p) => Math.abs(p[0] - e) < size / 2 && Math.abs(p[1] - n) < size / 2).map((p) => ({ e: p[0], n: p[1], name: own.has(p) ? p[2] : "" })); }));
+    if (!jobs.length) return;
+    tell(T("reading_more"));
+    const got = await Promise.allSettled(jobs), bad = got.some((x) => x.status === "rejected");
+    if (bad) { of.asked = null; console.warn("razglednica", got.find((x) => x.reason)?.reason); }
+    if (of === data) { tell(bad ? T("part_lost") : "", bad); cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); }
+  };
+  const later = () => { more1(); whole.value = JSON.stringify(st.look); cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); const look = st.look; ready4(look).then(() => { if (look !== st.look) return; cancelAnimationFrame(tick); tick = requestAnimationFrame(paint); }); };
   const kept = keeper(M.host.api, "razglednica", "slogi");
   let tick = 0, mine = [];
   const style = choice([], "", (v) => { const own = mine.find((x) => `moj:${x.name}` === v); if (own) put(own.look, v); else { st.look = cleanLook({ ...st.look, style: v, family: "", paint: {} }); show(); later(); } }, T("style"));
@@ -103,9 +138,11 @@ export function make(M) {
     style.value = now; if (style.selectedIndex < 0) style.value = st.look.style;
   }
   const pc = (v) => `${num(v * 100)} %`, bar = (k, min, max) => slider({ label: T(k), min, max, step: 0.1, value: st.look[k], show: pc, oninput: (v) => { st.look = { ...st.look, [k]: v }; later(); } });
-  const bars = { shade: slider({ label: T("shade"), min: -1, max: 1, step: 0.1, value: 0, show: (v) => (v ? T(v < 0 ? "darker" : "lighter", { p: num(Math.abs(v) * 100) }) : T("as_is")), oninput: (v) => { st.look = { ...st.look, shade: v }; if (!pots.hidden) paintPots(); later(); } }), roads: bar("roads", 0.5, 3), houses: bar("houses", 0, 2), forest: bar("forest", 0, 2), glow: bar("glow", 0, 2), letters: bar("letters", 0.5, 1.6), gap: bar("gap", 0, 2) };
+  const bars = { hills: bar("hills", 0, 2), shade: slider({ label: T("shade"), min: -1, max: 1, step: 0.1, value: 0, show: (v) => (v ? T(v < 0 ? "darker" : "lighter", { p: num(Math.abs(v) * 100) }) : T("as_is")), oninput: (v) => { st.look = { ...st.look, shade: v }; if (!pots.hidden) paintPots(); later(); } }), roads: bar("roads", 0.5, 3), houses: bar("houses", 0, 2), forest: bar("forest", 0, 2), glow: bar("glow", 0, 2), letters: bar("letters", 0.5, 1.6), gap: bar("gap", 0, 2) };
   const tickOf = (k) => check(T(`with_${k}`), st.look[k], (v) => { st.look = { ...st.look, [k]: v }; later(); }), ticks = { water: tickOf("water"), rails: tickOf("rails"), paths: tickOf("paths"), where: tickOf("where"), second: tickOf("second") }, signs = { made: tickOf("made"), logo: tickOf("logo"), brand: tickOf("brand"), link: tickOf("link") };
   const face = choice([["", T("face_own")], ...Object.entries(FACES).map(([k, f]) => [k, f.name])], "", (v) => { st.look = { ...st.look, face: v }; later(); }, T("face"));
+  const lines = choice(CONTOURS.map((v) => [v, v > 0 ? `${v} m` : T(v ? "contours_auto" : "contours_no")]), 0, (v) => { st.look = { ...st.look, contours: Number(v) }; later(); }, T("contours"));
+  const marks = Object.fromEntries(MARKS.map((k) => [k, check(T(`m_${k}`), false, (v) => { st.look = { ...st.look, marks: MARKS.filter((x) => (x === k ? v : st.look.marks.includes(x))) }; later(); })]));
   const sizes = h("div", { class: "rz-sizes", role: "group", "aria-label": T("letters") }, [["S", 0.7], ["M", 1], ["L", 1.3], ["XL", 1.6]].map(([s, v]) => h("button", { type: "button", class: "rz-size", dataset: { v }, onclick: () => { st.look = { ...st.look, letters: v }; show(); later(); told(); } }, s)));
   const colours = Object.fromEntries(OWN.map((k) => [k, h("input", { type: "color", id: `rz-${k}`, "aria-label": T(`c_${k}`), oninput: (ev) => { st.look = { ...st.look, style: "own", colours: { ...st.look.colours, [k]: ev.target.value } }; if (style.value !== "own" && !style.value.startsWith("moj:")) style.value = "own"; later(); }, onchange: () => told() })]));
   const family = choice([], "", (v) => { st.look = { ...st.look, family: v, paint: {} }; show(); later(); }, T("family")), famRow = field(T("family"), family);
@@ -123,6 +160,7 @@ export function make(M) {
     const list = Object.keys(FAMILIES[st.look.style] || {});
     clear(family).append(h("option", { value: "" }, T("f_first")), ...list.map((x) => h("option", { value: x }, NAMES[x]))); family.value = st.look.family; famRow.hidden = !list.length;
     own.hidden = st.look.style !== "own"; pots.hidden = !own.hidden; if (!pots.hidden) paintPots();
+    lines.value = String(st.look.contours); for (const k of MARKS) marks[k].input.checked = st.look.marks.includes(k);
     face.value = st.look.face; for (const b of sizes.children) b.setAttribute("aria-pressed", String(Number(b.dataset.v) === st.look.letters));
     drop.hidden = !style.value.startsWith("moj:");
   }
@@ -147,8 +185,8 @@ export function make(M) {
     name.value = "";
   }
   const drop = btn(T("drop"), () => { const n = style.value.slice(4); if (style.value.startsWith("moj:")) change((l) => l.filter((x) => x.name !== n), T("dropped", { n }), st.look.style); }, { id: "rz-drop" });
-  const more = h("details", { class: "rz-more", id: "rz-more" }, h("summary", {}, T("adjust")), famRow, pots, own, fixed, field(T("face"), face), sizes, Object.values(bars).map((b) => b.el), h("div", { class: "rz-ticks" }, Object.values(ticks)), h("div", { class: "rz-sub" }, T("signature")), h("div", { class: "rz-ticks", id: "rz-signs" }, Object.values(signs)),
-    row(btn(T("random"), () => put({ ...randomLook(), ...Object.fromEntries(["face", ...Object.keys(signs)].map((k) => [k, st.look[k]])) }), { id: "rz-random" }), btn(T("reset"), () => put(LOOK), { id: "rz-reset" })), row(name, btn(T("keep"), keepIt, { id: "rz-keep" }), drop), whole);
+  const more = h("details", { class: "rz-more", id: "rz-more" }, h("summary", {}, T("adjust")), famRow, pots, own, fixed, field(T("face"), face), sizes, field(T("contours"), lines), Object.values(bars).map((b) => b.el), h("div", { class: "rz-ticks" }, Object.values(ticks)), h("div", { class: "rz-sub" }, T("marks")), h("div", { class: "rz-ticks", id: "rz-marks" }, Object.values(marks)), h("div", { class: "rz-sub" }, T("signature")), h("div", { class: "rz-ticks", id: "rz-signs" }, Object.values(signs)),
+    row(btn(T("random"), () => put({ ...randomLook(), ...Object.fromEntries(["face", "contours", "hills", "marks", ...Object.keys(signs)].map((k) => [k, st.look[k]])) }), { id: "rz-random" }), btn(T("reset"), () => put(LOOK), { id: "rz-reset" })), row(name, btn(T("keep"), keepIt, { id: "rz-keep" }), drop), whole);
   fill(); show();
   M.ready(kept.load().then((d) => { mine = read1(d); fill(); show(); }));
   const shape = choice([["objava", T("objava")], ["a4", T("a4")]], st.shape, (v) => { st.shape = v; paint(); }, T("shape"));
@@ -162,7 +200,7 @@ export function make(M) {
   }
   pic.addEventListener("click", () => size(!big));
   addEventListener("keydown", (e) => { if (big && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); size(false); } }, { capture: true, signal: M.host.signal });
-  out.append(h("div", { class: "rz-top" }, pic), h("div", { class: "rz-side" }, row(grow), said, late, row(again), field(T("style"), style), field(T("title_is"), title), field(T("line_is"), line), field(T("shape"), shape), more, row(btn(T("save"), save, { primary: true, id: "rz-save" })), finished));
+  out.append(h("div", { class: "rz-top" }, pic), h("div", { class: "rz-side" }, row(grow), said, late, row(again), field(T("style"), style), field(T("title_is"), title), field(T("line_is"), line), field(T("shape"), shape), more, row(btn(T("save"), save, { primary: true, id: "rz-save" }), ...(finger ? [] : [btn(T("paper"), paper, { id: "rz-paper-print" })]), btn(T("print"), print, { id: "rz-print" })), finished));
   M.body.append(...sq.els, note(T("frame")), out, note(T("sources")));
   viewer.then((web) => { if (web) for (const o of M.body.querySelectorAll("option")) if (Number(o.value) > MOST) o.remove(); });      // asked of a public server: not more than that
   return { close: () => { job++; size(false); }, open: () => { if (sq.st.grid && !data) read(); }, cmd: { place: ({ at }) => sq.place(at), size: ({ value }) => sq.setSize(+value), style: ({ value }) => put({ ...st.look, style: value }) }, state: () => ({ ready: !!data, ...st }) };
