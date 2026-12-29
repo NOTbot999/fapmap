@@ -253,7 +253,7 @@ export function taken(list, got) {
   for (const d of got) {
     const i = at.get(d.id), old = out[i];
     if (i === undefined) { if (out.length < LIMIT.drawings) { at.set(d.id, out.length); out.push(d); added++; } continue; }
-    if (old.own) continue;
+    if (old.own || old.from === "receiver") continue;          // (what was handed over and confirmed is not added to by a file)
     const size = (x) => Object.keys(x.things).length, before = d.day < old.day || (d.day === old.day && size(d) < size(old)), things = before ? { ...d.things, ...old.things } : { ...old.things, ...d.things };
     if (JSON.stringify(things) === JSON.stringify(old.things) || Object.values(things).flat().reduce((n, q) => n + q.length / 2, 0) > LIMIT.points) continue;
     out[i] = { ...old, day: d.day > old.day ? d.day : old.day, help: old.help || d.help, things }; grown++;

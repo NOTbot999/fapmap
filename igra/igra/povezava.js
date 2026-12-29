@@ -8,7 +8,7 @@
 //
 // The code: base64url of bytes. 16 bits: check of the rest | 4 version | 48 id | turn + 1 | number of things | things: 24 bits of the key's hash, 3 the step of its net (STEPS), number of strokes |
 // strokes: number of points, the first point on the net, then (more than one point) 4 bits k and the differences, each a Rice code with k. Numbers are Elias gamma codes. No text is in it.
-import { LIMIT, kindOf, pairs, thin } from "../map/model.js?v=4b88b9fce5";
+import { LIMIT, kindOf, pairs, thin } from "../map/model.js?v=51cf81296b";
 
 // The longest link, address and all. Messenger takes 2000 characters in a message, a long SMS is ten parts of 153 (1530): documentation of Meta and Twilio, read on 27 Dec 2026. The code has only
 // letters, digits, - and _, so an SMS stays in the small alphabet

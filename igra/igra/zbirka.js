@@ -1,4 +1,4 @@
-// The game »Nariši Slovenijo«: the drawings that came by links (povezava.js), kept in this browser. This is the only file of the game that keeps anything, and it writes only when the player who got a
+// The game »Nariši Slovenijo«: the drawings that came by links (povezava.js), kept in this browser. Besides it only moje.js (the own finished games) and oddaja.js (the tokens) keep anything; this one writes only when the player who got a
 // drawing presses a button for it (add, remove, clear). What is kept are the codes of the links, so what comes back out of the browser goes through the same check as a link from a stranger.
 //
 // Contract:
@@ -7,9 +7,9 @@
 //   all() -> [{id, day, things}]      the same drawing sent again later (the same id) is one drawing: what is newer in it takes the place of what is older
 //   has(drawing) -> bool: nothing in it would be new.   knows(drawing) -> "": not yet | "newer": this one is newer than what is there | "older".   add(code, day) -> "ok" | "had" | "full" | "bad" | "shut" (the browser does not let anything be kept);   remove(id), clear() -> bool
 //   file(drawings) -> the text of the file that the mod in the app reads (📥 Uvozi risbe, map/tool.js)
-import { refs } from "./runde.js?v=4b88b9fce5";
-import { LIMIT, checked } from "../map/model.js?v=4b88b9fce5";
-import { read } from "./povezava.js?v=4b88b9fce5";
+import { refs } from "./runde.js?v=51cf81296b";
+import { LIMIT, checked } from "../map/model.js?v=51cf81296b";
+import { read } from "./povezava.js?v=51cf81296b";
 const PLACE = "fapmap.narisi.prejete", MOST = 4 * LIMIT.drawings;
 
 export function createZbirka(keys, box = () => localStorage) {

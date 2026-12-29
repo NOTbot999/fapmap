@@ -9,14 +9,15 @@
 //   G.state() -> what is on the screen (never an answer);   G.look() (the address of the page has another drawing);   G.drop()
 // The answer of a round is read from the data only when the round is over (P.truth in runde.js). A game is {v, game, data, seed, level, points, rounds: [{task, key, strokes, tips, ms, hit,
 // cover, mark, off, points}]}: enough for a server to count it again (recount in runde.js), docs/NACRT_LESTVICA.md.
-import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=4b88b9fce5";
-import { joined, kindOf, length, pairs, together } from "../map/model.js?v=4b88b9fce5";
-import { FIXED, refs, LEVELS, ROUNDS, TIPS, aids, around, base, geometry, open, plan, small, tells, tipCost, worth } from "./runde.js?v=4b88b9fce5";
-import { KARTE, RIM, createKarte } from "./karte.js?v=4b88b9fce5";
-import { LICENCES, T } from "./besede.js?v=4b88b9fce5";
-import { LONGEST, newId, written } from "./povezava.js?v=4b88b9fce5";
-import { createZbirka, file } from "./zbirka.js?v=4b88b9fce5";
-import { createOddaja, dayOf } from "./oddaja.js?v=4b88b9fce5";
+import { FRAME, createPaper, h, styleOf } from "../map/paper.js?v=51cf81296b";
+import { joined, kindOf, length, pairs, together } from "../map/model.js?v=51cf81296b";
+import { FIXED, refs, LEVELS, ROUNDS, TIPS, aids, around, base, geometry, open, plan, small, tells, tipCost, worth } from "./runde.js?v=51cf81296b";
+import { KARTE, RIM, createKarte } from "./karte.js?v=51cf81296b";
+import { LICENCES, T } from "./besede.js?v=51cf81296b";
+import { LONGEST, newId, written } from "./povezava.js?v=51cf81296b";
+import { createZbirka, file } from "./zbirka.js?v=51cf81296b";
+import { createOddaja, dayOf } from "./oddaja.js?v=51cf81296b";
+import { createMoje } from "./moje.js?v=51cf81296b";
 
 const GAME = "1.4", STROKES = 60, KINDS = ["meja", "reka", "gore", "mesto"], CHART = { gore: "relief", vrh: "relief" }, TRUE = "#ffd60a", INK = "#14231d", PEN = { jezero: "reka", breg: "reka", vrh: "gore" }, pen = (key) => { const k = key.split(":")[0]; return PEN[k] || k; };
 const newSeed = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join("");
@@ -99,7 +100,7 @@ export async function mount(root, { data, close = null, both = false, wgs = null
     const fresh = button(T(old ? "start_new" : "start"), () => { if (old && sure !== "new") { sure = "new"; fresh.textContent = T("sure_new"); return; } begin(fresh); }, old ? "quiet" : "main");
     page.replaceChildren(h("div", { class: "ns-hero" }, h("div", { class: "ns-hello" }, h("h1", {}, T("title")), h("p", { class: "ns-lead" }, T("lead", { n: ROUNDS })),
       old ? h("p", {}, T("go_on_say", { n: old.rounds.length + 1, m: ROUNDS, p: num(old.points) })) : null, old ? h("div", { class: "ns-row" }, button(T("go_on"), () => round(), "main")) : null,
-      pick, h("div", { class: "ns-row" }, fresh), layer.length ? h("p", {}, T("layer_say", { n: layer.length })) : null, layer.length ? h("div", { class: "ns-row" }, ...saves(() => picture(h("canvas"), 1300, null, layer, true))) : null, done && hands.get(done)?.how !== "ok" ? handing(done) : null, given, zbirka?.all().length ? h("div", { class: "ns-row" }, button(T("joint"), () => joint(), "quiet")) : null), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=4b88b9fce5", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
+      pick, h("div", { class: "ns-row" }, fresh), layer.length ? h("p", {}, T("layer_say", { n: layer.length })) : null, layer.length ? h("div", { class: "ns-row" }, ...saves(() => picture(h("canvas"), 1300, null, layer, true))) : null, done && hands.get(done)?.how !== "ok" ? handing(done) : null, mineAll(), given, zbirka?.all().length ? h("div", { class: "ns-row" }, button(T("joint"), () => joint(), "quiet")) : null), legend()), h("p", { class: "ns-data" }, T("data_say"), " ", h("a", { href: new URL("podatki-odprti.json?v=51cf81296b", new URL(data, location.href)).href, target: "_blank", rel: "noopener" }, T("data_open")), h("br"), T("licences"), ...Object.entries(LICENCES).flatMap(([name, href]) => [" ", h("a", { href, target: "_blank", rel: "noopener" }, name)])));
     page.scrollTop = 0;
   }
 
@@ -297,12 +298,26 @@ export async function mount(root, { data, close = null, both = false, wgs = null
     fill(); repaint = redraw; redraw();
     return { out: () => picture(h("canvas"), 1300, under === "list" ? null : under, things, true), parts: [h("h1", {}, name), pic, choose, who] };
   }
+  // a finished game stays in this browser, for the layer »Moje risbe« of Online map (moje.js); looked at again it is still one drawing
+  const moje = createMoje(), ids = new WeakMap();
+  function kept(game) {
+    // kept once: one that the player has deleted since, here or on the map, does not come back when the page of the end is seen again
+    const again = ids.has(game); if (!again) ids.set(game, newId());
+    const id = ids.get(game), how = !again ? moje.add({ id, day: dayOf(Date.now()), rounds: game.rounds }) : moje.all().some((x) => x.id === id) ? "ok" : "none", say = h("span", {}, T(`mine_${how}`));
+    if (how === "none") return null;
+    const p = h("p", { class: "ns-off", role: "status" }, say); if (how === "ok") p.append(" ", twice(T("mine_drop"), T("drop_sure"), () => { const gone = moje.remove(id); p.replaceChildren(T(gone ? "mine_dropped" : "shut")); }));
+    return p;
+  }
+  function mineAll() {
+    const n = moje.all().length; if (!n) return null;
+    const p = h("p", { class: "ns-off", role: "status" }, T("mine_n", { n }), " ", twice(T("mine_clear"), T("clear_sure"), () => { p.replaceChildren(T(moje.clear() ? "mine_dropped" : "shut")); })); return p;
+  }
   function end() {
     phase = ""; done = G; show("end"); head();
     const by = new Map(), most = ROUNDS * 100 * LEVELS[G.level].times, { out, parts } = board(T("end"), layer);
     for (const x of G.rounds) by.set(pen(x.key), [...(by.get(pen(x.key)) || []), x.mark]);
     page.replaceChildren(h("div", { class: "ns-end" }, h("div", {}, ...parts),
-      h("div", {}, h("p", { class: "ns-sum" }, h("b", {}, num(G.points)), " ", T("end_say", { m: num(most) })), h("p", {}, T("layer_say", { n: layer.length })), h("div", { class: "ns-row" }, button(T("again"), () => home(), "main"), ...(layer.length ? saves(out) : [])), handing(G),
+      h("div", {}, h("p", { class: "ns-sum" }, h("b", {}, num(G.points)), " ", T("end_say", { m: num(most) })), h("p", {}, T("layer_say", { n: layer.length })), h("div", { class: "ns-row" }, button(T("again"), () => home(), "main"), ...(layer.length ? saves(out) : [])), kept(G), handing(G),
         h("h2", {}, T("by_kind")), h("div", { class: "ns-kinds" }, ...KINDS.filter((k) => by.has(k)).map((k) => { const v = Math.round(by.get(k).reduce((s, x) => s + x, 0) / by.get(k).length); return h("div", { class: "ns-bar", "data-pen": k }, h("span", {}, T(`l_${k}`)), h("i", { style: `--m:${v}%` }), h("b", {}, `${v} %`)); })))));
     page.scrollTop = 0; page.querySelector(".main").focus({ preventScroll: true });
   }
