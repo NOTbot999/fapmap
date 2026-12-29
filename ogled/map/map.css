@@ -186,3 +186,15 @@
 .m-panel:not(.fw-placed):has(> .m-docks > .m-dock.wide.open) { width: min(720px, calc(100vw - 90px)) !important; }
 .m-dock > .m-panel { width: auto !important; max-width: none; max-height: none; overflow: visible; padding: 4px 9px 9px; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
 .m-dock > .m-panel > h3 { display: none; }
+/* »Način za pot« (roadmode.js): nearly black, large numbers; nothing but the buttons takes a touch */
+.road { position: fixed; inset: 0; z-index: 6000; box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); background: #030405; color: #c9d1d9; display: flex; flex-direction: column; gap: 12px; touch-action: none; user-select: none; overflow: hidden; }
+.road-say { min-height: 3.2em; font-size: 15px; color: #8b98a5; }
+.road-say.bad { color: #fca5a5; font-weight: 700; } #m-tracks-stay { display: block; margin: 4px 0 8px; }
+.road-ns { flex: 1; min-height: 0; display: grid; align-content: space-evenly; gap: 6px; }
+.road-n span { font-size: 14px; color: #7d8a97; }
+.road-n b { font-size: clamp(38px, min(17vw, 10.5dvh), 96px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.road-n small { font-size: 20px; color: #8b98a5; }
+.road-acts { display: grid; gap: 10px; } .road-acts p { margin: 0; font-size: 18px; text-align: center; }
+.road-b { min-height: 52px; border-radius: 14px; border: 1px solid #2b333b; background: #0b0e11; color: #c9d1d9; font: inherit; font-size: 17px; touch-action: manipulation; }
+.road-b.main { min-height: 72px; background: #16202a; font-size: 20px; font-weight: 700; } .road-b.bad { border-color: #7f1d1d; color: #fca5a5; }
+@media (orientation: landscape) and (max-height: 520px) { .road-ns { grid-template-columns: 1fr 1fr; } .road-n b { font-size: 12vh; } .road-acts { grid-template-columns: 1fr 1fr; } .road-acts p { grid-column: 1 / -1; } }

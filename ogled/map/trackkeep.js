@@ -4,8 +4,11 @@
 // written again, and it is small enough (< 64 kB) for what the browser still sends after the page is gone.
 //
 // Contract: recordingStore({api, locks}) ->
-//   keeper(id, pts, onError(e)) -> {changed(), flush(), remove()}   pts: the live array of the recording, points are only added
+//   keeper(id, pts, onError(e)) -> {changed(), flush(), remove(), ok()}   pts: the live array of the recording, points are only added
 //                               onError once per row of failures (it is tried again); remove() also ends the keeping
+//                               ok(): the last write went well
+//   unfinished(own), open(id, own): own = the id of the recording this tab itself was making before its page was made anew. Nobody holds its lock, so it is not waited for, though the page
+//                               could not say that it closes (a phone that throws a page away)
 //   unfinished() -> {found: [{id, pts}], wait}   the recordings left behind; wait = ms until it is worth asking again (one
 //                               may still run, or could not be read), 0 = nothing more to wait for
 //   open(id) -> {id, pts} | null    read again: null = saved, thrown away or running in another window meanwhile
@@ -29,13 +32,14 @@ export function recordingStore({ api, locks = globalThis.navigator?.locks }) {
   const keysOf = async (id) => ((await api.get(AREA)).keys || []).filter((k) => !id || k.startsWith(`${id}.`)).sort();
 
   async function running() {
-    try { return new Set((await locks.query()).held.map((l) => l.name)); } catch { return new Set(); }       // no locks here
+    try { return new Set((await locks.query()).held.map((l) => l.name)); } catch { return null; }       // no locks here
   }
 
   const live = (id, at) => ({ format: "fapmap-recording-live", version: 1, id, at });
   // ms until a recording counts as left behind (0 = it is); keys: what is stored
-  async function runsFor(id, keys, held) {
-    if (held.has(LOCK + id)) return ALIVE_MS;
+  async function runsFor(id, keys, held, own) {
+    if (held?.has(LOCK + id)) return ALIVE_MS;
+    if (held && own === id) return 0;
     if (!keys.includes(`${id}.live`)) return 0;
     const at = (await api.get(`${AREA}/${id}.live?missing=null`))?.at || 0;
     return Math.max(0, ALIVE_MS - Math.abs(Date.now() - at));
@@ -46,21 +50,21 @@ export function recordingStore({ api, locks = globalThis.navigator?.locks }) {
     return { id, pts: parts.flatMap((d) => (Array.isArray(d?.pts) ? d.pts : [])).filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) };
   }
 
-  async function unfinished() {
+  async function unfinished(own) {
     const keys = await keysOf(), held = await running();
     const found = [], waits = [];
     await Promise.all([...new Set(keys.map((k) => k.split(".")[0]))].map(async (id) => {
       try {
-        const mine = keys.filter((k) => k.startsWith(`${id}.`)), ms = await runsFor(id, mine, held);
+        const mine = keys.filter((k) => k.startsWith(`${id}.`)), ms = await runsFor(id, mine, held, own);
         if (ms) waits.push(ms); else found.push(await read(id, mine));
       } catch { waits.push(AGAIN_MS); }        // the others are still offered
     }));
     return { found, wait: waits.length ? Math.min(...waits) + 500 : 0 };
   }
 
-  async function open(id) {
+  async function open(id, own) {
     const keys = await keysOf(id);
-    return keys.length && !(await runsFor(id, keys, await running())) ? read(id, keys) : null;
+    return keys.length && !(await runsFor(id, keys, await running(), own)) ? read(id, keys) : null;
   }
 
   async function remove(id) { for (const k of await keysOf(id)) await api.del(`${AREA}/${k}`); }
@@ -105,7 +109,7 @@ export function recordingStore({ api, locks = globalThis.navigator?.locks }) {
     globalThis.addEventListener?.("pagehide", leave);
 
     return {
-      changed: later, flush,
+      changed: later, flush, ok: () => !failed,
       // no more points, what is there is kept as a recording left behind
       async end() {
         clearTimeout(timer);

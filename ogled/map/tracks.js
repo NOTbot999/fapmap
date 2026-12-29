@@ -9,9 +9,11 @@
 //   panel.recording() -> a track is being recorded or not saved yet (it is in tracks() when stopped and saved)
 
 import { h, clear } from "../shell/dom.js";
-import { makePanel, failed, fmtLen, pathLength, distance, climb, profile as lidarProfile, showProfile, download, pickFile } from "./panel.js";
+import { makePanel, failed, fmtLen, profile as lidarProfile, showProfile, download, pickFile } from "./panel.js";
 import { parse, readText, toGPX, okLL, fileError } from "./geoio.js";
 import { recordingStore } from "./trackkeep.js";
+import { counted, fresh, heights, join, mark, measure, segments, speedNow } from "./trackway.js";
+import { createAwake, createRoad } from "./roadmode.js";
 
 const RETRY_MS = 3000, RETRY_MAX_MS = 60000;
 
@@ -25,17 +27,9 @@ export function cleanTrack(tr, key) {
 
 const COLOURS = ["#e11d48", "#2563eb", "#7c3aed", "#0891b2", "#16a34a", "#ea580c"];
 
-// the track's own heights along the way: [{d, h}]
-function heights(pts) {
-  let d = 0;
-  return pts.map((p, i) => { if (i) d += distance([pts[i - 1].lat, pts[i - 1].lon], [p.lat, p.lon]); return { d, h: p.ele }; }).filter((p) => p.h != null);
-}
-
 function stats(pts) {
-  const len = pathLength(pts.map((p) => [p.lat, p.lon])), { up, down } = climb(heights(pts), true);
-  const t0 = Date.parse(pts[0].time || ""), t1 = Date.parse(pts.at(-1).time || "");
-  const secs = Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0 ? (t1 - t0) / 1000 : null;
-  return { len, up: pts.some((p) => p.ele != null) ? up : null, down, secs, speed: secs ? len / secs * 3.6 : null };
+  const m = measure(pts);
+  return { ...m, speed: m.secs ? m.len / m.secs * 3.6 : null };
 }
 const fmtDur = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`; };
 
@@ -54,6 +48,19 @@ export function createPanel(ctx) {
   const panel = makePanel({ id: "tracks", title: T("title") });
 
   let over = false;                           // the mod was switched off
+  // ---- »Način za pot« (roadmode.js)
+  const R = (k, v) => T(`road.${k}`, v), awake = createAwake({ onChange: () => road.paint() });
+  const road = createRoad({ T: R, stop: () => { if (rec && !rec.stopped) record(); }, onClose: () => { remember(); render(); }, read: () => {
+    const pts = counted(rec?.pts || []), last = pts.at(-1), now = Date.now(), real = !!last && !last.loose, m = real ? measure(pts) : { len: 0, up: null, gaps: 0 };
+    return { kept: rec?.keep.ok() ?? true, len: m.len, up: m.up, gaps: m.gaps, secs: Math.max(0, (now - (Date.parse(rec?.pts[0]?.time || "") || now)) / 1000), speed: speedNow(pts, now, rec?.speed), state: awake.state, late: real ? Math.max(0, (now - Date.parse(last.time)) / 1000) : null, loose: !!rec?.pts.at(-1)?.loose };
+  } });
+  // this tab knows its own recording: after a reload (a phone throws away a page it has not shown for a while) it goes on without a question
+  const KEY = "fapmap-recording";
+  const remember = () => { try { if (rec && !rec.stopped) sessionStorage.setItem(KEY, JSON.stringify({ id: rec.id, road: road.isOpen() })); else sessionStorage.removeItem(KEY); } catch { /* it is asked then */ } };
+  const mine = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  function onRoad() { if (!rec && !record()) return; if (!rec || rec.stopped) return; awake.on(); road.open(); remember(); }
+  const seen = () => { if (document.visibilityState === "visible" && rec && !rec.stopped && Date.now() - rec.heard > 15000) { navigator.geolocation.clearWatch(rec.watch); rec.listen(); } };
+  document.addEventListener("visibilitychange", seen);
   async function load() {
     clearTimeout(loadT);
     if (over) return;
@@ -80,7 +87,7 @@ export function createPanel(ctx) {
     clearTimeout(lookT);
     if (over) return;
     let got = { found: [], wait: RETRY_MAX_MS };
-    try { got = await kept.unfinished(); } catch { /* asked again */ }
+    try { got = await kept.unfinished(rec ? null : mine().id); } catch { /* asked again */ }
     clearTimeout(lookT);
     if (over) return;
     if (got.wait) lookT = setTimeout(look, got.wait);
@@ -91,6 +98,11 @@ export function createPanel(ctx) {
       else kept.remove(u.id).catch(() => {});                  // nothing in it, or saved as a track before the window closed
     }
     unfinished = out;
+    const own = mine(), u = own.id && !rec && unfinished.find((x) => x.id === own.id && fresh(x.pts, Date.now()));
+    if (u) {
+      await finish(u, "go_on");
+      if (rec?.id === own.id) { view.toast(T("went_on"), 6000); if (own.road) onRoad(); }
+    }
     render();
     if (unfinished.length && !offered) {
       offered = true;
@@ -98,18 +110,23 @@ export function createPanel(ctx) {
       if (start === true && !panel.isOpen()) view.openPanel("tracks");
     }
   }
-  const lastAt = (tr) => Date.parse(tr?.pts.at(-1)?.time || "");
+  const lastAt = (tr) => Date.parse(counted(tr?.pts || []).at(-1)?.time || "");      // (inexact points are not in the saved track)
   const holds = (saved, u) => lastAt(saved) >= lastAt(u);      // is the whole recording in the saved track
   const trackId = (recId) => `t_${recId}`;                     // the same for every try: saved twice is still one track
 
+  // one line for every part; between them, where nothing was recorded, a thin dotted one
+  const lines = (pts) => { const s = segments(pts).map((x) => x.map((p) => [p.lat, p.lon])); return s.length > 1 ? s : s[0]; };
+  const gaps = (pts) => pts.forEach((p, i) => { if (p.gap && i) L.polyline([[pts[i - 1].lat, pts[i - 1].lon], [p.lat, p.lon]], { color: "#6b7280", weight: 2, dashArray: "2,7", pane: "vectors" }).bindTooltip(T("gap"), { sticky: true }).addTo(layer); });
   function draw() {
     layer.clearLayers();
     for (const tr of list) {
       if (tr.hidden || tr.pts.length < 2) continue;
-      L.polyline(tr.pts.map((p) => [p.lat, p.lon]), { color: tr.color, weight: tr.id === sel ? 6 : 4, pane: "vectors" })
+      gaps(tr.pts);
+      L.polyline(lines(tr.pts), { color: tr.color, weight: tr.id === sel ? 6 : 4, pane: "vectors" })
         .bindTooltip(h("span", {}, tr.name), { sticky: true }).on("click", () => { sel = tr.id; draw(); render(); }).addTo(layer);
     }
-    if (rec?.pts.length > 1) L.polyline(rec.pts.map((p) => [p.lat, p.lon]), { color: "#dc2626", weight: 5, dashArray: "6,6", pane: "vectors" }).addTo(layer);
+    if (rec?.pts.length > 1) gaps(counted(rec.pts));
+    if (rec?.pts.length > 1) L.polyline(lines(counted(rec.pts)), { color: "#dc2626", weight: 5, dashArray: "6,6", pane: "vectors" }).addTo(layer);
   }
 
   async function hideTrack(tr, hide) {
@@ -150,6 +167,7 @@ export function createPanel(ctx) {
       if (!rec.stopped) {
         navigator.geolocation.clearWatch(rec.watch);
         rec.stopped = true;
+        awake.off(); road.close(); remember();
         rec.name = T("recorded", { date: new Date().toLocaleString("sl-SI") });
       }
       return rec.pts.length > 1 ? saveRecorded() : dropRecorded();
@@ -160,16 +178,21 @@ export function createPanel(ctx) {
   function begin(id, pts) {
     if (!navigator.geolocation) { view.toast(t("map.locate.none")); return false; }
     const now = rec = { id, pts, keep: kept.keeper(id, pts, (e) => { if (!now.stopped) view.toast(T("not_kept", { error: why(e) }), 9000); }) };
-    now.watch = navigator.geolocation.watchPosition((p) => {
+    now.heard = Date.now();
+    now.listen = () => { now.watch = navigator.geolocation.watchPosition((p) => {
       if (now.stopped) return;
-      pts.push({ lat: p.coords.latitude, lon: p.coords.longitude, ele: p.coords.altitude ?? null, time: new Date(p.timestamp).toISOString() });
+      const q = { lat: p.coords.latitude, lon: p.coords.longitude, ele: p.coords.altitude ?? null, time: new Date(p.timestamp).toISOString() };
+      pts.push({ ...q, ...mark(pts, q, p.coords.accuracy) });
+      now.heard = Date.now(); now.speed = p.coords.speed;
       now.keep.changed();
-      draw(); render();
+      draw(); render(); road.paint();
     }, (e) => {
       if (now.stopped) return;
       view.toast(t("map.locate.denied"));
       if (e?.code === 1 && rec === now) record();              // not allowed: nothing will come, so it stops (what there is, is saved)
-    }, { enableHighAccuracy: true });
+    }, { enableHighAccuracy: true }); };
+    now.listen();
+    remember();
     draw(); render();
     return true;
   }
@@ -181,7 +204,7 @@ export function createPanel(ctx) {
     now.saving = true;
     render();
     try {
-      await add({ name: now.name, pts: now.pts }, trackId(now.id));
+      await add({ name: now.name, pts: counted(now.pts) }, trackId(now.id));
     } catch (e) {
       now.saving = false;
       now.keep.flush();
@@ -196,6 +219,7 @@ export function createPanel(ctx) {
   function dropRecorded(say = false) {
     rec.keep.remove().catch((e) => { if (say) { view.toast(T("not_dropped", { error: why(e) }), 9000); look(); } });
     rec = null;
+    remember();
     draw(); render(); tell();
   }
 
@@ -204,7 +228,7 @@ export function createPanel(ctx) {
     if (u.busy || (what === "drop" && !confirm(T("drop_q", { n: u.pts.length })))) return;
     u.busy = true;
     try {
-      const now = await kept.open(u.id);                       // another window may have taken it meanwhile
+      const now = await kept.open(u.id, mine().id);                       // another window may have taken it meanwhile
       const saved = now && what !== "drop" ? cleanTrack(await api.get(`/api/store/tracks/${trackId(now.id)}?missing=null`), trackId(now.id)) : null;
       if (!now) view.toast(T("unfinished_gone"));
       else if (holds(saved, now)) {                            // saved in another window: never written over with less
@@ -214,7 +238,7 @@ export function createPanel(ctx) {
       }
       else if (what === "go_on") { if (rec || !begin(now.id, now.pts)) return; rec.keep.flush(); }
       else {
-        if (what === "save") await add({ name: T("recorded", { date: when(now) }), pts: now.pts }, trackId(now.id));
+        if (what === "save") await add({ name: T("recorded", { date: when(now) }), pts: counted(now.pts) }, trackId(now.id));
         await kept.remove(now.id).catch((e) => { if (what === "drop") throw e; });
       }
       unfinished = unfinished.filter((x) => x !== u);
@@ -230,7 +254,9 @@ export function createPanel(ctx) {
       h("button", { type: "button", class: "m-btn primary", id: "m-tracks-import", onclick: importGpx }, T("import")),
       h("button", { type: "button", class: `m-btn${rec ? " on" : ""}`, id: "m-tracks-record", disabled: !!rec?.saving, onclick: record },
         rec ? T(rec.saving ? "saving" : rec.stopped ? "save_again" : "stop", { n: rec.pts.length }) : `⏺ ${T("record")}`),
-      rec?.stopped && !rec.saving && h("button", { type: "button", class: "m-btn", id: "m-tracks-drop", onclick: () => { if (confirm(T("drop_q", { n: rec.pts.length }))) dropRecorded(true); } }, T("drop"))));
+      rec?.stopped && !rec.saving && h("button", { type: "button", class: "m-btn", id: "m-tracks-drop", onclick: () => { if (confirm(T("drop_q", { n: rec.pts.length }))) dropRecorded(true); } }, T("drop"))),
+      navigator.geolocation && !rec?.stopped && h("div", { class: "m-row" }, h("button", { type: "button", class: "m-btn", id: "m-tracks-road", onclick: onRoad }, `🌙 ${R("title")}`)),
+      navigator.geolocation && !rec?.stopped && h("small", { class: "muted", id: "m-tracks-stay" }, R("stay")));
     for (const u of unfinished) {
       b.append(h("div", { class: "m-stat", dataset: { unfinished: u.id } }, T("unfinished", { date: when(u), n: u.pts.length })),
         h("div", { class: "m-row" }, h("button", { type: "button", class: "m-btn primary", onclick: () => finish(u, "save") }, T("save_track")),
@@ -246,7 +272,7 @@ export function createPanel(ctx) {
         h("span", { class: "grow", onclick: () => { sel = tr.id; draw(); render(); } }, `${tr.name} `, h("small", { class: "muted" }, ok ? fmtLen(s.len) : T("no_points"))),
         ok && h("button", { type: "button", title: t("map.draw.zoom_to"), onclick: () => map.fitBounds(L.latLngBounds(tr.pts.map((p) => [p.lat, p.lon])), { padding: [40, 40] }) }, "⌖"),
         ok && h("button", { type: "button", title: t("map.draw.show_hide"), onclick: () => hideTrack(tr, !tr.hidden) }, tr.hidden ? "◌" : "◉"),
-        ok && h("button", { type: "button", title: "GPX", onclick: () => download(`${tr.name}.gpx`, toGPX([{ type: "line", name: tr.name, coords: tr.pts.map((p) => [p.lat, p.lon, p.ele, p.time]) }], tr.name), "application/gpx+xml") }, "⤓"),
+        ok && h("button", { type: "button", title: "GPX", onclick: () => download(`${tr.name}.gpx`, toGPX([{ type: "line", name: tr.name, coords: tr.pts.map((p) => (p.gap ? [p.lat, p.lon, p.ele, p.time, true] : [p.lat, p.lon, p.ele, p.time])) }], tr.name), "application/gpx+xml") }, "⤓"),
         h("button", { type: "button", title: t("map.draw.delete"), onclick: async () => {
           if (!confirm(T("delete_q", { name: tr.name }))) return;
           try { await api.del(`/api/store/tracks/${tr.id}`); } catch (e) { failed(ctx)(e); return; }
@@ -257,9 +283,10 @@ export function createPanel(ctx) {
     if (tr?.pts.length > 1) {
       const s = stats(tr.pts), prof = h("div");
       b.append(h("div", { class: "m-stat", id: "m-track-stats" }, h("b", {}, tr.name), h("br"),
-        `${fmtLen(s.len)}${s.up != null ? ` · ↗ ${Math.round(s.up)} m ↘ ${Math.round(s.down)} m` : ""}${s.secs ? ` · ${fmtDur(s.secs)} · ${s.speed.toFixed(1).replace(".", ",")} km/h` : ""}`), prof);
+        `${fmtLen(s.len)}${s.up != null ? ` · ↗ ${Math.round(s.up)} m ↘ ${Math.round(s.down)} m` : ""}${s.secs ? ` · ${fmtDur(s.secs)} · ${s.speed.toFixed(1).replace(".", ",")} km/h` : ""}${s.gaps ? ` · ${T("gaps", { n: s.gaps })}` : ""}`), prof);
       const own = tr.pts.every((p) => p.ele != null);
-      showProfile(prof, t, () => (own ? heights(tr.pts) : lidarProfile(api, tr.pts.map((p) => [p.lat, p.lon]), 500)), own);
+      const parts = segments(tr.pts), ground = (pts, n) => lidarProfile(api, pts.map((p) => [p.lat, p.lon]), n);
+      showProfile(prof, t, parts.length < 2 ? () => (own ? heights(tr.pts) : ground(tr.pts, 500)) : async () => join(own ? parts.map(heights) : await Promise.all(parts.filter((x) => x.length > 1).map((x) => ground(x, Math.max(20, Math.round(500 / parts.length))))), own), own);
     }
   }
 
@@ -279,11 +306,13 @@ export function createPanel(ctx) {
   panel.stop = () => {
     over = true;
     clearTimeout(loadT); clearTimeout(lookT);
+    awake.end(); document.removeEventListener("visibilitychange", seen); road.close();
     if (!rec) return;
     navigator.geolocation.clearWatch(rec.watch);
     rec.stopped = true;
     rec.keep.end();
     rec = null;
+    remember();                               // (switched off by hand: it does not begin by itself again)
   };
   return panel;
 }

@@ -41,12 +41,13 @@ export function toKML(features, title = "FAP MAP") {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(title)}</name>\n${pm}\n</Document></kml>\n`;
 }
 
+// a fifth value that is true begins a new <trkseg>: a gap of the recording (trackway.js)
 export function toGPX(features, title = "FAP MAP") {
   const pt = (tag, p) => `<${tag} lat="${p[0]}" lon="${p[1]}">${p[2] != null ? `<ele>${p[2]}</ele>` : ""}${p[3] ? `<time>${esc(p[3])}</time>` : ""}</${tag}>`;
   const wpts = features.filter((f) => f.type === "marker").map((f) => `<wpt lat="${f.coords[0]}" lon="${f.coords[1]}"><name>${esc(f.name)}</name>${f.note ? `<desc>${esc(f.note)}</desc>` : ""}</wpt>`);
   const trks = features.filter((f) => f.type !== "marker").map((f) => {
     const pts = f.type === "area" ? [...f.coords, f.coords[0]] : f.coords;
-    return `<trk><name>${esc(f.name)}</name><trkseg>${pts.map((p) => pt("trkpt", p)).join("")}</trkseg></trk>`;
+    return `<trk><name>${esc(f.name)}</name><trkseg>${pts.map((p, i) => (p[4] && i ? "</trkseg><trkseg>" : "") + pt("trkpt", p)).join("")}</trkseg></trk>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FAP MAP 3.0" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(title)}</name></metadata>\n${[...wpts, ...trks].join("\n")}\n</gpx>\n`;
 }

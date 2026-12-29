@@ -130,7 +130,7 @@ export async function showProfile(host, t, read, gps = false) {
   clear(host).append(cv);
   const st = drawProfile(cv, prof, gps);
   if (!st) return say("profile_none");
-  host.append(h("div", { class: "muted m-stat" }, t("map.draw.profile_stats", { min: Math.round(st.min), max: Math.round(st.max), up: Math.round(st.up), down: Math.round(st.down) })));
+  host.append(h("div", { class: "muted m-stat" }, t("map.draw.profile_stats", { min: Math.round(st.min), max: Math.round(st.max), up: Math.round((prof.rise || st).up), down: Math.round((prof.rise || st).down) })));      // rise: of a track with gaps (trackway.js join)
   return true;
 }
 
