@@ -13,7 +13,7 @@ import { KINDS, kindOf } from "../shared/modframe.js";
 import { isSet, membersOf } from "../shared/modsets.js";
 import { newer, sourceKey } from "./mods.js";
 
-export const GROUPS = ["kind", "pack", "state", "source", "rating", "size", "date", "downloads", "licence"];
+export const GROUPS = ["where", "kind", "pack", "state", "source", "rating", "size", "date", "downloads", "licence"];
 const ORDER = { kind: KINDS, state: ["on", "off", "none", "update"], rating: ["4", "3", "2", "1", "none"], size: ["s", "m", "l", "xl", "none"],
   date: ["week", "month", "year", "older", "none"], downloads: ["100", "10", "1", "0"] };
 export const SORT_KEYS = ["match", "name", "popular", "rating", "added", "updated", "size"];
@@ -38,6 +38,7 @@ export function packsOf(rows) {
 
 export function valuesOf(group, r, ctx = {}) {
   switch (group) {
+    case "where": return r.where ? [r.where] : [];            // only in the viewer of the site: "here" | "app"
     case "kind": return [kindOf(r)];
     case "pack": return isSet(r) ? [r.id] : ctx.packs?.get(r.id) || [];
     case "state": {

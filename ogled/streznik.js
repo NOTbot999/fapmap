@@ -191,14 +191,28 @@ function switchOne(id, on, shelf) {
   });
 }
 
-async function workshop(p, req) {
+// all the other public mods: the same list and pictures as on the page »Modi« of the site (make_site.py modi.json), read only when the window asks for them, so the map starts as fast as without them
+const SITE = new URL("../", self.location.href), DOWNLOAD = new URL("prenos.html", SITE).href;
+async function others(S) {
+  const r = await fetch(new URL("modi.json", SITE), { cache: "no-cache" }).catch(() => null), here = new Set(S.mods.items.map((x) => x.id)), all = r?.ok ? (await r.json().catch(() => null))?.mods : null;
+  return (Array.isArray(all) ? all : []).filter((m) => /^[a-z0-9-]{1,60}$/.test(m?.id) && !here.has(m.id)).map((m) => ({ id: m.id, name: m.name, version: m.version, type: "extension", source: "shelf", kind: m.kind, icon: m.icon, description: m.description,
+    includes: m.includes || [], members: m.members || [], preview: m.picture ? `/api/workshop/picture/${m.id}?v=${m.version}-${m.picture.split(".").pop()}` : null, app_only: true }));
+}
+
+async function workshop(p, req, u) {
   const get = req.method === "GET", M = await mods(), id = /^\/api\/workshop\/(?:installed|packs|run)\/([a-z0-9-]+)$/.exec(p)?.[1];
   if (get && p === "/api/workshop/mods") {
     const away = (x) => M.S.shelf.includes(x.id) && !M.taken.has(x.id) && !M.runs(x.id);
-    return say({ ...M.S.mods, online: false, items: M.S.mods.items.filter((x) => !away(x)).map((x) => ({ ...x, ...flags(M, x.id), taken: M.taken.has(x.id) })), shelf: M.S.mods.shelf.filter(away) });
+    return say({ ...M.S.mods, online: false, viewer: { download: DOWNLOAD }, items: M.S.mods.items.filter((x) => !away(x)).map((x) => ({ ...x, ...flags(M, x.id), taken: M.taken.has(x.id) })), shelf: M.S.mods.shelf.filter(away) });
   }
   if (get && p === "/api/workshop/packs") return say({ safe: false, packs: M.S.packs.filter((x) => !M.runs(x.id)) });
-  if (get && p.startsWith("/api/workshop/picture/")) return file(`/slike/${p.split("/").pop()}.jpg`);
+  if (get && p === "/api/workshop/others") return say({ items: await others(M.S) });
+  if (get && p.startsWith("/api/workshop/picture/")) {
+    const i = p.split("/").pop();
+    if (M.S.mods.items.some((x) => x.id === i)) return file(`/slike/${i}.jpg`);
+    const kind = /-(jpg|webp)$/.exec(u.searchParams.get("v") || "")?.[1];
+    return kind && /^[a-z0-9-]{1,60}$/.test(i) ? fetch(new URL(`slike/${i}.${kind}`, SITE)) : no(404, "Te slike ni.");
+  }
   if (get && p === "/api/workshop/sets") return say({ sets: {}, base: M.S.sets });
   if (get && p === "/api/workshop/theme") return say({ theme: null });
   if (get && p === "/api/workshop/objects") return say({ objects: [] });
@@ -607,7 +621,7 @@ async function firstaid(p, u) {                                      // app/map/
 
 async function api(p, u, req) {
   if (p.startsWith("/api/store/")) return store(p, u, req);
-  if (p.startsWith("/api/workshop/")) return workshop(p, req);
+  if (p.startsWith("/api/workshop/")) return workshop(p, req, u);
   if (p.startsWith("/api/layers/tile/")) return tile(p, req);
   const S = await said();
   if (req.method === "GET" && Object.hasOwn(S.answers, p)) return say(S.answers[p]);

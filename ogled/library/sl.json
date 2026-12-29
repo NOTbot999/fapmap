@@ -317,6 +317,8 @@
   "page": { "mods": "Modi v tem modpacku ({n})", "hint": "Vsak dela tudi sam zase. Klikni ga za sliko in opis.", "unknown": "ni v tej aplikaciji", "add_all": "➕ Dodaj vse ({n})", "more": "Ocene in različice" },
   "repo": {
     "back": "← Nazaj",
+    "runs_here": "▶ Dela tukaj", "app_only": "💻 Samo v aplikaciji", "get_app": "⬇ Prenesi aplikacijo", "get_app_title": "Ta mod dela v aplikaciji FAP MAP za Windows. Odpre se stran za prenos.",
+    "viewer_note": "Vseh modov je {all}. Tukaj v brskalniku jih dela {here}, drugi delajo v aplikaciji za Windows.",
     "subscribe": "⬇ Naroči", "add": "➕ Dodaj", "add_title": "Mod je že v aplikaciji: vklopi se takoj, tudi brez interneta. Najdeš ga v 📦 Mojih modih.", "here": "V aplikaciji", "net": "Prenos {size}", "net_title": "Aplikacija prenese mod z interneta, preveri podpis in ga vklopi. Najdeš ga v 📦 Mojih modih.", "only_here_net": "Spodaj so modi, ki so priloženi aplikaciji, in tisti, ki jih aplikacija ob kliku prenese z interneta.", "back_title": "Izklopi mod in ga vrne v 🌐 Repozitorij.", "backed": "{name} je spet v 🌐 Repozitoriju.", "only_here": "Strežnik z modi ni dosegljiv ali je prazen: spodaj so modi, ki so priloženi aplikaciji.",
     "needs_newer": "Ta mod potrebuje novejšo aplikacijo.",
     "subscribe_title": "Prenese, preveri in namesti mod; naročen mod se sam posodobi, ko izide nova odobrena različica.",
@@ -499,7 +501,8 @@
     "nothing_title": "Brez izbire: ta skupina ne omejuje zadetkov.",
     "more": "Pokaži še {n}",
     "less": "Pokaži manj",
-    "group": {"kind": "Vrsta", "pack": "Modpack", "state": "Stanje", "source": "Od kod", "rating": "Ocena", "size": "Velikost", "date": "Posodobljeno", "downloads": "Prenosi", "licence": "Licenca"},
+    "group": {"where": "Kje dela", "kind": "Vrsta", "pack": "Modpack", "state": "Stanje", "source": "Od kod", "rating": "Ocena", "size": "Velikost", "date": "Posodobljeno", "downloads": "Prenosi", "licence": "Licenca"},
+    "where": {"here": "▶ Dela tukaj", "app": "💻 Samo v aplikaciji"},
     "state": {"on": "Vklopljen", "off": "Izklopljen", "none": "Ni nameščen", "update": "Ima posodobitev"},
     "rating": {"4": "★★★★ in več", "3": "★★★ do 4", "2": "★★ do 3", "1": "★ do 2", "none": "Brez ocene"},
     "size": {"s": "Do 100 kB", "m": "100 kB do 1 MB", "l": "1 do 10 MB", "xl": "Nad 10 MB", "none": "Ni podatka"},

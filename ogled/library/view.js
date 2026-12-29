@@ -303,8 +303,12 @@ function page(id, from = null) {
 }
 const scrolled = () => { const out = []; for (let el = ui.list; el; el = el.parentElement) if (el.scrollTop > 0) out.push([el, el.scrollTop]); return out; };
 
+// in the viewer of the site (streznik.js): a mod that needs the app itself has no switch there, only the way to the app
+const getApp = (small) => h("a", { class: `b-btn primary${small ? " small" : ""}`, href: S.viewer?.download, target: "_blank", rel: "noopener", title: t("repo.get_app_title"), onclick: (e) => e.stopPropagation() }, t("repo.get_app"));
+
 // ➕ Dodaj of a mod that waits on the shelf, the switch of one that is here; small: in the list of a modpack's mods
 function pageActs(it, small = false) {
+  if (it.app_only) return [getApp(small)];
   const redraw = async () => { const id = S.page; await refresh({ quiet: true }); if (id && S.page === id) page(id); };
   if (it.remote) {
     return [!S.online ? null : it.needs_newer ? h("span", { class: "l-offline small" }, t("repo.needs_newer"))
@@ -325,7 +329,7 @@ function pageActs(it, small = false) {
 // in one go and the scrolling boxes above it keep their place (no "Nalagam …" in between, no jump to the top)
 let refreshNo = 0;      // only the newest refresh draws (two quick switches: the older answer must not win)
 async function refresh({ quiet = false } = {}) {
-  const keep = quiet && onMine(), no = ++refreshNo, tab = S.tab;
+  const keep = quiet && onMine(), no = ++refreshNo, tab = S.tab; if (tab !== "browse") delete S.picks.where;      // (where a mod runs is asked only in the list of all)
   const boxes = [];
   if (keep) {
     for (let el = ui.list; el; el = el.parentElement) if (el.scrollTop > 0) boxes.push([el, el.scrollTop]);
@@ -427,6 +431,13 @@ async function readList(no) {
       // what came with the app stands beside what the mod server has; the kind and the members are known here
       items = (got || []).map((it) => { const r = own.get(it.id); return r ? { ...it, kind: r.kind, members: r.members, includes: r.includes } : it; });
       const there = new Set(items.map((it) => it.id));
+      S.viewer = m.viewer || null;
+      if (S.viewer) {                                        // everything public in one list, each with a word where it runs
+        const far = (await ctx.api.get(`${W}/others`).catch(() => null))?.items || [];
+        if (no !== refreshNo) return;
+        items = [...mine.filter((r) => !onShelf(r)), ...far];
+        items.forEach((it) => there.add(it.id));
+      }
       if (!S.hidden) items.push(...[...mine.filter(onShelf).map((r) => ({ ...r, installed: null, local: false, have: true, source: "shelf" })), ...(m.shelf || [])].filter((r) => !there.has(r.id)));
     }
   } catch (e) {
@@ -442,6 +453,7 @@ async function readList(no) {
   const dev = new Set([...(await loadExtensions()).filter((x) => x.source === "dev").map((x) => x.id),
     ...(S.mgr.extensions || []).map((x) => x.id)]);          // also one switched off (not in loadExtensions)
   if (no !== refreshNo) return;
+  if (S.viewer && S.tab === "browse") items = items.map((it) => ({ ...it, where: it.app_only ? "app" : "here" }));
   S.items = items.map((it) => (it.type === "extension" && dev.has(it.id) ? { ...it, dev: true } : it));
   S.read = S.tab;
   paintList();
@@ -585,9 +597,21 @@ function look(it) {
   if (it.source === "shelf" || (isSet(it) && membersOf(it).length)) page(it.id); else open(it.id, !!it.installed);
 }
 
+// in the viewer over three hundred tiles come at once: a picture is asked for only when its tile is nearly on the screen
+let near = null;
+function later(pic) {
+  const im = pic.querySelector("svg image"), src = im?.getAttribute("href");
+  if (!src || !window.IntersectionObserver) return;
+  im.removeAttribute("href");
+  pic.dataset.src = src;
+  near ||= new IntersectionObserver((all) => { for (const x of all) if (x.isIntersecting) { near.unobserve(x.target); x.target.querySelector("svg image")?.setAttribute("href", x.target.dataset.src); } }, { rootMargin: "500px" });
+  near.observe(pic);
+}
+
 function paintGrid() {
   const shown = found(S.items);
-  if (S.repoDown || (S.items.length && S.items.every((it) => it.source === "shelf"))) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t(S.items.some((it) => it.net) ? "repo.only_here_net" : "repo.only_here")));
+  if (S.viewer) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t("repo.viewer_note", { all: S.items.length, here: S.items.filter((it) => it.where === "here").length })));
+  else if (S.repoDown || (S.items.length && S.items.every((it) => it.source === "shelf"))) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t(S.items.some((it) => it.net) ? "repo.only_here_net" : "repo.only_here")));
   if (!shown.length) { ui.list.append(h("li", { class: "muted l-empty" }, t(S.items.length ? "none" : S.hidden ? "hidden_none" : "repo.none"))); return; }
   const up = new Map(S.updates.map((u) => [u.id, u]));
   for (const it0 of shown) {
@@ -595,10 +619,11 @@ function paintGrid() {
     const it = u && !it0.update ? { ...it0, latest: u.latest, update: true } : it0;
     const st = modState(it), rl = ratingLine(it.rating);
     const pic = h("span", { class: "l-tile-pic framed", style: `--k:${KIND_COLOUR[kindOf(it)]}` }, frameOf(it));
-    const ribbon = it.source === "shelf" ? h("span", { class: "l-ribbon dev" }, it.net ? t("repo.net", { size: mb(it.size) }) : t("repo.here")) : it.dev ? h("span", { class: "l-ribbon dev" }, t("badge.dev"))
+    if (S.viewer) later(pic);
+    const ribbon = it.where ? h("span", { class: `l-ribbon ${it.where === "here" ? "on" : "dev"}` }, t(it.where === "here" ? "repo.runs_here" : "repo.app_only")) : it.source === "shelf" ? h("span", { class: "l-ribbon dev" }, it.net ? t("repo.net", { size: mb(it.size) }) : t("repo.here")) : it.dev ? h("span", { class: "l-ribbon dev" }, t("badge.dev"))
       : st.update ? h("span", { class: "l-ribbon up" }, t("update_badge", { version: st.update }))
         : it.installed ? h("span", { class: "l-ribbon on" }, it.source === "file" ? t("repo.installed_file") : t("repo.subscribed")) : null;
-    const quick = it.source === "shelf" ? h("button", { type: "button", class: "b-btn small primary l-quick", dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
+    const quick = it.app_only ? getApp(true) : it.source === "shelf" ? h("button", { type: "button", class: "b-btn small primary l-quick", dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
       onclick: async (e) => { e.stopPropagation(); e.target.disabled = true; if (await addShelf(it)) refresh(); else e.target.disabled = false; } }, t("repo.add"))
       : it.dev || !S.online ? null
       : !it.installed && it.needs_newer ? h("div", { class: "l-offline small", dataset: { newer: it.id } }, t("repo.needs_newer"))
@@ -615,9 +640,9 @@ function paintGrid() {
     h("div", { class: "l-tile-top" }, pic, ribbon, h("span", { class: "l-tile-type" }, t(`kinds.${kindOf(it)}`))),
     h("div", { class: "l-tile-body" },
       h("div", { class: "l-tile-name" }, it.name || it.id),
-      it.source === "shelf" ? null : h("div", { class: "l-tile-author muted small" }, it.author?.name || it.author || "–"),
+      it.source === "shelf" || it.where ? null : h("div", { class: "l-tile-author muted small" }, it.author?.name || it.author || "–"),
       it.description ? h("div", { class: "l-tile-what small" }, firstLine(it)) : null,
-      it.source === "shelf" ? null : h("div", { class: "l-tile-meta small" },              // no ratings and downloads of what came with the app
+      it.source === "shelf" || it.where ? null : h("div", { class: "l-tile-meta small" },              // no ratings and downloads of what came with the app
         h("span", { class: "l-gold", title: rl ? t("rating_value", rl) : t("rating_none") }, rl ? `★ ${rl.avg}` : "☆ –"),
         h("span", { title: t("repo.downloads_n") }, `⬇ ${(it.downloads || 0).toLocaleString("sl-SI")}`),
         h("span", { title: t("repo.size") }, mb(it.size))),
@@ -1762,6 +1787,7 @@ export async function mount(el, context) {
   dropZone(root);
   ui.conn.append(h("p", { class: "muted small", id: "l-starting" }, t("conn_starting")));   // a local server may start now
   await loadStatus();
+  if ((await ctx.api.get(`${W}/mods?local=1`).catch(() => null))?.viewer) { S.tab = "browse"; paintTabs(); }
   // the manager first (BeamNG: "Mods"); with nothing installed and the repository online: the repository
   await refresh();
   if (!S.items.length && S.status?.reachable && S.tab === "installed") { S.tab = "browse"; paintTabs(); await refresh(); }
