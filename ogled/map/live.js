@@ -4,13 +4,14 @@
 //   weather        Open-Meteo grid over Slovenia: temperature / cloud cover as a smooth picture, wind as arrows
 //   radar          RainViewer precipitation radar tiles (the newest frame, refreshed every 10 min)
 //   flights        adsb.lol aircraft around Slovenia (refreshed every minute)
-//   devaxis        3. razvojna os: planned route, structures and junctions (+ the H8 section from OSM)
+//   devaxis        3. razvojna os before version 1.1.0 of its mod, which now draws itself: only a note to update the mod
 //   arso_stations  ARSO stations (meteo / voda / zrak) from the ARSO XML files, grouped when zoomed out
 //   nap            NAP Slovenija live traffic through the app (/api/map/nap/data/{dataset}; the login stays in the
 //                  app server, see app/map/nap.py); refreshed by the dataset's own interval, the last copy when NAP fails
 //   parcels        javne parcele (parcels.js)
 //   roads          Ceste podrobno: tiles the app draws from OpenStreetMap (app/roads, /api/roads/tile/z/x/y.png)
-//   drawn          a layer an extension draws itself (app/roads/drawn.py): tiles from its own address (cfg.url)
+//   drawn          a layer an extension draws itself (app/roads/drawn.py): tiles from its own address (cfg.url); "quick": true in its entry:
+//                  they come at once like those of other layers, so they do not wait in the line of the slow ones
 //
 // Contract: createLiveLayer(ctx, cfg, opacity) -> L.Layer with .setOpacity(v)
 //   Also exported for Slovenija 3D (web/terrain3d/weather3d.js, the same data and colours): G, WX_REFRESH, loadGrid,
@@ -34,7 +35,6 @@ export function createLiveLayer(ctx, cfg, opacity) {
   if (kind === "weather") return weatherGrid(ctx, p.kind, opacity);
   if (kind === "radar") return radar(ctx, opacity);
   if (kind === "flights") return flights(ctx, opacity);
-  if (kind === "devaxis") return devAxis(ctx, opacity);
   if (kind === "arso_stations") return stations(ctx, p.kind, opacity);
   if (kind === "nap") return napLayer(ctx, cfg, opacity);
   if (kind === "parcels") return createParcelsLayer(ctx, cfg, opacity);
@@ -60,7 +60,7 @@ function roadsLayer(ctx, opacity, cfg = null) {      // cfg: a layer drawn by an
       return tile;
     },
     _ask(tile, url) {
-      bgSlot({ priority: 1, group: "map-slow" }).then((release) => {
+      bgSlot({ priority: 1, group: cfg?.quick ? "map" : "map-slow" }).then((release) => {
         if (!tile.parentNode || !this._map) { release(); return; }    // dropped (zoomed / panned away) meanwhile
         const free = () => { tile.removeEventListener("load", free); tile.removeEventListener("error", free); release(); };
         tile.addEventListener("load", free);
@@ -88,7 +88,7 @@ function roadsLayer(ctx, opacity, cfg = null) {      // cfg: a layer drawn by an
 
 function notYet(ctx, cfg) {
   const g = ctx.L.layerGroup();
-  g.on("add", () => ctx.toast(ctx.t("map.live.not_yet", { name: cfg.name })));
+  g.on("add", () => ctx.toast(ctx.t(cfg.live_kind === "devaxis" ? "map.live.in_mod" : "map.live.not_yet", { name: cfg.name })));
   g.setOpacity = () => {};
   return g;
 }
@@ -283,53 +283,6 @@ function flights(ctx, opacity) {
   return g;
 }
 
-// ------------------------------------------------------------------ 3. razvojna os
-const NORTH_ODSEK1 = [[46.270, 15.030], [46.285, 15.045], [46.305, 15.065], [46.325, 15.085], [46.340, 15.095]];
-const SOUTH_ODSEK1 = [[45.803, 15.168], [45.790, 15.180], [45.775, 15.195], [45.760, 15.210], [45.745, 15.225], [45.730, 15.240], [45.710, 15.265], [45.695, 15.280], [45.685, 15.290]];
-const SOUTH_ODSEK2 = [[45.685, 15.290], [45.660, 15.280], [45.620, 15.250], [45.585, 15.215], [45.560, 15.195], [45.555, 15.190], [45.500, 15.190], [45.440, 15.185], [45.390, 15.180], [45.350, 15.175]];
-const STRUCTURES = [
-  [[46.38, 15.09], "🚇", "Predor H8 (1/6)"], [[46.42, 15.09], "🚇", "Predor H8 (2/6)"], [[46.45, 15.09], "🚇", "Predor H8 (3/6)"],
-  [[46.40, 15.09], "🌉", "Vijadukt H8 (1/26)"], [[46.43, 15.10], "🌉", "Vijadukt H8 (2/26)"], [[46.48, 15.10], "🌉", "Vijadukt H8 (3/26)"],
-  [[45.720, 15.252], "🚇", "Predor Gorjanci (2341 m)"], [[45.785, 15.185], "🌉", "Most čez Krko"],
-  [[45.740, 15.225], "🌉", "Viadukt Gorjanci (vhod)"], [[45.600, 15.220], "🌉", "Most pri Metliki"],
-];
-const JUNCTIONS = [
-  [[46.270, 15.030], "Šentrupert (A1)"], [[46.340, 15.095], "Velenje jug"], [[46.505, 15.090], "Slovenj Gradec jug"],
-  [[45.803, 15.168], "Novo mesto (A2)"], [[45.745, 15.225], "Osredek"], [[45.685, 15.290], "Maline"],
-  [[45.560, 15.195], "Metlika sever"], [[45.555, 15.190], "MMP Metlika"], [[45.350, 15.175], "Črnomelj jug"],
-];
-const SECTIONS = [
-  [[46.40, 15.09], "🚧", "SEVERNI KRAK — Odsek 2", "Velenje → Slovenj Gradec (17,5 km, v gradnji)"],
-  [[46.30, 15.06], "📐", "SEVERNI KRAK — Odsek 1", "Šentrupert → Velenje (14 km, v načrtovanju)"],
-  [[45.745, 15.225], "🚧", "JUŽNI KRAK — Odsek 1", "Novo mesto → Maline (17,9 km, v načrtovanju)"],
-  [[45.480, 15.190], "📐", "JUŽNI KRAK — Odsek 2", "Maline → Metlika → Črnomelj (26,7 km, v načrtovanju)"],
-];
-const H8_QUERY = '[out:json][timeout:25];(way["highway"="construction"]["construction"="trunk"]["opening_date"="2029"](45.0,13.0,47.0,17.0);way["name"="H8"]["highway"="construction"](45.0,13.0,47.0,17.0););out geom;';
-
-function devAxis(ctx, opacity) {
-  const { L } = ctx, g = L.featureGroup(), lines = L.featureGroup().addTo(g);
-  const emoji = (em, size) => L.divIcon({ html: `<div class="m-emoji" style="font-size:${size}px">${em}</div>`, className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-  const draw = (pts, color, weight, dash) => {
-    L.polyline(pts, { pane: "vectors", color: "#fff", weight: weight + 3, opacity: 0.35, lineCap: "round" }).addTo(lines);
-    L.polyline(pts, { pane: "vectors", color, weight, dashArray: dash, lineCap: "round" }).addTo(lines);
-  };
-  draw(NORTH_ODSEK1, "#f87171", 3, "6,8");
-  draw(SOUTH_ODSEK1, "#7c3aed", 3.5, "8,6");
-  draw(SOUTH_ODSEK2, "#a78bfa", 3, "6,8");
-  for (const [pos, em, name] of STRUCTURES) L.marker(pos, { icon: emoji(em, 17), pane: "top" }).bindTooltip(esc(name), { direction: "top" }).addTo(g);
-  for (const [pos, name] of JUNCTIONS) L.marker(pos, { icon: emoji("🚏", 14), pane: "top" }).bindTooltip(esc(name), { direction: "top" }).addTo(g);
-  for (const [pos, em, t, d] of SECTIONS) L.marker(pos, { icon: emoji(em, 20), pane: "top" }).bindTooltip(`<b>${esc(t)}</b><br><span class="muted">${esc(d)}</span>`, { direction: "top" }).addTo(g);
-  g.once("add", () => {
-    ctx.bg("/api/map/overpass", { method: "POST", headers: { "Content-Type": "application/json", "X-FAP": "1" }, body: JSON.stringify({ query: H8_QUERY }) })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((json) => { if (json.partial) ctx.toast(ctx.t("map.live.devaxis_part")); for (const w of (json.elements || []).filter((e) => e.type === "way" && e.geometry)) draw(w.geometry.map((q) => [q.lat, q.lon]), "#dc2626", 4.5); })
-      .catch(() => ctx.toast(ctx.t("map.live.devaxis_osm")));
-  });
-  g.setOpacity = (v) => lines.eachLayer((l) => l.setStyle({ opacity: v }));
-  g.setOpacity(opacity);
-  return g;
-}
-
 // ------------------------------------------------------------------ ARSO stations
 const ARSO = {
   meteoMain: { kind: "meteo", url: "https://meteo.arso.gov.si/uploads/probase/www/observ/surface/text/sl/observation_si_latest.xml" },
@@ -393,9 +346,11 @@ function stationIcon(L, kind, s) {
   return L.divIcon({ className: "", iconSize: [32, 32], iconAnchor: [16, 16], html: `<div class="m-st" style="background:${pmColor(pm)}">${pm == null ? "–" : Math.round(pm)}</div>` });
 }
 
+// wind in km/h too: m/s says little to most people (user 29. 12. 2026)
+export const withKmh = (v, unit) => { const n = unit === "m/s" ? num(v) : null; return `${v}${unit ? ` ${unit}` : ""}${n == null ? "" : ` (${Math.round(n * 3.6)} km/h)`}`; };
 function stationPopup(kind, s) {
   const p = s.props;
-  const main = MAIN[kind].filter(([k]) => p[k] != null).map(([k, label, unit]) => `<dt>${esc(label)}</dt><dd>${esc(p[k])}${unit ? " " + unit : ""}</dd>`).join("");
+  const main = MAIN[kind].filter(([k]) => p[k] != null).map(([k, label, unit]) => `<dt>${esc(label)}</dt><dd>${esc(withKmh(p[k], unit))}</dd>`).join("");
   return `<div class="m-pop"><b>${esc(s.name)}</b><div class="muted">${TITLE[kind]}${s.id ? ` · ${esc(s.id)}` : ""}</div>
     ${main ? `<dl class="m-kv">${main}</dl>` : `<div class="muted">Ni trenutnih meritev.</div>`}
     <div class="muted">Meritev: ${esc(TIME[kind](p) || "—")} · Vir: ARSO</div></div>`;

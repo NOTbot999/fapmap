@@ -1,19 +1,19 @@
 // The picture of a mod in the frame of its kind (user 26. 12. 2026: »ikona je samo oblika oziroma okvir«): a layer in the outline of Slovenia, points in a
-// pin, terrain in a mountain, a tool in a gear, a 3D object in a cube, a look in a drop, a cave in its mouth. Inside is the mod's own preview picture, or
+// pin, terrain in a mountain, a tool in a gear, a 3D object in a cube, a look in a drop, a cave in its mouth, a game in a gamepad. Inside is the mod's own preview picture, or
 // its icon on a see-through one-colour ground. A modpack is no frame but a pile of cards (user 26. 12. 2026: »5 v vrsto … enobarvni in naj ponazorijo mode ki so v zbirki«): on the top one a small sign in one colour for each of its mods, in the shape of its kind, and in the corner how many there are. A small blue mark says that the mod is signed by the app's owner.
 //
 // Contract (no texts here: the page gives the title):
-//   KINDS = ["pack", "layer", "point", "terrain", "object", "tool", "look", "cave"]
+//   KINDS = ["pack", "layer", "point", "terrain", "object", "tool", "look", "cave", "game"]
 //   kindOf(row) -> one of KINDS      row.kind (mod.json "kind", or what the server read from its content) comes first
 //   KIND_COLOUR[kind] -> "#rrggbb"
 //   official(row) -> true: signed by the owner (every mod with code or of the app itself; the person's own collection is not)
-//   framed(row, {src, kinds, icon, size, title, tight}) -> <svg class="mod-frame" data-kind>     kinds: a modpack: the kind of each of its mods (null: not known);
-//                                tight: without the empty edge around the shape and as big as its box (the cards), size is not used
+//   framed(row, {src, kinds, icon, size, title, tight, seal}) -> <svg class="mod-frame" data-kind>     kinds: a modpack: the kind of each of its mods (null: not known);
+//                                tight: without the empty edge around the shape and as big as its box (the cards), size is not used; seal: how big the blue mark is there (.6)
 
-export const KINDS = ["pack", "layer", "point", "terrain", "object", "tool", "look", "cave"];
+export const KINDS = ["pack", "layer", "point", "terrain", "object", "tool", "look", "cave", "game"];
 const BY_TYPE = { layer: "layer", markers: "point", theme: "look", look3d: "look", cave: "cave", collection: "pack",
   building: "object", tree: "object", viaduct: "object", bridge: "object", house_plan: "object", other: "object" };
-export const KIND_COLOUR = { pack: "#fbbf24", layer: "#22c55e", point: "#fb7185", terrain: "#d6a273", object: "#a78bfa", tool: "#38bdf8", look: "#f472b6", cave: "#c4b5a0" };
+export const KIND_COLOUR = { pack: "#fbbf24", layer: "#22c55e", point: "#fb7185", terrain: "#d6a273", object: "#a78bfa", tool: "#38bdf8", look: "#f472b6", cave: "#c4b5a0", game: "#fb923c" };
 
 // 100 × 100; the outline of Slovenia is data/map/border.json to about 3 km
 export const SHAPES = {
@@ -24,12 +24,13 @@ export const SHAPES = {
   object: "M50 5L89 27V73L50 95L11 73V27Z",
   look: "M50 5C62 24 84 42 84 62A34 34 0 1 1 16 62C16 42 38 24 50 5Z",
   cave: "M8 92V56C8 26 28 8 50 8C74 8 92 28 92 56V92H72L64 80L52 92L40 82L30 92Z",
+  game: "M28 24H72C88 24 96 42 97 64C98 82 84 86 76 74L70 66H30L24 74C16 86 2 82 3 64C4 42 12 24 28 24Z",
   pack: "M17 20H83Q89 20 89 26V80Q89 86 83 86H17Q11 86 11 80V26Q11 20 17 20Z",
 };
 // the shape without the empty edge: the place of the picture in it
-const BOX = { layer: [4, 19, 93, 62], point: [16, 4, 68, 92], terrain: [4, 11, 92, 80], tool: [3, 3, 94, 94], object: [11, 5, 78, 90], look: [16, 5, 68, 91], cave: [8, 8, 84, 84], pack: [3, 4, 94, 93] };
+const BOX = { layer: [4, 19, 93, 62], point: [16, 4, 68, 92], terrain: [4, 11, 92, 80], tool: [3, 3, 94, 94], object: [11, 5, 78, 90], look: [16, 5, 68, 91], cave: [8, 8, 84, 84], game: [3, 24, 94, 58], pack: [3, 4, 94, 93] };
 // where the picture's middle is and how big an icon fits
-const MIDDLE = { layer: [47, 53, 27], point: [50, 38, 34], terrain: [58, 62, 34], tool: [50, 50, 38], object: [50, 50, 40], look: [50, 62, 34], cave: [50, 50, 38], pack: [50, 53, 38] };
+const MIDDLE = { layer: [47, 53, 27], point: [50, 38, 34], terrain: [58, 62, 34], tool: [50, 50, 38], object: [50, 50, 40], look: [50, 62, 34], cave: [50, 50, 38], game: [50, 46, 32], pack: [50, 53, 38] };
 
 function gear(teeth, out, inn) {
   const p = [], step = (Math.PI * 2) / teeth;
@@ -84,7 +85,7 @@ function signs(kinds) {
   });
 }
 
-function pile(row, { kinds, icon, size, title, tight, small }) {
+function pile(row, { kinds, icon, size, title, tight, small, seal }) {
   const c = KIND_COLOUR.pack, d = SHAPES.pack, [bx, by, bw, bh] = BOX.pack, n = kinds.length, text = String(n), hh = small ? 24 : 12, w = hh + (text.length - 1) * hh * .55, x = small ? 0 : 4, y = small ? -1 : 6;      // (left: on the cards the right corners have the ribbon and the blue mark)
   const id = `mf${++made}`, glow = el("linearGradient", { id: `${id}g`, x1: 0, y1: 0, x2: 1, y2: 1 }, el("stop", { offset: 0, "stop-color": c, "stop-opacity": .34 }), el("stop", { offset: 1, "stop-color": c, "stop-opacity": .07 }));
   const card = (turn, more) => el("path", { d, fill: "#17233b", stroke: c, "stroke-width": small ? 3.5 : 1.8, "stroke-linejoin": "round", transform: turn, ...more });
@@ -95,15 +96,15 @@ function pile(row, { kinds, icon, size, title, tight, small }) {
   ...(n ? signs(kinds) : icon ? [el("text", { x: 50, y: 53, "font-size": 38, "text-anchor": "middle", "dominant-baseline": "central" }, icon)] : []),
   n ? el("g", { class: "mod-count" }, el("rect", { x, y, width: w, height: hh, rx: hh / 2, fill: c, stroke: "#0f172a", "stroke-width": small ? 3 : 1.5 }),
     el("text", { x: x + w / 2, y: y + hh / 2 + .3, "font-size": hh * .74, "font-weight": 800, fill: "#1c1917", "text-anchor": "middle", "dominant-baseline": "central" }, text)) : null,
-  official(row) ? tick(tight ? "translate(47 47) scale(.5)" : null) : null);
+  official(row) ? tick(tight ? `translate(${90 - 86 * seal} ${90 - 86 * seal}) scale(${seal})` : null) : null);
 }
 
 const tick = (transform) => el("g", { class: "mod-official", transform }, el("circle", { cx: 86, cy: 86, r: 12, fill: "#2563eb", stroke: "#0f172a", "stroke-width": 3 }),
   el("path", { d: "M80 86L85 91L92 81", fill: "none", stroke: "#fff", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round" }));
 
-export function framed(row, { src = null, kinds = [], icon = "📦", size = 46, title = "", tight = false } = {}) {
+export function framed(row, { src = null, kinds = [], icon = "📦", size = 46, title = "", tight = false, seal = .6 } = {}) {
   const kind = kindOf(row);
-  if (kind === "pack") return pile(row, { kinds, icon, size, title, tight, small: !tight && size < 90 });
+  if (kind === "pack") return pile(row, { kinds, icon, size, title, tight, small: !tight && size < 90, seal });
   const d = SHAPES[kind], colour = KIND_COLOUR[kind], id = `mf${++made}`, [x, y, fit] = MIDDLE[kind];
   const text = el("text", { x, y, "font-size": fit, "text-anchor": "middle", "dominant-baseline": "central" }, icon);
   const inside = el("g", { "clip-path": `url(#${id}c)` }, el("rect", { width: 100, height: 100, fill: `url(#${id}g)` }));
@@ -113,7 +114,7 @@ export function framed(row, { src = null, kinds = [], icon = "📦", size = 46, 
     im.addEventListener("error", () => { im.remove(); inside.append(text); });                    // no picture any more: the icon
     inside.append(im);
   } else inside.append(text);
-  const mark = tight ? `translate(${(bx + bw - 8 - 86 * 0.6).toFixed(1)} ${(by + bh - 8 - 86 * 0.6).toFixed(1)}) scale(.6)` : null;      // smaller, in the corner of the shape
+  const mark = tight ? `translate(${(bx + bw - 8 - 86 * seal).toFixed(1)} ${(by + bh - 8 - 86 * seal).toFixed(1)}) scale(${seal})` : null;      // smaller, in the corner of the shape
   return el("svg", { class: "mod-frame", viewBox: tight ? `${bx - 3} ${by - 3} ${bw + 6} ${bh + 6}` : "0 0 100 100", width: tight ? "100%" : size, height: tight ? "100%" : size, "data-kind": kind, "data-pics": src ? 1 : 0, role: title ? "img" : null,
     "aria-label": title || null, "aria-hidden": title ? null : "true" },
   title ? el("title", {}, title) : null,

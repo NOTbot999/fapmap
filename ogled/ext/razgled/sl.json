@@ -1,0 +1,43 @@
+{
+  "razgled": {
+    "rail": "Razgled: kaj se vidi s tega mesta",
+    "title": "🔭 Razgled",
+    "close": "Zapri",
+    "pick": "🎯 Klikni na teren",
+    "pick_title": "Izberi mesto opazovalca s klikom na teren",
+    "pick_hint": "Klikni na teren, kjer stoji opazovalec (Esc ali gumb znova: prekliči).",
+    "middle": "📍 Sredina pogleda",
+    "middle_title": "Opazovalec na terenu sredi zaslona",
+    "eye": "Višina opazovalca nad tlemi",
+    "eye_1_7": "🧍 1,7 m",
+    "eye_10": "🗼 10 m",
+    "eye_30": "🗼 30 m",
+    "eye_100": "🚁 100 m",
+    "eye_own": "Svoja višina v metrih (Enter)",
+    "radius": "Kako daleč",
+    "hidden": "Pokaži skrito (rdeče)",
+    "clear": "🧹 Počisti",
+    "share": "Vidi se {p} % površine v krogu {r}.",
+    "known": "Znan teren je le na {p} % kroga; odstotek velja samo zanj.",
+    "farthest": "Najdlje: {d} proti {dir} ({deg}°).",
+    "nothing": "S te točke se ne vidi nič.",
+    "where": "Opazovalec: E {E}, N {N}, tla {z} m n.m., oči {eye} m nad tlemi.",
+    "no_ground": "Tu še ni terena – počakaj, da se naloži, ali izberi drugo mesto.",
+    "help": "Zeleno je vse, kar se od opazovalca vidi. Upoštevana sta ukrivljenost Zemlje in lom svetlobe (k = 0,13). Stavbe in drevesa niso upoštevani – le teren. Kjer terena še ni, ni barve.",
+    "franc": {
+      "mod": "razgled",
+      "name": "Razgled",
+      "view": "terrain3d",
+      "what": "V Slovenija 3D pobarva, kaj se vidi z izbranega mesta.",
+      "how_on": "V Slovenija 3D odpri ⛰ 3D teren → Teren → 🔭 Razgled ali reci »odpri razgled«, nato izberi mesto.",
+      "not_installed": "Za to potrebuješ mod »Razgled« (🧩 Modi).",
+      "open_how": "Odpri Slovenija 3D, nato pošlji okenski dogodek »fapmap:mod-command« z detail {id: \"razgled\", cmd: \"open\"}.",
+      "warning": "Upoštevan je le teren, stavbe in drevesa ne.",
+      "keywords": ["razgled", "vidno polje", "kaj se vidi"],
+      "commands": {
+        "open": "Odpre okno 🔭 Razgled.",
+        "close": "Zapre okno 🔭 Razgled; pobarvani razgled ostane."
+      }
+    }
+  }
+}

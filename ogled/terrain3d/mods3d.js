@@ -39,7 +39,7 @@ export function createMods3d({ view, t }) {
   const layerOn = (l) => { const o = row(l.id); return !!o && o.visible !== false; };
   const looks = () => (view.layerDoc?.layers || []).filter((l) => l.mod && l.type === "look3d");
   // what the switches show of the shared layers (not the sliders: a slider being dragged is never drawn again)
-  const sigNow = () => JSON.stringify(looks().map((l) => { const o = row(l.id); return o && [o.id, o.visible !== false, o.look !== false, !!o.extra]; }));
+  const sigNow = () => JSON.stringify([view.lookLacks?.(), ...looks().map((l) => { const o = row(l.id); return o && [o.id, o.visible !== false, o.look !== false, !!o.extra]; })]);
 
   // a look in the shared overlays (the same list as ▤ Sloji) or not
   function setLook(l, yes) {
@@ -61,7 +61,7 @@ export function createMods3d({ view, t }) {
   // a 3D look (Maketa železnice); for the look in use also tracks, roads, miniature: they use its pictures
   function lookParts(l) {
     const s = S(), o = row(l.id), on = layerOn(l), parts = [];
-    const active = view.lookState?.id ? view.lookState.id === l.id : view.looks?.list?.[0]?.id === l.look;
+    const lacks = view.lookLacks?.() || [], active = view.lookState?.id ? view.lookState.id === l.id : view.looks?.list?.[0]?.id === l.look;
     // the pack's own names (look3d.ui, e.g. Neon); the maketa's note only under its own name
     const btn = l.double?.button || M("maketa");
     parts.push(box(["🏞 ", l.name], btn === M("maketa") ? M("maketa_sub") : "", on, (v) => setLook(l, v)));
@@ -70,6 +70,8 @@ export function createMods3d({ view, t }) {
         check({ label: btn, value: o.look !== false, onChange: (v) => { patch(l.id, { look: v }); render(); } }),
         l.double?.extra && o.look !== false ? check({ label: ["✨ ", l.double.extra], value: !!o.extra, onChange: (v) => { patch(l.id, { extra: v }); render(); } }) : "",
         slider({ label: l.double?.slider || M("land"), min: 0, max: 1, step: 0.05, value: o.opacity ?? 0, fmt: pct, onInput: (v) => patch(l.id, { opacity: v }) }),
+        active && lacks.length ? h("div", { class: "note t3-lacks" }, M(`look_lacks_${lacks.join("_")}`), " ",
+          h("button", { type: "button", class: "t3-lacks-on", onclick: () => { for (const k of lacks) view.set(k, true); render(); } }, M("look_lacks_on"))) : "",
         l.double?.needs?.length ? needsBox(l.double.needs, h, view.bus) : ""));
     }
     if (active) {

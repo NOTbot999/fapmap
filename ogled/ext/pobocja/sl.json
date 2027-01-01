@@ -1,0 +1,86 @@
+{
+  "pobocja": {
+    "title": "Nevarna pobočja",
+    "snow": "❄ Plazovita strmina",
+    "rock": "Doseg skal",
+    "soil": "💧 Kje odnaša zemljo",
+    "snow_warn": "To ni napoved plazov. Mod ne pozna snega in današnjih razmer. Pred turo preberi plazovni bilten ARSO.",
+    "rock_warn": "Samo za učenje. Mod ne ve, ali je skala trdna, in ne pozna mrež, nasipov in gozda, ki ustavi kamenje.",
+    "soil_warn": "Samo za učenje. Slika primerja pobočja med seboj; vrste tal in količine dežja ne pozna.",
+    "snow_how": "Pobarvana so pobočja od 30° do 45°. Še bolj strma so brez barve, a jih mod pri turi in pri svetu pod njimi upošteva. Tudi na bolj položnem plaz ni izključen. Modro je svet pod strmino do kota 23°.",
+    "rock_how": "Stena je pobočje od 50° (previdno od 45°). Doseg je tam, kjer je črta od stene strmejša od 32° (previdno 28°).",
+    "soil_how": "Upošteva naklon, s kolikšnega dela pobočja voda teče skozi točko in ali so tam gozd, travnik ali njiva. Brez barve so tudi grape, potoki, skale in kraji brez podatka.",
+    "middle": "Tu, kjer gledam",
+    "pick": "Izberi točko",
+    "pick_now": "Klikni na teren …",
+    "clear": "Počisti",
+    "size": "Velikost",
+    "careful": "Previdneje (več sten, daljši doseg)",
+    "strength": "Moč barv",
+    "loading": "Nalagam višine … {p} %",
+    "counting": "Računam …",
+    "no_ground": "Tam ni terena. Poglej proti tlom ali izberi drugo točko.",
+    "no_heights": "Za ta kraj ni višin terena.",
+    "cover": "Podatkov o gozdu, travnikih in njivah ni bilo mogoče naložiti. Poskusi znova.",
+    "failed": "Izračun ni uspel. Poskusi znova.",
+    "missing": "Za {p} % kvadrata ni višin. Tam ni barve, kar ne pomeni, da je varno.",
+    "missing_out": "Za {p} % sveta okoli kvadrata ni višin. Kar bi od tam prišlo v kvadrat, ni upoštevano.",
+    "snow_1": "30–35°",
+    "snow_2": "35–40°",
+    "snow_3": "40–45°",
+    "snow_reach": "pod takim pobočjem",
+    "rock_3": "stena, od koder lahko pade kamen",
+    "rock_1": "do sem bi se lahko prikotalil",
+    "soil_1": "malo",
+    "soil_2": "srednje",
+    "soil_3": "veliko",
+    "no_tours": "V tem kvadratu ni tvojih sledi ali poti. Dodaj sled (Zemljevid → Sledi) ali izračunaj pot v Navigaciji.",
+    "tours_free": "Preverjeni deli tvojih sledi in poti ({n}) ne prečkajo takega pobočja in ne gredo pod njim. To ne pomeni, da ni nevarnosti.",
+    "cross": "{name}: prečka {m}, začne se {at} od začetka",
+    "below": "{name}: pod pobočjem {m}, začne se {at} od začetka",
+    "more": "Še odsekov: {n}",
+    "way": "Pot iz Navigacije",
+    "franc": {
+      "mod": "pobocja",
+      "name": "Nevarna pobočja",
+      "view": "terrain3d",
+      "what": "Pobarva pobočja, kjer so po naklonu možni snežni plazovi, doseg skal pod stenami in kje voda odnaša zemljo.",
+      "how_on": "V Slovenija 3D odpri ⛰ 3D teren → Teren → ⚠ Nevarna pobočja ali reci »pokaži plazovito strmino«.",
+      "not_installed": "Za to potrebuješ mod »Nevarna pobočja« (🧩 Modi).",
+      "open_how": "Odpri Slovenija 3D, nato pošlji okenski dogodek »fapmap:mod-command« z detail {id: \"pobocja\", cmd: \"snow\"}.",
+      "warning": "Samo za učenje. Mod ne pozna snega in današnjih razmer, ni napoved plazov in ne nadomešča plazovnega biltena ARSO.",
+      "keywords": [
+        "plazovi",
+        "plazovita strmina",
+        "padajoče kamenje",
+        "doseg skal",
+        "erozija",
+        "odnaša zemljo"
+      ],
+      "qa": [
+        {
+          "q": "Ali je tura varna pred plazovi?",
+          "a": "Tega ne vem. Pokažem le, kje je pobočje dovolj strmo. Za današnjo nevarnost preberi plazovni bilten ARSO."
+        },
+        {
+          "q": "Kako vidim svojo turo?",
+          "a": "Sled ali pot iz Navigacije, ki teče skozi kvadrat, se pri Plazoviti strmini preveri sama. V oknu so našteti deli, ki prečkajo strmino ali gredo pod njo."
+        }
+      ],
+      "commands": {
+        "open": "odpre okno",
+        "close": "zapre okno",
+        "snow": "pokaže plazovito strmino",
+        "rock": "pokaže doseg skal",
+        "soil": "pokaže, kje odnaša zemljo",
+        "clear": "počisti sliko"
+      }
+    },
+    "snow_small": "Slika je iz celic po {m} m: krajših strmin ne vidi, tudi če niso pobarvane. Za več podrobnosti izberi manjši kvadrat.",
+    "rock_small": "Slika je iz celic po {m} m: manjših sten ne vidi, tudi če jih ni pobarvanih. Za več podrobnosti izberi manjši kvadrat.",
+    "slow": "Višine se ne naložijo. Poskusi znova čez nekaj trenutkov.",
+    "tours_failed": "Vseh sledi ni bilo mogoče prebrati, zato ta seznam ni popoln.",
+    "tours_out": "Zunaj kvadrata, zato nepreverjeno: {m}.",
+    "tours_blind": "Brez podatka o naklonu, zato nepreverjeno: {m}."
+  }
+}

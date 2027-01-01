@@ -3,8 +3,8 @@
 // "place", modplaces.js); the ten sets of them are collections (mods/zbirka-*, collections.js; until 25. 12. 2026 a set had one button here).
 //
 // Contract:
-//   mapTool(ctx, {id, icon, key, make, beside?}) / terrainTool(host, {same}) -> entry      from a mod's hook (host "map" / "terrain3d")
-//       beside: true    on the map its window stays open beside the other windows that say so (map/view.js closeOthers): only for a tool that hears no click on the map without its own button
+//   mapTool(ctx, {id, icon, key, make}) / terrainTool(host, {same}) -> entry      from a mod's hook (host "map" / "terrain3d")
+//       (the windows of mods stay open beside each other on the map, and a click goes to the one that waits for it: map/modmap.js, map/view.js closeOthers, setTool)
 //        key = the mod's part of the texts (sl.json): <key>.title, <key>.what (one line about it)
 //        make(M) -> {open?(args), close?(), cmd?: {name: fn(args)}, clear?(), isClear?(), precious?()}   called at the first opening; fills M.body
 //   Every window has the app's row ↶ ↷ 🗑 ↺ (steps.js; an older app has none), without a line in the mod:
@@ -41,8 +41,8 @@ const LESSON = ["q", "do", "a", "teacher"];
 
 // ------------------------------------------------------------------ parts of a window
 export const num = (v, digits = 0) => v.toLocaleString("sl-SI", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-export const btn = (text, onclick, { on = false, primary = false, title = null, id = null } = {}) =>
-  h("button", { type: "button", class: `mk-btn${on ? " on" : ""}${primary ? " primary" : ""}`, title, id, onclick }, text);
+export const btn = (text, onclick, { on = false, primary = false, title = null, id = null, disabled = false } = {}) =>
+  h("button", { type: "button", class: `mk-btn${on ? " on" : ""}${primary ? " primary" : ""}`, title, id, disabled, onclick }, text);
 export const row = (...c) => h("div", { class: "mk-row" }, ...c);
 export const note = (text, cls = "") => h("div", { class: `mk-note ${cls}` }, text);
 export const field = (label, el) => h("label", { class: "mk-field" }, h("span", {}, label), el);
@@ -55,6 +55,17 @@ export function check(label, value, onchange) {
   const el = h("input", { type: "checkbox", onchange: () => onchange(el.checked) });
   el.checked = !!value;
   return Object.assign(h("label", { class: "mk-check" }, el, label), { input: el });
+}
+// A window drawn anew after something was saved: not while the user writes in a field of root or holds the mouse down there (the field would lose what is
+// being typed, the button would be gone before the click); then as soon as that is over. draw() asks for it, draw.now() does it at once, draw.off() ends it
+export function gently(root, paint) {
+  let owed = false, down = false, over = false;
+  const writing = () => { const a = document.activeElement; return root.contains(a) && a.matches("textarea, input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=button])"); };
+  const run = () => { if (owed && !down && !over && !writing()) { owed = false; paint(); } };
+  const press = () => { down = true; }, free = () => { if (down) { down = false; setTimeout(run, 30); } }, left = () => setTimeout(run, 0);
+  root.addEventListener("pointerdown", press); root.addEventListener("focusout", left);
+  for (const k of ["pointerup", "pointercancel"]) window.addEventListener(k, free, true);
+  return Object.assign(() => { owed = true; run(); }, { now: () => { owed = false; paint(); }, off() { over = true; for (const k of ["pointerup", "pointercancel"]) window.removeEventListener(k, free, true); } });
 }
 // rows [[cell, …]], pressed(i) makes the rows buttons (mouse and Enter)
 export function table(head, rows, pressed = null) {
@@ -147,7 +158,7 @@ function lesson(T, W, id, title) {
     row(show, btn(W("sheet"), () => saveFile(`${id}-ucna-ura.html`, lessonHtml({ title, parts, sources: T("sources"), words: { lesson: W("lesson"), mine: W("mine"), made: W("made") } }), "text/html"), { title: W("sheet_title") })));
 }
 
-function tool(place, { id, icon, key, make, beside = false }) {
+function tool(place, { id, icon, key, make }) {
   const T = (k, v) => place.t(`${key}.${k}`, v), W = (k, v) => place.t(`modkit.${k}`, v), title = `${icon} ${T("title")}`;
   let inner = null, M = null, win = null, steps = null, picks = null, begun = false, touched = false, quiet = false, owed = null, asked = 0, reads = Promise.resolve();
   const msg = h("div", { class: "mk-msg", role: "status" }), keep = keeper(place.api, id);
@@ -169,7 +180,7 @@ function tool(place, { id, icon, key, make, beside = false }) {
     const body = h("div", { class: "mk-body" }), clocks = [], trash = [];
     let live = true, drawn = false;                                 // live false: made anew (🗑), nothing of this one counts any more
     if (!win) place.clicks?.(used);                                 // a mark on the map, a hill in 3D
-    win ||= place.window({ id, title, beside, onClose: () => M?.end() });
+    win ||= place.window({ id, title, onClose: () => M?.end() });
     const clock = (tick, ms, onStop = () => {}) => {
       let timer = 0, last = 0;
       const c = { get running() { return !!timer; },
@@ -244,10 +255,10 @@ function tool(place, { id, icon, key, make, beside = false }) {
 }
 
 // ------------------------------------------------------------------ the map
-const mapWindow = (ctx, view) => ({ id, title, onClose, beside = false }) => {
+const mapWindow = (ctx, view) => ({ id, title, onClose }) => {
     const body = h("div", { class: "m-panel-body" });
     const el = h("section", { class: "m-panel mk-win", id: `m-panel-${id}`, hidden: true }, h("h3", {}, title, h("button", { type: "button", title: ctx.t("modkit.close_esc"), onclick: () => p.close() }, "×")), body);
-    const p = { el, body, exclusive: true, beside, isOpen: () => !el.hidden, close() { if (!el.hidden) { el.hidden = true; onClose(); } },
+    const p = { el, body, exclusive: true, isOpen: () => !el.hidden, close() { if (!el.hidden) { el.hidden = true; onClose(); } },
       open() { view.closeOthers(p); el.hidden = false; },
       drop() { el.remove(); view.panels.delete(id); } };
     view.panelHost.append(el);
@@ -264,12 +275,12 @@ function mapPlace(ctx, all) {
     M.isPicking = () => !!all.pick;                              // a layer of the mod lets the click through to the map then
     M.pick = (text) => new Promise((resolve) => {
       M.stopPick();
-      all.pick?.cancel?.();                                   // another tool that is open beside this one (beside) still waited for its click
+      all.pick?.cancel?.();                                   // another tool that is open beside this one still waited for its click
       if (view.toolActive()) view.panels.get("draw")?.cancel?.();
       M.say(text);
       view.setTool(true);
       const click = (e) => stop([e.latlng.lat, e.latlng.lng]);
-      const key = (e) => { if (e.key === "Escape") { e.stopPropagation(); stop(null); } };
+      const key = (e) => { if (e.key === "Escape" && !e.cancelBubble && (view.myTurn?.() ?? true)) { e.stopPropagation(); stop(null); } };
       const mine = all.pick = { cancel: () => stop?.(null) };                              // one pick at a time on the map, whichever mod asked
       stop = (at) => {
         stop = null; map.off("click", click); window.removeEventListener("keydown", key, true); M.say();

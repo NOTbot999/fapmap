@@ -4,17 +4,22 @@
 // Contract:
 //   GROUPS                       the groups in order: kind, pack, state, source, rating, size, date, downloads, licence
 //   valuesOf(group, row, ctx) -> [value]       ctx = {packs: Map(mod id -> [pack ids]), now (seconds), online}
+//   placeOf(row) -> "none" only in the repository | "off" on this computer, switched off | "on" switched on, also through a collection | "gone" neither here nor
+//                                in the repository      the one rule behind the signs, the legend and the group »Stanje« (user 27. 12. 2026: »jasno vidno kaj je repozitori kaj je preneSeno in kaj vklopljeno.«)
+//   waits(row) -> true: came with the app and nobody asked for it (or put back with 🗑): it stands in 🌐 Repozitorij
+//   prune(picks, rows, ctx)      takes out the ticks that none of the rows has (another tab was opened)
 //   packsOf(rows) -> {of: Map(mod id -> [pack ids]), names: Map(pack id -> name)}
 //   matches(row, q, ctx) -> 0 no hit … 3 in the name      every word of q must be in the row (case and accents do not matter)
 //   search(rows, {q, picks: {group: Set}, ctx}) -> {rows, counts: {group: Map(value -> n)}}     counts: what a tick would show with the other groups as
 //                                they are; a value without a hit is there only when it is ticked
+//   byName(rows, q) -> {named, rest}      named: every word of q is in the name; the very name first, then those that begin with it, else as they came
 //   sortRows(rows, key, dir, {q, ctx}) -> a new array            SORT_KEYS, SORT_DIR[key] the direction a sort starts in
 import { KINDS, kindOf } from "../shared/modframe.js";
 import { isSet, membersOf } from "../shared/modsets.js";
 import { newer, sourceKey } from "./mods.js";
 
 export const GROUPS = ["where", "kind", "pack", "state", "source", "rating", "size", "date", "downloads", "licence"];
-const ORDER = { kind: KINDS, state: ["on", "off", "none", "update"], rating: ["4", "3", "2", "1", "none"], size: ["s", "m", "l", "xl", "none"],
+const ORDER = { kind: KINDS, state: ["on", "off", "none", "gone", "update"], rating: ["4", "3", "2", "1", "none"], size: ["s", "m", "l", "xl", "none"],
   date: ["week", "month", "year", "older", "none"], downloads: ["100", "10", "1", "0"] };
 export const SORT_KEYS = ["match", "name", "popular", "rating", "added", "updated", "size"];
 export const SORT_DIR = { match: "desc", name: "asc", popular: "desc", rating: "desc", added: "desc", updated: "desc", size: "desc" };
@@ -36,14 +41,33 @@ export function packsOf(rows) {
   return { of, names };
 }
 
+export const waits = (r) => r.source === "shelf" || (r.ships === "shelf" && r.enabled === false && !r.taken && !r.guest);
+
+// a row of 🕘 Zgodovina says it itself (state: on | off | none, available: false = the server has it no more)
+export function placeOf(r) {
+  const ran = !!(r.via || []).length || !!r.guest;
+  if (waits(r) && !ran) return "none";
+  const said = r.dev && r.state === "none" ? "" : r.state;           // (its installed copy is gone, but it runs from the source folder)
+  if (said ? said === "none" : !(r.installed || r.local || r.dev)) return r.gone || r.available === false ? "gone" : "none";
+  return ran || !(said ? said === "off" : r.enabled === false) ? "on" : "off";
+}
+
+export function prune(picks, rows, ctx = {}) {
+  for (const g of GROUPS) {
+    if (!picks[g]?.size) continue;
+    const there = new Set((rows || []).flatMap((r) => valuesOf(g, r, ctx)));
+    picks[g] = new Set([...picks[g]].filter((v) => there.has(v)));
+  }
+}
+
 export function valuesOf(group, r, ctx = {}) {
   switch (group) {
     case "where": return r.where ? [r.where] : [];            // only in the viewer of the site: "here" | "app"
     case "kind": return [kindOf(r)];
     case "pack": return isSet(r) ? [r.id] : ctx.packs?.get(r.id) || [];
     case "state": {
-      const here = !!(r.installed || r.local), out = [!here ? "none" : r.enabled === false && !(r.via || []).length && !r.guest ? "off" : "on"];
-      if (here && (r.update || (r.latest && newer(r.latest, r.installed || r.version)))) out.push("update");
+      const at = placeOf(r), out = [at];
+      if ((at === "on" || at === "off") && (r.update || (r.latest && newer(r.latest, r.installed || r.version)))) out.push("update");
       return out;
     }
     case "source": return [r.source === "shelf" ? "shelf" : sourceKey(r)];
@@ -87,6 +111,13 @@ export function search(rows, { q = "", picks = {}, ctx = {} } = {}) {
     counts[g] = new Map([...counts[g]].sort(([a], [b]) => (o ? o.indexOf(a) - o.indexOf(b) : String(nm(a)).localeCompare(String(nm(b)), "sl"))));
   }
   return { rows: out, counts };
+}
+
+export function byName(rows, q = "") {
+  const words = plain(q).split(/\s+/).filter(Boolean), whole = words.join(" "), nm = (r) => plain(r.name || r.id);
+  if (!words.length) return { named: [], rest: [...rows] };
+  const rank = (r) => (nm(r) === whole ? 0 : nm(r).startsWith(whole) ? 1 : 2), hit = (r) => words.every((w) => nm(r).includes(w));
+  return { named: rows.filter(hit).sort((a, b) => rank(a) - rank(b)), rest: rows.filter((r) => !hit(r)) };
 }
 
 export function sortRows(rows, key = "name", dir = SORT_DIR[key], { q = "", ctx = {} } = {}) {

@@ -3,7 +3,13 @@
 //
 // Contract (pure, tests/test_popup_place.py):
 //   clearPlace(box, room, over, gap = 8) -> {x, y} the nearest place of the box where it is inside the room and touches nothing of `over` | null: there is none
+//   shownProps(feature) -> [[key, value]] of a GetFeatureInfo answer worth showing; [] = the layer is only a picture
 //     box {x, y, w, h}, room {l, t, r, b}, over [{l, t, r, b}], all in the px of the window
+
+// what of a WMS answer says something to a person: a layer that is only a picture (shaded relief, orthophoto) answers with the colour of its
+// pixel (GRAY_INDEX 175, RED_BAND …), and that is left out (28. 12. 2026)
+const PIXEL = /^(gray_index|palette_index|(red|green|blue|alpha)_band|band_?\d+)$/i;
+export const shownProps = (feature) => Object.entries(feature?.properties || {}).filter(([k, v]) => v !== null && v !== "" && !PIXEL.test(k));
 
 export function clearPlace(box, room, over, gap = 8) {
   const { w, h } = box, maxX = room.r - w, maxY = room.b - h;

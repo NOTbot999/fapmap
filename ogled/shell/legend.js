@@ -133,7 +133,7 @@ export function createLegend({ api, bus, state, host, filter3d = false, onToggle
     const colour = layer.style?.colour || layer.style?.color;
     const slot = h("div", { class: "menu-legend" }, colour ? h("div", { class: "menu-legend-item" }, h("span", { class: "legend-swatch", style: `background:${colour}` })) : h("small", { class: "muted" }, "…"));
     const row = h("div", { class: "legend-row", dataset: { id: layer.id } }, h("div", { class: "shown-base" }, layer.name), slot);
-    if (!colour) legendInto(api, layer.id, slot, false).then(() => { if (slot.childElementCount) return; const all = row.parentElement; row.remove(); if (all && !all.querySelector(".legend-row")) all.remove(); });
+    if (!colour) legendInto(api, layer.id, slot, false, filter3d ? "3d" : "map").then(() => { if (slot.childElementCount) return; const all = row.parentElement; row.remove(); if (all && !all.querySelector(".legend-row")) all.remove(); });
     return row;
   }
 

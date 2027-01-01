@@ -8,7 +8,7 @@
 //                            a track with pauses, several <trkseg>, comes as one track for every part)
 //   readText(file) -> the text of a person's file in its own encoding (readable č, š, ž also from windows-1250)
 //   HEX: a colour that may go into a style (the rest of a file's "color" is not trusted)
-//   fileError(e, t) -> what is wrong with the file, in the page's words (web/map/sl.json map.files)
+//   FileError(key), fileError(e, t) -> what is wrong with the file, in the page's words (web/map/sl.json map.files)
 //   okLL([lat, lon]) -> a valid place in degrees
 //   cleanFeature(f) -> f, f without its bad points, or null when it cannot be drawn
 
@@ -80,7 +80,7 @@ export function cleanFeature(f) {
   return good.length === f.coords.length ? f : { ...f, coords: good };
 }
 
-class FileError extends Error {
+export class FileError extends Error {
   constructor(key) { super(key); this.key = key; }
 }
 export const fileError = (e, t) => (e instanceof FileError ? t(`map.files.${e.key}`) : e.message);

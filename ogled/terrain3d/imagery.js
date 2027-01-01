@@ -14,16 +14,19 @@
 //                             keeps the picture it has until one of the new source is here (its own sharp one for OLD_MS also
 //                             while only a coarse new one is)
 //                             now = performance.now() of this frame (all ages are real ms, never frame counts)
-//   img.request(list)     list of patches by priority (nearest first); starts at most a few loads
+//   img.request(list, now, ahead)   list of patches by priority (terrain.js _images); starts at most a few loads. The first `ahead`
+//                         of them are in view or close: all they need goes before anything of the others (only the few root images are
+//                         asked for everybody first)
 //   img.forget(u)         the patch was dropped (its materials are freed; images stay cached)
 //   img.evict(now, cam, lod)  keeps the cache under its size; never drops an image used in the last KEEP_MS, and drops
 //                         an image that arrived too late (no patch ever showed it) after NEVER_SHOWN_MS. Over the size,
 //                         images this place does not need in any direction go first (cam = {E, N, z}: a patch of size S
 //                         is refined within S * lod of the camera), then the least recently used: turning on the spot
 //                         keeps the pictures behind the camera (user report: textures vanish when turning)
-//   img.inflight, img.failed
+//   img.inflight, img.failed (patches asked for now whose picture did not come, also at the second try), img.failures (all failed loads)
 //   cache entry: {tex, used: ms, shown: bool, live: materials using it, free: spare window textures}
-// Failed loads are retried after 5 s, 10 s … at most 1 min.
+// Failed loads are retried after 5 s, 10 s … at most 1 min; when a load works again after BACK_AFTER failures in a row,
+// every load that comes lets BACK_STEP waiting ones go, until one fails again (a place without a picture must not hold up the others).
 //
 // Engine-core step 1 (measured in step 0): images that arrived after their patch was gone were never evicted (12–28 %
 // of the cache); ages were counted in frames (600 frames = 10 s at 60 Hz, 4 s at 144 Hz); every patch dropped with a
@@ -38,7 +41,7 @@
 //
 // Never bare (user report 2026-12-08: flat green squares with sharp edges while a few images loaded): every patch
 // has two stand-ins, its 32 km root image and its 4 km ancestor image. request() asks for the missing stand-ins of
-// the listed patches before any patch's own image, material() keeps them marked as used while a patch depends on
+// the listed patches before any patch's own image (those ahead first, then the others), material() keeps them marked as used while a patch depends on
 // them, and evict() never drops a root image. So a patch waits at most for two small images, not for its own turn.
 
 import { SRGBColorSpace, Texture, ClampToEdgeWrapping, LinearMipmapLinearFilter } from "./three.js";
@@ -55,6 +58,8 @@ const KEEP_MS = 10000;               // an image used this recently is never evi
 const NEVER_SHOWN_MS = 30000;        // an image no patch showed (and no shown patch needs as a stand-in) goes after this
 const BLOCK_PX = 1024, MAX_BLOCK_M = 32000;   // the server's block pictures (layerimg.py, the same numbers)
 const RETRY_MS = 5000, RETRY_MAX_MS = 60000;
+const BACK_AFTER = 3, BACK_STEP = 2;
+const SOFT_MS = 300000;              // "soft" (X-Cache): a less sharp picture while GURS does not answer; after PARTIAL_TRIES asked again this often
 const OLD_MS = 8000;
 const HI_PX = 1024;                  // a 500 m patch: 0.5 m a pixel, 1 km: 1 m (the server draws at most 1024)
 // a picture the server marked "partial" (X-Cache; e.g. Javne parcele of a cadastral municipality still loading,
@@ -82,6 +87,11 @@ export class Imagery {
     this.blocks = new Map();         // block on its way -> loads that wait for it
     this.inflight = 0;
     this.failed = 0;
+    this.failures = 0;
+    this.row = 0;                    // failures in a row
+    this.lacking = [];               // the states of the patches asked for last time that failed, in their order
+    this.backAt = -RETRY_MS;         // when that was tried last
+    this.back = false;               // the source works again: those that wait go on (_goOn)
     this.source = { ortho: "gurs" };
     this.compare = null;
     this.generation = 0;
@@ -99,7 +109,9 @@ export class Imagery {
     this.abort.abort();
     this.abort = new AbortController();
     this.state.clear();
-    this.failed = 0;
+    this.failed = this.row = 0;
+    this.back = false;
+    this.lacking = [];
     return true;
   }
 
@@ -214,26 +226,23 @@ export class Imagery {
     if (!(c.live > 0)) c.tex.image?.close?.();
   }
 
-  request(list, now = performance.now()) {
-    const srcs = this._sources(), seen = new Set(), first = [];
-    for (const u of list) {                                   // the stand-ins of every listed patch come first
-      for (const a of this.standIns(u)) {
-        for (const src of srcs) {
-          const k = this._key(a.S, a.e0, a.n0, src);
-          if (!seen.has(k) && !this.cache.has(k)) { seen.add(k); first.push([a, src]); }
+  request(list, now = performance.now(), ahead = list.length) {
+    const srcs = this._sources(), seen = new Set(), roots = [], parts = [[], []];
+    for (const [n, part] of [list.slice(0, ahead), list.slice(ahead)].entries()) {
+      const mids = [];                                        // the stand-ins of a part's patches come before their own
+      for (const u of part) {
+        for (const a of this.standIns(u)) {
+          for (const src of srcs) {
+            const k = this._key(a.S, a.e0, a.n0, src);
+            if (!seen.has(k) && !this.cache.has(k)) { seen.add(k); (a.S === ROOT ? roots : mids).push([a, src]); }
+          }
         }
       }
+      parts[n].push(...mids, ...part.flatMap((u) => srcs.map((src) => [u, src])));
     }
-    first.sort((a, b) => b[0].S - a[0].S);                    // roots before the 4 km images
+    this.lacking = list.flatMap((u) => srcs.map((src) => this.state.get(this._key(u.S, u.e0, u.n0, src))).filter((s) => s?.fails > 0));
+    this.failed = list.filter((u) => srcs.some((src) => this.state.get(this._key(u.S, u.e0, u.n0, src))?.fails > 1)).length;
     const max = MAX_INFLIGHT * srcs.length;
-    for (const [key, f] of this.refresh) {                   // partial pictures whose time has come: asked again
-      if (this.inflight >= max) return;
-      if (now < f.at) continue;
-      const st = this.state.get(key) || {};
-      if (st.loading) continue;
-      if (this.cache.has(key)) this._load(key, f.url, st, f.S, f.tries);   // the entry stays until the new one is here
-      else this.refresh.delete(key);
-    }
     const behind = [];                                        // patches whose block is on its way already
     const start = (u, src, wait) => {
       const hi = !!u.hi && this.cache.has(this._key(u.S, u.e0, u.n0, src)), key = this._key(u.S, u.e0, u.n0, src, hi);      // sharper: once its own is here
@@ -244,16 +253,34 @@ export class Imagery {
       if (wait && this.blocks.has(b)) { behind.push([u, src]); return; }
       this._load(key, this._url(u.S, u.e0, u.n0, src, hi), st, u.S, 0, b);
     };
-    for (const [u, src] of [...first, ...list.flatMap((u) => srcs.map((src) => [u, src]))]) {
+    for (const [u, src] of [...roots, ...parts[0]]) {
       if (this.inflight >= max) return;
       start(u, src, true);
     }
     // slots left over: the photo alone is always cut from a block, so a neighbour would only wait; chosen layers may be
     // map tiles, which have no blocks: their neighbours go on at once
-    for (const [u, src] of behind) {
+    const neighbours = () => {
+      for (const [u, src] of behind.splice(0)) if (src.layers && this.inflight < max) start(u, src, false);
+    };
+    neighbours();
+    for (const [key, f] of this.refresh) {                   // partial pictures whose time has come: asked again, after what is in view and has none
       if (this.inflight >= max) return;
-      if (src.layers) start(u, src, false);
+      if (now < f.at) continue;
+      const st = this.state.get(key) || {};
+      if (st.loading) continue;
+      if (this.cache.has(key)) this._load(key, f.url, st, f.S, f.tries);   // the entry stays until the new one is here
+      else this.refresh.delete(key);
     }
+    for (const [u, src] of parts[1]) {
+      if (this.inflight >= max) return;
+      start(u, src, true);
+    }
+    neighbours();
+  }
+
+  _goOn() {
+    const now = performance.now();                            // the first of those asked for last time: what is in view
+    for (const s of this.lacking.filter((x) => x.fails > 0 && !x.loading && x.retryAt > now).slice(0, BACK_STEP)) s.retryAt = 0;
   }
 
   async _load(key, url, st, S0 = 0, tries = 0, b = null) {
@@ -276,18 +303,25 @@ export class Imagery {
       const old = this.cache.get(key);                       // a partial picture asked again: the new one replaces it
       if (old) this._drop(key, old, true);
       this.cache.set(key, { tex, used: performance.now(), shown: !!old?.shown, live: 0, free: [] });
-      if (r.headers.get("X-Cache") === "partial" && tries < PARTIAL_TRIES) {
-        this.refresh.set(key, { at: performance.now() + PARTIAL_MS * (tries + 1), url, S: S0, tries: tries + 1 });
+      const how = r.headers.get("X-Cache"), again = tries < PARTIAL_TRIES;
+      if (how === "soft" || (how === "partial" && again)) {
+        this.refresh.set(key, { at: performance.now() + (again ? PARTIAL_MS * (tries + 1) : SOFT_MS), url, S: S0, tries: again ? tries + 1 : tries, soft: how === "soft" });
       } else this.refresh.delete(key);
       st.fails = 0;
+      if (this.row >= BACK_AFTER && performance.now() - this.backAt > RETRY_MS) { this.back = true; this.backAt = performance.now(); }
+      this.row = 0;
+      if (this.back) this._goOn();
       this.onArrive();
     } catch (err) {
       if (gen === this.generation && err?.name !== "AbortError") {
         st.fails = (st.fails || 0) + 1;
         st.retryAt = performance.now() + Math.min(RETRY_MAX_MS, RETRY_MS * st.fails);
-        this.failed++;
+        this.failures++;
+        this.row++;
+        this.back = false;
         const f = this.refresh.get(key);                     // a partial picture stays: asked again later, it counts as a try
-        if (f && ++f.tries > PARTIAL_TRIES) this.refresh.delete(key);
+        if (f?.soft) f.at = performance.now() + (f.tries < PARTIAL_TRIES ? PARTIAL_MS * (f.tries + 1) : SOFT_MS);      // never given up
+        else if (f && ++f.tries > PARTIAL_TRIES) this.refresh.delete(key);
         else if (f) f.at = performance.now() + PARTIAL_MS * f.tries;
       }
     } finally {

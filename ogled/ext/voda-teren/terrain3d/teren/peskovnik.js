@@ -368,14 +368,15 @@ export function createPeskovnik(host) {
     const numIn = (k, min, max, step) => h("input", { type: "number", class: "pk-num pk-small", min: String(min), max: String(max), step: String(step),
       onchange: (e) => { const v = parseFloat(String(e.target.value).replace(",", ".")); if (Number.isFinite(v)) st[k] = Math.min(max, Math.max(min, v)); keepPrefs(); paint(); } });
     els.width = numIn("width", 1, 100, 0.5); els.height = numIn("height", 0.5, 200, 0.5); els.slope = numIn("slope", 0, 100, 0.5);
+    const pair = (name, input) => h("label", { class: "pk-check" }, name, input);      // the name stays with its field when the row breaks
     els.heightLab = h("span", { class: "pk-muted" });
     els.flat = h("input", { type: "checkbox", onchange: () => { st.flat = els.flat.checked; keepPrefs(); } });
     els.flatRow = h("label", { class: "pk-check", title: T("flat_title") }, els.flat, T("flat"));
     els.make = btn(T("make"), () => makeShape(), null, "pk-btn pk-main");
     els.back = btn(T("back"), () => { st.pts.pop(); drawGuide(null); paint(); });
     els.toolBox = h("div", { class: "pk-out" },
-      h("div", { class: "pk-row" }, h("span", { class: "pk-muted" }, T("width")), els.width, els.heightLab, els.height),
-      h("div", { class: "pk-row" }, h("span", { class: "pk-muted" }, T("slope")), els.slope, els.flatRow),
+      h("div", { class: "pk-row" }, pair(h("span", { class: "pk-muted" }, T("width")), els.width), pair(els.heightLab, els.height)),
+      h("div", { class: "pk-row" }, pair(h("span", { class: "pk-muted" }, T("slope")), els.slope), els.flatRow),
       h("div", { class: "pk-row" }, els.make, els.back, btn(T("cancel"), () => setTool(null))));
     const editor = tools.get("urejevalnik-3d");
     root = h("div", { class: embedded ? "pk-panel pk-embed" : "pk-panel" },

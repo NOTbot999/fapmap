@@ -3,12 +3,13 @@
 // Contract:
 //   load() -> Promise<{mods, by: Map(id -> mod), groups: [{id, icon, name}] what a mod is for, as in the app (make_site.py groups)}>
 //   things(mod, link(mod) -> <a>) -> [elements]: the objects in the mod with their pictures (»Predmeti 3D«), [] for every other mod
+//   picture(mod, tight, list) -> the framed picture;  small(mod): the address of the little one, for lists (make_site.py pictures)
 //   places(mod) -> element: »V brskalniku«, »V aplikaciji«;  null when the list does not know it (a site without the Online map)
 //   browse({mods, groups?, item(mod) -> <li>, page?}) -> {draw(), show(mod): the mod is in the list drawn now, remember(id?): the address of the page says the search and the open mod}
 //        #kje (optional): where a mod runs, »V brskalniku« (online, make_viewer.py mark_online) or only in the app;  ?kje=splet|app
 //        needs #isci, #filtri, #koliko, #modi, #vec on the page, and #skupine for the groups;  ?skupina=, ?del= (a part of the group, #deli), ?vrsta= and ?isci= are read
-import { framed } from "./modframe.js?v=7cd2097e5f";
-import { VRSTE, IME } from "./vrste.js?v=7cd2097e5f";
+import { framed } from "./modframe.js?v=4858609fdd";
+import { VRSTE, IME } from "./vrste.js?v=4858609fdd";
 export const $ = (id) => document.getElementById(id);
 export const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ");
@@ -16,9 +17,10 @@ const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g
 const stem = (w) => (w.length > 3 ? w.replace(/[aeiou]$/, "") : w);
 let by = new Map();
 
-export function picture(m, tight) {
+export const small = (m) => m.picture?.replace("slike/", "slike/male/");
+export function picture(m, tight, list) {
   const box = make("span", { className: "slika" });
-  box.append(framed(m, { src: m.picture, icon: m.icon, tight, kinds: m.members.map((i) => by.get(i)?.kind) }));
+  box.append(framed(m, { src: list ? small(m) : m.picture, icon: m.icon, tight, kinds: m.members.map((i) => by.get(i)?.kind) }));
   return box;
 }
 const inApp = (m) => m.in_app || !!m.file;                    // a new one can be in the Online map before the app has it

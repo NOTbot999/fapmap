@@ -10,6 +10,7 @@
 // Contract: attachLidarUploads(view, t) -> {show(msg), hide()}   view: the View3D (eng, tiles, terrain, bus, toast)
 
 import { BufferAttribute, BufferGeometry, Points, PointsMaterial } from "./three.js";
+import { terrainEdits } from "./tiles.js";
 
 const CLASS_RGB = {
   2: [0.72, 0.55, 0.36], 3: [0.62, 0.82, 0.45], 4: [0.38, 0.7, 0.32], 5: [0.18, 0.52, 0.22],
@@ -83,8 +84,10 @@ export function attachLidarUploads(view, t) {
   }
 
   async function overlayChanged() {
-    const keys = await view.tiles.reloadIndex();
-    if (keys.length) view.terrain.forgetTiles(keys);
+    for (const s of terrainEdits.stores) if (s !== view.tiles) s.reloadIndex?.();      // the heights that tools keep for themselves (💧 Kaplja, Reka …)
+    const was = view.tiles.packs, keys = await view.tiles.reloadIndex(), now = view.tiles.packs;
+    const below = was.tag === now.tag ? 0 : Math.max(was.below, now.below);           // another precision: also the patches whose tile is not kept any more
+    if (keys.length || below) view.terrain.forgetTiles(keys, below);
     eng.markDirty();
   }
 

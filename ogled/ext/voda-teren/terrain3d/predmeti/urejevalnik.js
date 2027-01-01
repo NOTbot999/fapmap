@@ -1149,9 +1149,26 @@ export function createUrejevalnik(host) {
     f.setSelectionRange(was.selectionStart, was.selectionEnd);
   };
 
+  // no object is on: the packs of objects that are here, each switched on with one click (28. 12. 2026: »Namesti Predmeti 3D« named a mod that 🧩 Modi does not list)
+  let turning = false;
+  function packBox() {
+    if (!mods) askMods();
+    const packs = [...(mods?.values() || [])].filter((r) => String(r.id).startsWith("paket-predmeti-") && r.ships !== "shelf" && r.enabled === false);
+    return h("div", { class: "ur-note" }, T(!mods ? "loading" : packs.length ? "no_catalog" : "no_packs"),
+      h("div", { class: "ur-rowflex" }, packs.map((r) => btn(`${r.icon || "📦"} ${T("pack_on", { name: r.name || r.id })}`, () => packOn(r), null, "ur-btn ur-main"))));
+  }
+  async function packOn(row) {
+    if (turning) return;
+    turning = true; paint();
+    try { await (await import("/shared/modswitch.js")).switchMod(host.api, row, true, { rows: [...mods.values()] }); }
+    catch (err) { host.toast?.(String(err?.message || err)); }
+    // its catalogue is offered a moment later (parts.js)
+    setTimeout(() => { turning = false; mods = null; modsTurn++; if (st.tab === "add" && !items.size) paint(); }, 2500);
+  }
+
   function addTab() {
     const list = [...items.values()];
-    if (!list.length) return h("div", { class: "ur-note" }, cats.size ? T("loading") : T("no_catalog"));
+    if (!list.length) return cats.size || turning ? h("div", { class: "ur-note" }, T("loading")) : packBox();
     const groups = [...new Set(list.map((i) => i.category))];
     if (st.cat && !groups.includes(st.cat)) st.cat = "";
     const q = st.q.trim().toLowerCase();

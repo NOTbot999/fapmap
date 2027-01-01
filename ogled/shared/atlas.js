@@ -62,8 +62,11 @@ export function clipRing(ring, [x0, y0, x1, y1]) {
   return r;
 }
 
+// what lies in the app (houses, land cover) goes past the roads, which may wait for the internet: Snežna kepa waited half a minute for its forest
+// behind the roads of the hill before (29. 12. 2026)
+const HERE = /\/(buildings\/\d|landcover\/)/;
 async function ask(url, as, group = "map") {
-  const r = await bgFetch(url, { priority: 2, group });
+  const r = await bgFetch(url, { priority: HERE.test(url) ? 1 : 2, group });
   if (r.status === 404) return null;
   if (!r.ok || r.status === 202) throw Object.assign(new Error(`${url}: ${r.status}`), { late: r.status === 202 || r.status === 503 });
   return r[as]();

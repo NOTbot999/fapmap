@@ -4,12 +4,12 @@
 // Contract:
 //   openMod(bus, {id, name})    opens 🧩 Modi: an installed mod in 📦 Moji modi (found by its name), else (also one on the shelf) the
 //                               🌐 Repozitorij searched for its name (web/library/view.js takeModLink)
-//   myMods(bus)                 🧩 Modi with 📦 Moji modi: every installed mod with its switch (the collections are in 🗂 Moje zbirke beside it)
-//   editSets(bus)               🧩 Modi with ✎ Uredi zbirke (web/library/sets.js)
+//   addMods(bus, group)         🧩 Modi with 📦 Moji modi at one group of mods (modgroups.js)
 //   uploadCave(bus, id)          🧩 Modi with ⬆ Oddaj and that cave of Graditelj jam picked in its form (nothing is sent)
 //   needLink(bus, {id, name, have}, h) -> <span class="mod-need">  "✓ name" / "✗ name", the name a blue underlined link
 //   needsBox(needs, h) -> <span class="mod-needs">  the needs of a 3D look (look3d.needs [{id, name, for}]): "Potrebuje:"
-//                               and a needLink each, ✓ when that extension is installed and switched on
+//                               and a needLink each, ✓ when that extension is installed and switched on; a need with "for" is wanted only for
+//                               that part, so a missing one is no error: "Po želji:" and a quiet ＋
 //   modLink = {pending}          the request the library takes when it mounts (it may not be loaded yet)
 
 import { bus as sharedBus } from "./bus.js";
@@ -24,14 +24,8 @@ export function openMod(bus, { id, name } = {}) {
   bus?.emit("library:find", modLink.pending);
 }
 
-export function myMods(bus) {
-  modLink.pending = { mine: true };
-  bus.emit("view:open", { view: "library" });
-  bus.emit("library:find", modLink.pending);
-}
-
-export function editSets(bus) {
-  modLink.pending = { edit: true };
+export function addMods(bus, group) {
+  modLink.pending = { mine: true, group };
   bus.emit("view:open", { view: "library" });
   bus.emit("library:find", modLink.pending);
 }
@@ -43,9 +37,9 @@ export function uploadCave(bus, id) {
 }
 
 export function needLink(bus, need, h) {
-  const have = !!need.have;
-  return h("span", { class: `mod-need ${have ? "have" : "miss"}`, dataset: { need: need.id } },
-    h("span", { class: "mod-need-mark", "aria-label": t(have ? "modlink.have" : "modlink.miss") }, have ? "✓" : "✗"), " ",
+  const have = !!need.have, extra = !have && !!need.for;
+  return h("span", { class: `mod-need ${have ? "have" : extra ? "extra" : "miss"}`, dataset: { need: need.id } },
+    h("span", { class: "mod-need-mark", "aria-label": t(have ? "modlink.have" : "modlink.miss") }, have ? "✓" : extra ? "＋" : "✗"), " ",
     h("a", { href: "#library", class: "mod-need-link", title: t(have ? "modlink.open" : "modlink.find"),
       onclick: (e) => { e.preventDefault(); e.stopPropagation(); openMod(bus, need); } }, need.name || need.id));
 }
@@ -55,7 +49,7 @@ export function needsBox(needs, h, bus = sharedBus) {
   if (!Array.isArray(needs) || !needs.length) return box;
   loadExtensions().then((list) => {
     const on = new Set((list || []).map((e) => e.id));
-    box.replaceChildren(h("small", {}, t("modlink.needs"), " "),
+    box.replaceChildren(h("small", {}, t(needs.every((n) => n.for) ? "modlink.extra" : "modlink.needs"), " "),
       ...needs.map((n) => needLink(bus, { ...n, have: on.has(n.id) }, h)),
       ...needs.filter((n) => n.for).slice(0, 1).map((n) => h("small", { class: "mod-need-for" }, `(${n.for})`)));
   });

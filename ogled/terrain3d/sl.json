@@ -39,8 +39,6 @@
     "title": "3D teren",
     "close": "Zapri",
     "view": "Pogled",
-    "free": "Prosti pogled",
-    "orbit": "Orbita",
     "noclip": "Noclip – pod teren (N)",
     "base": "Podlaga",
     "relief": "Relief (spodaj)",
@@ -129,10 +127,7 @@
     "tab_under": "🕳 Podzemlje",
     "colours_more": "Natančne barve",
     "colours_reset": "↺ Privzete barve",
-    "colours_reset_title": "Odtenek 0°, nasičenost in svetlost 100 %",
-    "noclip_short": "Noclip",
-    "overview_short": "Celota",
-    "low_short": "Nizek let"
+    "colours_reset_title": "Odtenek 0°, nasičenost in svetlost 100 %"
   },
   "palette": {
     "zelena": "Zelena (privzeto)",
@@ -160,6 +155,11 @@
     "land": "Barve tal",
     "near_km": "({km} km v bližini)",
     "near_none": "(v bližini jih ni)",
+    "look_lacks_buildings": "Ta videz spremeni tudi stavbe, ki so izklopljene.",
+    "look_lacks_trees": "Ta videz spremeni tudi drevesa, ki so izklopljena.",
+    "look_lacks_buildings_trees": "Ta videz spremeni tudi stavbe in drevesa, ki so izklopljeni.",
+    "look_lacks_where": "Vklopiš jih v 3D teren → Prikaz.",
+    "look_lacks_on": "Vklopi",
     "near_loading": "(nalagam …)",
     "near_failed": "(podatki iz OpenStreetMap ta hip ne pridejo)",
     "objects_n": "{n} predmetov, {p} postavitev",

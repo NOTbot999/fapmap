@@ -4,7 +4,7 @@
 //   api.get(path, {signal}) -> parsed JSON; throws ApiError {status, message} on an error answer; signal: stops the question
 //   api.put(path, value)   -> parsed JSON
 //   api.del(path)          -> parsed JSON
-//   api.post(path, value)  -> parsed JSON
+//   api.post(path, value, {signal})  -> parsed JSON
 //   api.bg(path, {priority, group, signal}) -> parsed JSON of a background GET through the shared queue
 //                          (web/shared/net.js: at most a few at once, "202 pending" asked again); for data the
 //                          page loads by itself (markers, first aid), never for what a click waits for
@@ -38,7 +38,7 @@ async function call(method, path, value, bgOpts, signal) {
 export const api = {
   get: (path, { signal } = {}) => call("GET", path, undefined, undefined, signal),
   put: (path, value) => call("PUT", path, value),
-  post: (path, value) => call("POST", path, value),
+  post: (path, value, { signal } = {}) => call("POST", path, value, undefined, signal),
   del: (path) => call("DELETE", path),
   bg: (path, opts = {}) => call("GET", path, undefined, opts),
 };

@@ -163,7 +163,7 @@ export class MapLayers {
     }
     if (["xyz", "wms", "arcgis_export"].includes(cfg.type)) {
       this._Retry ??= this._retryTiles();
-      const v = cfg.mod ? `?v=${encodeURIComponent(cfg.mod.version)}` : "";
+      const v = cfg.mod ? `?v=${encodeURIComponent(cfg.mod.version)}${cfg.shown_day ? `&d=${cfg.shown_day}` : ""}` : "";      // d: the day this page says (core/layers.py of_day)
       return new this._Retry(`/api/layers/tile/${cfg.id}/{z}/{x}/{y}${v}`, {
         maxZoom: 21, maxNativeZoom: z.maxNative || (cfg.type === "xyz" ? 19 : 20), minZoom: z.min || 0,
         opacity, pane, zIndex, keepBuffer: 1, updateWhenIdle: false, updateWhenZooming: false,

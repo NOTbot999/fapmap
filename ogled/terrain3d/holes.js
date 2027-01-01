@@ -4,7 +4,7 @@
 // Both are cuts from terraincut.js (an atlas texture of cut cells): where the shell reaches the surface the terrain is
 // cut away over the shell's footprint and the shell's roof there (above ground − CUT_MARGIN, never its floor) is cut
 // away too, so the passage shows open from above. "Odprti vhodi jam" cuts only at the entrance station, inside a
-// disc about the passage's size (terraincut.limitToEntrance); "Odreži teren nad jamo" cuts along the whole cave.
+// disc about the passage's size (terraincut.limitToEntrance); "Odreži teren nad rovi" cuts along the whole cave.
 // (Until 2026-12-11 an open entrance was a round 6 m hole around the cave's origin: much bigger than a small passage,
 // with nothing under it, so the sky showed through and the shell inside it was cut away.)
 //
@@ -18,6 +18,7 @@
 //                                 edge cell is open, for a smooth rim, else cut.open); [] = no cut. Every cave in the country can
 //                                 be open at once: a point asks a grid (indexData) which cuts lie near it, so the cost does
 //                                 not grow with their number
+//                                 Where cuts overlap, the one with the terrain open there counts, else the first of the list
 //   setCutExag(exag)              the height exaggeration (the cut levels are true metres)
 //   HOLE_GLSL                     declarations + bool fapInHole(vec2 xz) (terrain open: inside a cut)
 //                                 + bool fapCut(vec3 p, bool wall) (cave shell cut away; wall = a steep surface,
@@ -121,6 +122,7 @@ vec4 fapCutAt(vec2 xz) {                    // x shell cut 0..1, y the shell's c
   if (q.x < 0.0 || q.y < 0.0 || q.x >= ${GRID}.0 || q.y >= ${GRID}.0) return vec4(0.0, 1e9, 0.0, 1e9);
   vec4 here = fapCutRow(int(q.y) * ${GRID} + int(q.x));   // where the cuts of this cell of the grid stand, how many
   int from = int(here.x + 0.5), many = int(here.y + 0.5);
+  vec4 shut = vec4(0.0, 1e9, 0.0, 1e9);     // where cuts overlap, the one with the terrain open counts, else the first
   for (int i = 0; i < many; i++) {
     vec4 b = fapCutRow(from + 2 * i), a = fapCutRow(from + 2 * i + 1);
     vec2 g = (xz - b.xy) / b.z - 0.5;
@@ -135,9 +137,11 @@ vec4 fapCutAt(vec2 xz) {                    // x shell cut 0..1, y the shell's c
     float gw = tn.a, lv = tn.g;              // the ground bilinear when all four are known (as smooth as the terrain)
     if (max(max(t00.a, t10.a), max(t01.a, t11.a)) < 1e5) gw = mix(mix(t00.a, t10.a, f.x), mix(t01.a, t11.a, f.x), f.y);
     if (abs(tn.g - tn.a) < 1e-3) lv = gw;    // cut at the ground: follow it
-    return vec4(m, lv * uCutExag, o, gw * uCutExag);
+    vec4 got = vec4(m, lv * uCutExag, o, gw * uCutExag);
+    if (o > 0.5) return got;
+    if (shut.x <= 0.0) shut = got;
   }
-  return vec4(0.0, 1e9, 0.0, 1e9);
+  return shut;
 }
 uniform vec4 uPortA[${MAX_PORTALS}];       // x, z (scene), floor (true m), grade
 uniform vec4 uPortB[${MAX_PORTALS}];       // direction into the tube (scene x, z), from, to (m along)

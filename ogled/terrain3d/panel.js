@@ -8,7 +8,7 @@
 // Without such a mod those two show (folded) at the end of Teren only while one of them is in use, so a see-through
 // terrain can always be set back.
 // Out of the panel: the view mode, noclip, "Pregled celega območja" and "Nizek let" are the camera bar (camBar, at the
-// bottom middle, view.js); "Slika na terenu – vidnost" is gone (Sloji → Vidnost podlage does it).
+// bottom middle or right under the row of views, view.js, shell/viewbars.js); "Slika na terenu – vidnost" is gone (Sloji → Vidnost podlage does it).
 // The open tab is kept in S.sections.tab, the folds in S.sections (panelfold.js).
 // Contract: buildPanel({S, set, act, t}) -> element with .refresh(state),
 //   .setSunClock({ms, azimuth, altitude, live})   the "Sonce v živo" clock line (sunpanel.js),
@@ -147,13 +147,13 @@ export function buildPanel({ S, set, act, t }) {
     for (const c of cards) mark(c, c.dataset.pal === S.palette.name);
   }
 
-  // ---- the camera bar (bottom middle): view mode, noclip, the whole area, low flight
-  const camBtns = { free: h("button", { type: "button", onclick: () => act("mode", "free") }, P("free")),
-    orbit: h("button", { type: "button", onclick: () => act("mode", "orbit") }, P("orbit")) };
-  const noclipBtn = h("button", { type: "button", title: P("noclip"), onclick: () => act("noclip", !noclipBtn.classList.contains("on")) }, P("noclip_short"));
+  // ---- the camera bar: view mode, noclip, the whole area, low flight
+  // (which of them are shown and where the row stands: Nastavitve → Kamera, shell/viewbars.js)
+  const camBtn = (id, onclick, title = null) => h("button", { type: "button", dataset: { cam: id }, title, onclick }, t(`ui.cam.${id}`));
+  const camBtns = { free: camBtn("free", () => act("mode", "free")), orbit: camBtn("orbit", () => act("mode", "orbit")) };
+  const noclipBtn = camBtn("noclip", () => act("noclip", !noclipBtn.classList.contains("on")), P("noclip"));
   el.camBar = h("div", { class: "t3-cambar", id: "t3-cambar" }, camBtns.free, camBtns.orbit, noclipBtn,
-    h("button", { type: "button", title: P("overview"), onclick: () => act("overview") }, P("overview_short")),
-    h("button", { type: "button", title: P("low"), onclick: () => act("low") }, P("low_short")));
+    camBtn("overview", () => act("overview"), P("overview")), camBtn("low", () => act("low"), P("low")));
 
   el.refresh = (state = {}) => {
     const a = S.analysis;

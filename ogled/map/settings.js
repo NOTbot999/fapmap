@@ -1,7 +1,7 @@
 // Nastavitve (SPEC A "Settings"), kept in the shared state settings (so every view can read them):
 //   on top the shared part drawn like FAP MAP 2.0 (web/shell/uisettings.js): Pogledi (the view pill), Gumbi na zaslonu,
 //   Velikost gumbov, Videz (see-through, blur, neon underglow) – settings.ui and settings.fab.map (web/shell/fab.js)
-//   settings.map               {coordFormat "dec"|"dms", baseOpacity}
+//   settings.map               {coordFormat "dec"|"dms", baseOpacity};  settings.mapScale: the scale of the map (scalepanel.js)
 // plus the network switch, the cache, the size limit of the kept old layer versions (/api/layers/versions), a layer
 // health check (one tile of every raster layer through the app) and
 // moving the old map's drawings and maps over (/api/map/old).
@@ -12,6 +12,7 @@ import { h, clear } from "../shell/dom.js";
 import { makePanel, failed } from "./panel.js";
 import { packHint } from "../shared/packs.js";
 import { renderUiSettings } from "../shell/uisettings.js";
+import { scaleSettings } from "./scalepanel.js";
 
 export function createPanel(ctx) {
   const { t, api, view, state } = ctx;
@@ -22,6 +23,7 @@ export function createPanel(ctx) {
   const S = () => ({ coordFormat: "dec", buttonScale: 100, hiddenButtons: [], ...(state.get("settings").map || {}) });
   const setMap = (patch) => { state.setSetting("map", { ...S(), ...patch }); render(); };
   const shared = h("div", { class: "ui-dark-box", id: "m-set-ui" });
+  const scalePart = scaleSettings(ctx);
   const healthBox = h("div");                   // drawn by itself: the check goes on while the user types elsewhere
   // a click whose work fails says so
   const guard = (fn) => async (e) => { try { await fn(e); } catch (err) { failed(ctx)(err); } };
@@ -140,6 +142,7 @@ export function createPanel(ctx) {
         h("option", { value: "dec", selected: s.coordFormat === "dec" }, T("coords_dec")),
         h("option", { value: "dms", selected: s.coordFormat === "dms" }, T("coords_dms")))),
       h("small", { class: "muted" }, T("units_note")),
+      h("h4", {}, t("map.scale.title")), scalePart.el,
       h("h4", {}, T("network")),
       h("label", { class: "m-row" }, h("input", { type: "checkbox", id: "m-set-offline", checked: offline, onchange: guard(async (e) => {
         try { offline = (await api.put("/api/map/network", { offline: e.target.checked })).offline; } catch (err) { e.target.checked = offline; throw err; }
@@ -173,7 +176,9 @@ export function createPanel(ctx) {
   const origOpen = panel.open;
   panel.open = async (arg) => {
     origOpen(arg);
+    scalePart.draw();
     render();
+    view.scale?.refresh();
     [old, offline, kept] = await Promise.all([api.get("/api/map/old").catch(() => null), api.get("/api/map/network").then((r) => r.offline).catch(() => false),
       api.get("/api/layers/versions").catch(() => null)]);
     render();

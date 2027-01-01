@@ -54,7 +54,7 @@ export function terrainRow(id, { t, say, fail }) {
     box.hidden = !r;
     if (!r) return;
     const runs = ["wait", "get", "check"].includes(r.state), now = `${r.state}/${r.error}/${r.lying}/${all.online}`;
-    const hidden = hiddenNote(all, id, text);                       // a finer terrain is drawn, or the person's own
+    const hidden = hiddenNote(all, id, text);                       // a finer terrain is drawn, or the person's own that does not follow the switches
     const words = r.state === "own" ? ["✔", hidden, t("terrain.own")].filter(Boolean).join(" ") : [r.state === "app" ? t("terrain.app") : r.state === "have" ? t("terrain.have", { size: gb(r.total) })
       : r.state === "wait" ? t("terrain.wait") : r.state === "check" ? t("terrain.check", { done: gb(r.done), total: gb(r.total) })
         : r.state === "get" ? t("terrain.get", { done: gb(r.done), total: gb(r.total) }) + (r.speed ? ` · ${gb(r.speed)}/s${left(t, eta(r))}` : "")

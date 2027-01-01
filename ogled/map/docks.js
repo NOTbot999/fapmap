@@ -4,10 +4,15 @@
 // holds that panel's element) and a line that opens the mod's own window (entry; shared/modplaces.js says where).
 //
 // Contract:
-//   createPanelDocks({ensure, get, t, need?, hushed?, float?, lit?}) -> {add, remove, has, hostOf, entry, leave, tools, stands, open, recheck}
+//   createPanelDocks({ensure, get, t, need?, hushed?, float?, lit?, show?, toRow?}) -> {add, remove, has, hostOf, entry, leave, tools, stands, open, reveal, stood, rowTool, recheck}
+//       toRow(mod) -> true: the tool works in its row of 🧩 Modi (modparts.js IN_ROW), a click on its line opened that row
+//       rowTool(mod) -> {el, isOpen(), open(place), big(), close()} or null    the panel of a mod's line for that row: the same element moves into the place,
+//       out into a window of its own (big) and, closed, back to where the mod put it
+//       show(name) opens a core panel; await reveal(mod) -> true: its fold or line is in sight and marked for a moment; {menu: "layers" | "poi", id}: its line
+//       stands in that menu (the caller opens it); false: it has none here.  stood(mod) -> has it one
 //       ensure(name) -> promise of a core panel, get(name) -> the core panel or undefined; need(name): the button of that
 //       panel must be in the column (a new user has only the basic ones, the tool would stand in a panel without a button)
-//       hushed(mod) -> true: the mod runs only for a collection or for its window (its own tick in 🧩 Modi is off): it has no fold or line in the app's
+//       hushed(mod) -> true: the mod runs only for its window (it is not switched on): it has no fold or line in the app's
 //       panels; open(mod) shows its tool in a window of its own, put on float(). recheck(): a tick has changed, everything goes to its place
 //       where(name): the panel that is there for it now (✏ Risanje while 🧭 Navigacija … is off, toolmod.js)
 //   own(mod, {open(), isOpen()}) -> off()   a tool with its own button and panel, for open(mod)
@@ -24,11 +29,11 @@
 
 import { h } from "../shell/dom.js";
 import { plainLabel } from "../shell/fab.js";
-import { modBadge, modEntry, placeOf } from "../shared/modplaces.js";
+import { modBadge, modEntry, placeOf, pointAt } from "../shared/modplaces.js";
 
 const MENUS = ["layers", "poi"];
 
-export function createPanelDocks({ ensure, get, t, need = () => {}, hushed = () => false, float = null, lit = () => false, where = (name) => name }) {
+export function createPanelDocks({ ensure, get, t, need = () => {}, hushed = () => false, float = null, lit = () => false, where = (name) => name, show = () => {}, toRow = () => false }) {
   const docks = new Map(), lines = new Map(), owns = new Map();
 
   // the place for the mods' tools at the end of a core panel (made once)
@@ -90,14 +95,14 @@ export function createPanelDocks({ ensure, get, t, need = () => {}, hushed = () 
     d.name = where(d.want);
     need(d.name);
     if (MENUS.includes(d.name)) return;                           // the menu is drawn anew each time and asks tools()
-    d.el ||= modEntry(d.button, () => get(d.name)?.close());       // the mod's own window comes instead (the search is no side panel)
+    d.el ||= modEntry({ ...d.button, onClick: d.click }, () => get(d.name)?.close());       // the mod's own window comes instead (the search is no side panel)
     boxOf(d.name).then(({ box }) => { if (lines.get(d.button.id) === d && !hushed(d.mod) && d.el.parentElement !== box) box.append(d.el); })
       .catch((e) => console.error("docks", d.button.id, e));
   }
 
   function entry(b) {
     if (lines.has(b.id) || docks.has(b.id)) return;
-    const want = placeOf("map", b.id, b.in), d = { name: where(want), want, mod: b.mod, button: b, el: null };
+    const want = placeOf("map", b.id, b.in), d = { name: where(want), want, mod: b.mod, button: b, el: null, click: (e) => { if (!toRow(b.mod)) b.onClick?.(e); } };
     lines.set(b.id, d);
     seatLine(d);
   }
@@ -115,6 +120,37 @@ export function createPanelDocks({ ensure, get, t, need = () => {}, hushed = () 
     return false;
   }
 
+  async function reveal(mod) {
+    const d = [...docks.values(), ...lines.values()].find((x) => x.mod === mod);
+    if (!d || hushed(mod)) return false;
+    if (MENUS.includes(d.name)) return { menu: d.name, id: d.button?.id || d.id };
+    await boxOf(d.name);                                          // (its place is made before the panel is seen)
+    await show(d.name);
+    pointAt(d.el);
+    return true;
+  }
+
+  function rowTool(mod) {
+    const d = [...lines.values()].find((x) => x.mod === mod);
+    if (!d) return null;
+    const panel = () => get(d.button.id), home = (p) => { delete p.el.dataset.noWindow; if (float && p.el.parentElement !== float()) float().append(p.el); };
+    const tool = {
+      get el() { return panel()?.el || null; },
+      isOpen: () => !!panel()?.isOpen(),
+      open(place) {
+        if (panel()?.el) { panel().el.dataset.noWindow = ""; place.append(panel().el); }      // before it opens: no window for a moment
+        if (!tool.isOpen()) d.button.onClick?.();
+        const p = panel();
+        if (!p?.isOpen()) { if (p) home(p); return false; }
+        p.el.dataset.noWindow = "";
+        if (p.el.parentElement !== place) place.append(p.el);
+        return true;
+      },
+      big() { const p = panel(); if (p) home(p); },
+      close() { const p = panel(); if (!p) return; p.close(); home(p); } };
+    return tool;
+  }
+
   function leave(id) {
     lines.get(id)?.el?.remove();
     lines.delete(id);
@@ -130,7 +166,7 @@ export function createPanelDocks({ ensure, get, t, need = () => {}, hushed = () 
     d.loose?.remove();
   }
 
-  return { add, remove, entry, leave, open, own, recheck: () => { docks.forEach(seat); lines.forEach(seatLine); }, has: (id) => docks.has(id), stands: (id, name) => (docks.get(id) || lines.get(id))?.name === name,
-    tools: (menu) => [...lines.values()].filter((d) => d.name === menu && !hushed(d.mod)).map((d) => d.button),
+  return { add, remove, entry, leave, open, own, reveal, rowTool, stood: (mod) => [...docks.values(), ...lines.values()].some((d) => d.mod === mod), recheck: () => { docks.forEach(seat); lines.forEach(seatLine); }, has: (id) => docks.has(id), stands: (id, name) => (docks.get(id) || lines.get(id))?.name === name,
+    tools: (menu) => [...lines.values()].filter((d) => d.name === menu && !hushed(d.mod)).map((d) => ({ ...d.button, onClick: d.click })),
     hostOf: (panel) => { for (const d of docks.values()) if (d.panel === panel) return d.loose ? null : get(d.name) || null; return null; } };
 }

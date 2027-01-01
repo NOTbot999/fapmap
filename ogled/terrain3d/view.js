@@ -85,6 +85,7 @@ import { attachHooks, extensionNow } from "../shared/extensions.js";
 import { viewForMod } from "./modview.js";
 import { sendLeaving } from "../shared/leaving.js";
 import { createDocks } from "./docks.js";
+import { fitCam } from "../shell/viewbars.js";
 import { createCollections } from "../shared/collections.js";
 import { createSteps } from "../shared/steps.js";
 
@@ -94,7 +95,7 @@ const DEFAULTS = {
   palette: { name: "zelena", hue: 0, sat: 1, light: 1 }, shade: 40, relief: true, around: true, photo: 1,
   analysis: { mode: "none", mix: 0.7, contour: 0, h0: 0, h1: 2900, band: 100, fade: true },
   versions: {},
-  exag: 1, sun: 300, sunPlay: { on: false, speed: 1 }, sunSky: true, sunPath: false, fog: 50, range: 2, buildings: true, bridges: true, tunnels: true, trees: true, rails: false, trackStyle: "igraca", roads: false, miniature: true, clss: true, kataster: true, workshop: true, xray: false, terrainOpacity: 1, panel: false,
+  exag: 1, sun: 300, sunPlay: { on: false, speed: 1 }, sunWas: null, sunSky: true, sunPath: false, fog: 50, range: 2, buildings: true, bridges: true, tunnels: true, trees: true, rails: false, trackStyle: "igraca", roads: false, miniature: true, clss: true, kataster: true, workshop: true, xray: false, terrainOpacity: 1, panel: false,
   sections: {},                      // ⛰ panel and 🧊 menu sections the user opened/closed (panelfold.js)
   quality: DEFAULT_QUALITY,          // 🖥 Zmogljivost računalnika (quality.js); "medium" = the values before the setting
   farForest: FAR_BG,                 // 🌲 Daljni gozd: blocks of forest up to this many m (farforest.js); 0 = off
@@ -187,8 +188,8 @@ class View3D {
     this.tiles = new TileStore({ onArrive: dirty });
     // a mod's height edit changed tiles (tiles.js terrainEdits): the patches made from them take the new shape
     // … and the trees in the changed box stand on the new ground (trees.js reseat)
-    this.tiles.onEdited = (keys, bbox) => {
-      const shaped = this.terrain?.reshape(keys, bbox), trees = this.trees?.reseat(bbox);
+    this.tiles.onEdited = (keys, bbox, hits) => {
+      const shaped = this.terrain?.reshape(keys, bbox, hits), trees = this.trees?.reseat(bbox);
       if (shaped || trees) this.eng.markDirty();
     };
     this.imagery = new Imagery({ uniforms: this.uniforms, onArrive: dirty });
@@ -392,7 +393,8 @@ class View3D {
     const en = this.eng.frame.toEN(this.eng.camera.position), g = this.heightAt(en.E, en.N) ?? 0;
     this.poi.update(en.E, en.N, en.z - g);
     const failed = this.terrain.stats.imagesFailed;
-    if (failed && failed !== this._failedShown) { this._failedShown = failed; this.toast(t("terrain3d.errors.images", { n: failed })); }
+    if (!failed) this._failedShown = 0;
+    else if (failed >= 2 * (this._failedShown || 0.5)) { this._failedShown = failed; this.toast(t("terrain3d.errors.images", { n: failed })); }      // not again for every few more
   }
 
   _hud() {
@@ -509,10 +511,10 @@ class View3D {
         this._apply("range");
         this.menu3d?.setQuality(S.quality);
       },
-      buildings: () => this.buildings.setOn(S.buildings),
+      buildings: () => { this.buildings.setOn(S.buildings); this.mods3d?.sync(); },
       bridges: () => this.bridges.setOn(S.bridges),
       tunnels: () => this.tunnels.setOn(S.tunnels),
-      trees: () => this.trees.setOn(S.trees),
+      trees: () => { this.trees.setOn(S.trees); this.mods3d?.sync(); },
       farForest: () => this.trees.setBudget({ ...qualityOf(S.quality).trees, farBg: S.farForest }),
       rails: () => this.rails.setOn(S.rails),
       trackStyle: () => this.rails.setStyle(S.trackStyle),
@@ -578,6 +580,7 @@ class View3D {
     // the first time the look is switched on: tracks and roads too. Once, kept with the settings: a start with the look on is no
     // switching on, and tracks or roads the user has saved before stay as they are
     const start = !this._lookSeen;
+    if (start && st.on) this._lookTold = st.id;
     this._lookSeen = true;
     if (st.on && !was.on && !this.S.lookOnce) {
       const chosen = start && ("rails" in this.saved || "roads" in this.saved);
@@ -589,6 +592,13 @@ class View3D {
     if (st.look !== was.look) this._lookApply();
     else if (st.on !== was.on || st.land !== was.land || st.extra !== was.extra) this._maketaApply();
     if (st.extra !== was.extra) this.mods3d?.refresh();
+  }
+
+  // what the look in use dresses, but is switched off: ["buildings", "trees"]
+  lookLacks() {
+    const L = this.looks;
+    if (!this.lookState?.on || !L?.current) return [];
+    return [L.buildings() && !this.S.buildings && "buildings", L.trees() && !this.S.trees && "trees"].filter(Boolean);
   }
 
   // 🏞 Maketa on / off: terrain textures, toy trees, model kit buildings and the miniature blur (only uniforms and one
@@ -624,6 +634,14 @@ class View3D {
     this.tiltEl.style.setProperty("--t3-tilt", String(tilt));
     this.el.classList.toggle("t3-maketa", on);
     this.eng.markDirty();
+    // switched on while the buildings or trees it dresses are off (a new user has them off): said once, the button is in 🏗 Prikaz
+    if (!this.lookState?.on) this._lookTold = null;             // on, but its colours are not here yet (a start): nothing to forget
+    else if (on && this._lookTold !== this.lookState.id) {
+      this._lookTold = this.lookState.id;
+      const off = this.lookLacks();
+      if (off.length) this.toast(t(`terrain3d.menu3d.look_lacks_${off.join("_")}`) + " " + t("terrain3d.menu3d.look_lacks_where"));
+      this.mods3d?.refresh();
+    }
   }
 
   // a new 🖥 level: "Razdalja prikaza" follows it unless the user picked another distance than the old level's
@@ -682,6 +700,7 @@ class View3D {
     this._imagerySource();
     this.panel.refresh(this._ui());
     this._opened = true;
+    this._sunBorrowers();
   }
 
   // ------------------------------------------------------------------ extensions (docs/EXTENSIONS.md, host "terrain3d")
@@ -902,20 +921,52 @@ class View3D {
     this._sunGo();
   }
 
+  // A mod that moves the sun (Nočno nebo, Prave sence) borrows it: the sun of before is written down (S.sunWas, saved, so that it also comes back
+  // after a reload) and returns when the last borrower goes off (modview.js). A hand on the panel's own sun ends the loan: that sun stays.
+  _sunKeep(was) { if (this.test) this.S.sunWas = was; else this.set("sunWas", was); }
+
+  _sunLend(id) {
+    const was = this.S.sunWas || { live: this.sunLive || !!this.S.sunPlay.on, ms: this.sunClock.at(), t: Date.now(), on: !!this.S.sunPlay.on, speed: this.S.sunPlay.speed, by: [] };
+    if (!was.by.includes(id)) this._sunKeep({ ...was, by: [...was.by, id] });
+  }
+
+  _sunBack(id) {
+    const was = this.S.sunWas;
+    if (!was?.by.includes(id)) return;
+    const by = was.by.filter((x) => x !== id);
+    this._sunKeep(by.length ? { ...was, by } : null);
+    if (by.length) return;
+    if (this.test) { Object.assign(this.S.sunPlay, { on: was.on, speed: was.speed }); this._sunPlayApply(); }
+    else for (const k of ["speed", "on"]) if (this.S.sunPlay[k] !== was[k]) this.set(`sunPlay.${k}`, was[k]);
+    if (was.live) this._sunAt(was.on ? was.ms + (Date.now() - was.t) * was.speed : was.ms); else this._sunManual();
+    this.panel?.refresh(this._ui());
+  }
+
+  // after a start: a mod that was switched off while this view was not open gives the sun back now; a clock that only stood is not kept over a start
+  _sunBorrowers() {
+    const was = this.S.sunWas;
+    if (was && (!Array.isArray(was.by) || !was.by.length)) { this._sunKeep(null); return; }
+    if (was?.live && !was.on) this._sunKeep({ ...was, live: false });
+    for (const id of was?.by || []) if (!extensionNow(id)) this._sunBack(id);
+  }
+
   // ------------------------------------------------------------------ page parts
   _buildUi() {
     const act = (name, arg) => this._act(name, arg);
-    this.panel = buildPanel({ S: this.S, set: (k, v) => this.set(k, v), act, t });
+    const hand = () => { if (this.S.sunWas) this._sunKeep(null); };
+    this.panel = buildPanel({ S: this.S, t,
+      set: (k, v) => { if (k === "sun" || k.startsWith("sunPlay")) hand(); this.set(k, v); },
+      act: (name, arg) => { if (name === "sunnow" || name === "sunat") hand(); act(name, arg); } });
     this.docks = createDocks({ panel: this.panel, t, show: () => { if (this.panel.hidden) this.set("panel", true); }, hide: () => this.set("panel", false), need: () => this.fab.need("panel"),
-      hushed: (mod) => this.collections.hushed(mod), float: () => this.el, lit: (id) => !!this.fab.button(id)?.classList.contains("on") });
+      hushed: (mod) => this.collections.hushed(mod), float: () => this.el, toRow: (mod) => !!this.collections?.toRow(mod), lit: (id) => !!this.fab.button(id)?.classList.contains("on") });
     // the right column of buttons as in FAP MAP 2.0 (web/shell/fab.js); ⚙ opens the shared Nastavitve
     const icons = { search: "search", layers: "layers", poi: "pin", legend: "legend", panel: "mountain", mods: null, overview: "home", low: "plane" };
     this.fab = createFab({ viewId: "3d", host: this.el, state: this.state, t, shown: BASIC_3D,
       buttons: Object.entries(icons).map(([id, icon]) => (icon ? { id, icon, label: t(`terrain3d.rail.${id}`), onClick: () => act(id) }
         : { id, text: "🧩", label: t("modi.button"), onClick: () => this.collections.toggle() })),
       onMod: (b) => this.docks.entry(b), onGone: (id) => this.docks.leave(id), onSettings: () => openSettingsPanel({ host: this.el, fab: this.fab, state: this.state, t, id: "t3-settings" }) });
-    this.collections = createCollections({ viewId: "3d", host: this.el, fab: this.fab, docks: () => this.docks, bus: this.bus, api: this.api, t,
-      toast: (m) => this.toast(m), openMenu: (kind) => act(kind) });
+    this.collections = createCollections({ viewId: "3d", host: this.el, fab: this.fab, docks: () => this.docks, bus: this.bus, api: this.api, t, state: this.state,
+      toast: (m) => this.toast(m), openMenu: (kind) => act(kind, "stay") });
     const rail = this.fab.el;
     rail.classList.add("t3-rail");
     this.mods3d = createMods3d({ view: this, t });
@@ -944,8 +995,11 @@ class View3D {
       this.splitEl.addEventListener("pointermove", move);
       this.splitEl.addEventListener("pointerup", up);
     });
+    this._camBar();
     this.el.append(rail, this.panel, this.panel.camBar, this.splitEl, this.verBarEl, h("div", { class: "t3-help" }, t(hasTouch() ? "terrain3d.help_touch" : "terrain3d.help")));
   }
+
+  _camBar() { fitCam(this.panel.camBar, this.state.get("settings").ui); }
 
   // what is on the terrain besides ▤ Sloji and 📍 Markerji, for 📋 Vklopljeno (shell/legend.js).
   // The drawings and the route are the map's: hidden here, they stay there
@@ -1001,7 +1055,7 @@ class View3D {
     this.off = [
       b.on("view:open", ({ view, at }) => { if (view === "3d" && at) this._goTo(at); }),
       b.on("layers:changed", () => { this._imagerySource(); this.mods3d?.sync(); }),
-      b.on("settings:changed", ({ key }) => { if (key === "map") this._imagerySource(); }),
+      b.on("settings:changed", ({ key }) => { if (key === "map") this._imagerySource(); if (key === "ui") this._camBar(); }),
       b.on("poi:changed", ({ categories }) => { this.poi.setActive(categories || []); }),
       b.on("pin", (p) => { if (p.from !== "3d" && this.state.get("view") === "3d") this._goTo(p); }),
       b.on("lidar:changed", ({ shown }) => this._ask("lidar", () => this.lidar.setShown(shown || []))),

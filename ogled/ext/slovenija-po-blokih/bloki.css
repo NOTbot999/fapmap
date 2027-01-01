@@ -1,0 +1,10 @@
+/* »Slovenija po blokih«: the colours in rows of eight, big enough for a finger */
+.bloki-colours { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 8px 0; }
+.bloki-colours .bloki-colour { min-height: 32px; padding: 0; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.25); }
+.bloki-colours .bloki-colour.on { border-color: #fff; box-shadow: 0 0 0 3px var(--fab-active, #10b981); }
+.bloki-count { margin-bottom: 0; font-variant-numeric: tabular-nums; }
+.bloki-next { margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bloki-try { margin-top: 8px; }
+.bloki-try summary { cursor: pointer; }
+.bloki-map { position: absolute; left: 0; top: 0; }
+@media (pointer: coarse) { .bloki-colours .bloki-colour { min-height: 40px; } #m-panel-slovenija-po-blokih .mk-btn, .mk-panel[data-win="slovenija-po-blokih"] .mk-btn { min-height: 40px; } }

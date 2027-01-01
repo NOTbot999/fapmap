@@ -24,8 +24,9 @@
 //        one mod or a collection, and once for all the others ({id: "*", type: "all", switched}), so a layer or marker kind of
 //        a mod is there before the lists are read. asked: the mods whose unsaved work the person has agreed to lose (unsavedBy);
 //        any other one with unsaved work goes on as it is and comes back in kept
-//   await syncMods({asked: [ids]}) -> {on: [{id, error}], off: [{id, clean}], kept: [id]}   clean: false = a part of an older mod
+//   await syncMods({asked: [ids], again: [ids]}) -> {on: [{id, error}], off: [{id, clean}], kept: [id]}   clean: false = a part of an older mod
 //        (a hook module without detach) or a failed cleanup may still be there until the page is loaded again
+//        again: these running mods are ended and started anew on this page (↻ in the window Modi); nothing changes on the server or in what they have kept
 //   await unsavedBy([{id, enabled}]) -> [{id, name, text}]   what would be lost by these switches (also in the mods that a
 //        switched-on one replaces): asked before, a mod's own unsaved() -> text
 //   setViewHost({changed(views), remove(id) -> bool clean, unsaved(id) -> text})   the shell: views of mods come and go;  scopeOf(id) -> its scope;  runningNow() -> [{ext, scope}] all of them at once
@@ -228,7 +229,7 @@ export function syncMods(how = {}) {
   return (queue = queue.then(() => step(how), () => step(how)));
 }
 
-async function step({ asked = [] }) {
+async function step({ asked = [], again = [] }) {
   const out = { on: [], off: [], kept: [] };
   await loadExtensions();
   let list;
@@ -237,7 +238,7 @@ async function step({ asked = [] }) {
   const sure = new Set(asked);
   for (const run of [...running.values()].reverse()) {
     const { id } = run.ext, e = want.get(id);
-    if (e && mark(e) === mark(run.ext)) { Object.assign(run.ext, { ticked: e.ticked, via: e.via, guest: e.guest }); continue; }
+    if (e && mark(e) === mark(run.ext) && !again.includes(id)) { Object.assign(run.ext, { ticked: e.ticked, via: e.via, guest: e.guest }); continue; }
     if (!sure.has(id) && askUnsaved(run)) { out.kept.push(id); continue; }        // nobody was asked about this one
     const clean = await finish(run);
     if (!e || run.hosts.size) out.off.push({ id, clean });

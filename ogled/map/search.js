@@ -4,6 +4,8 @@
 //   without them the show caves and closed caves from OpenStreetMap (poi.json source "safecaves");
 //   loaded markers by name; places and addresses (Nominatim, Slovenia first) ONLY after Enter or a click on the row "🔎":
 //   the rules of that server forbid asking while the user types (operations.osmfoundation.org/policies/nominatim).
+// A text that looks like a code of an account (web/shared/racun.js) goes only to the own app: one that works opens its window, any other gives what a search
+// without a hit gives, and is never asked for on the internet.
 // ↑/↓ choose, Enter goes to the chosen one (nothing chosen: asks for the places and goes to the first result), Esc closes.
 //
 // Contract: createPanel(ctx) -> panel {el, open(), close(), isOpen(), escape()};  parseCoords(text) -> {lat, lon} | null;
@@ -12,6 +14,7 @@
 import { h, clear } from "../shell/dom.js";
 import { d96ToWgs84, wgs84ToD96 } from "../shared/coords.js";
 import { pointSource, searchProviders } from "../shared/sources.js";
+import { askCode, looksSecret, openAccount } from "../shared/racun.js";
 
 const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
@@ -119,11 +122,43 @@ export function createPanel(ctx) {
     view.goTo({ lat: it.lat, lon: it.lon, zoom: it.bbox ? undefined : it.zoom || 16 });
   }
 
+  // the same rows as for a place that is not found
+  async function secret(q, my) {
+    const row = { icon: "🔎", label: t("map.search.ask", { q: q.trim() }), ask: true };
+    items = [row];
+    sel = 0;
+    let known = askCode(api, q);
+    const ask = places = async () => {
+      places = null;
+      asking = true;
+      Object.assign(row, { icon: "🔎", label: t("map.search.asking") });
+      render();
+      const r = await (known ??= askCode(api, q));
+      if (my !== seq || r.hit) return;
+      asking = false;
+      if (r.offline) { Object.assign(row, { icon: "⚠", label: t("map.search.offline") }); places = ask; known = null; } else items = [{ icon: "∅", label: t("map.search.none") }];
+      render();
+    };
+    render();
+    if (enter) places();
+    const r = await known;
+    if (my !== seq || !r.hit) return;
+    seq++;
+    input.value = "";
+    items = [];
+    places = null;
+    asking = false;
+    render();
+    close();
+    openAccount({ api, code: q, ...r });
+  }
+
   async function search(q) {
     const my = ++seq;
     items = [];
     places = null;
     chosen = asking = false;
+    if (looksSecret(q)) return secret(q, my);
     const c = parseCoords(q);
     if (c) {
       const { e, n } = wgs84ToD96(c.lat, c.lon);

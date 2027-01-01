@@ -186,6 +186,7 @@
 .t3-view button.mod-entry:hover { background: rgb(255 255 255 / .1); }
 .t3-modparts i { font-style: normal; }
 .t3-modsub { margin-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.t3-lacks-on { font: inherit; padding: 2px 10px; border-radius: 7px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
 /* ⛰ 3D teren panel, tabs (2026-12-19, panel.js): the look of the Sloji menu (cards, segmented buttons) */
 .t3-panel { width: 300px; gap: 8px; }
 .t3-head b { font-size: 15px; }
@@ -218,8 +219,15 @@
 .t3-row2 > :first-child { flex: 1; }
 .t3-mini { padding: 3px 8px !important; font-size: 11px; }
 .t3-menu3d.t3-inline { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: none; padding: 0; }
+/* beside the task bar of buttons (shell/columnjoin.js) */
+.t3-hud, .t3-cambar { margin-bottom: var(--dock-bottom, 0px); }
+.t3-hud, .t3-help { margin-left: var(--dock-left, 0px); }
+.t3-help { margin-top: var(--dock-top, 0px); }
 .t3-cambar { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; display: flex; gap: 2px; padding: 3px;
   border-radius: 18px; background: var(--t3-panel); border: 1px solid var(--t3-line); }
+.t3-cambar[hidden], .t3-cambar button[hidden] { display: none; }
+/* right under the row of views (Nastavitve → Kamera); --cam-space moves the rest down (shell.css) */
+.t3-cambar.top { top: calc(10px + var(--pill-own, 0px)); bottom: auto; margin: var(--dock-top, 0px) 0 0; }
 .t3-cambar button { border: 0 !important; background: none !important; border-radius: 14px !important; padding: 5px 11px !important;
   font-size: 12.5px; color: #cdd5df; white-space: nowrap; }
 .t3-cambar button:hover { background: rgb(255 255 255 / .08) !important; color: #fff; }

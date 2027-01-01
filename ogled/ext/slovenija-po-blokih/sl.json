@@ -1,0 +1,52 @@
+{
+  "bloki": {
+    "title": "Slovenija po blokih",
+    "what": "Zidaj po Sloveniji s piksli in bloki po 10 cm, enega na minuto",
+    "unsaved": "bloki, ki se še shranjujejo",
+    "saved": "{n} / {full} blokov",
+    "free": "Brez čakanja",
+    "full": "Prihranek je poln.",
+    "next": "Naslednji blok čez {t}",
+    "free_note": "Samo za preizkus: blokov ne zmanjka.",
+    "colour": "Barva",
+    "colours": "bela,svetlo siva,siva,temno siva,črna,temno rjava,rjava,svetlo rjava,peščena,temno rdeča,rdeča,koralna,oranžna,rumena,svetlo rumena,svetlo zelena,zelena,temno zelena,zelo temno zelena,turkizna,svetlo turkizna,svetlo modra,modra,temno modra,vijolično modra,vijolična,svetlo vijolična,rožnata,svetlo rožnata,opečna,olivna,sivo modra",
+    "mode_put": "🟦 Postavi",
+    "mode_take": "✖ Odstrani",
+    "place_map": "Postavi piksel tukaj",
+    "place_3d": "Postavi blok tukaj",
+    "take_here": "Odstrani tukaj",
+    "how_map": "Klik postavi piksel 10 × 10 cm. Klik od daleč najprej približa zemljevid. S prstom prvi dotik izbere mesto, drugi postavi. Klik na svoj piksel ga prebarva.",
+    "how_3d": "Klik na tla ali na stranico bloka postavi blok 10 × 10 × 10 cm. Klik od daleč te najprej pripelje bliže. S prstom prvi dotik izbere mesto, drugi postavi.",
+    "home": "📍 Pojdi k zadnjemu",
+    "total": "Postavljenih blokov: {n}",
+    "failing": "Shranjevanje zdaj ne uspe, poskušam znova.",
+    "try": "Za preizkus",
+    "speed": "Nov blok",
+    "every_60": "na minuto (pravilo igre)",
+    "every_10": "na 10 sekund",
+    "every_1": "na sekundo",
+    "every_0": "brez čakanja",
+    "try_note": "Poskusna različica za enega igralca: bloki so shranjeni samo v tvojem računalniku in jih drugi ne vidijo.",
+    "old_app": "Ta mod potrebuje novejšo različico aplikacije FAP MAP.",
+    "no": {
+      "wait": "Prihranek je prazen. Počakaj na naslednji blok.",
+      "none": "Tukaj ni podatkov o terenu. Izberi mesto v Sloveniji.",
+      "under": "Blok ne more biti pod zemljo.",
+      "high": "Višje od 100 m nad tlemi ne gre.",
+      "taken": "Tukaj je blok že postavljen.",
+      "alone": "Blok mora stati na tleh ali se dotikati drugega bloka.",
+      "other": "Ta blok ni tvoj.",
+      "empty": "Tukaj ni bloka.",
+      "same": "Ta piksel že ima to barvo.",
+      "ground": "Višine tal ni bilo mogoče prebrati. Poskusi znova.",
+      "unread": "Blokov tega kraja ni bilo mogoče prebrati. Poskusi čez nekaj sekund.",
+      "far": "Pripeljem te bliže. Zdaj izberi mesto.",
+      "save": "Shranjevanje ne uspe, zato blok ni postavljen. Poskusi znova."
+    },
+    "franc": {
+      "commands": "open, close, home"
+    },
+    "reading": "Berem tvoje bloke …",
+    "reading_failed": "Mapa uporabnika ne odgovori, poskušam znova."
+  }
+}

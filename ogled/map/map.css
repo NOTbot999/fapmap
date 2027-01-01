@@ -41,9 +41,8 @@
 .m-panel { pointer-events: auto; padding: 10px 12px; width: 340px; max-width: calc(100vw - 30px - var(--fab-size, 42px)); font-size: 13px; overflow-y: auto; max-height: 100%; }
 /* colours, border, radius, blur and underglow of .m-panel, .m-search, .m-ctx, .m-fa-legend, popups and tooltips: shell.css "look panels" */
 .m-panels.m-folded .m-panel-body { display: none; }       /* a map popup is open in a narrow window (view.js) */
-.m-panels.m-folded .m-panel h3 { margin: 0; cursor: pointer; }
-.m-panels.m-folded .m-panel h3::after { content: "▾"; order: 1; margin-left: auto; padding: 0 6px; color: var(--pnl-muted); font-size: 13px; }
-.m-panels.m-folded .m-panel h3 button { order: 2; }
+.m-panels.m-folded .m-panel { padding-top: 0; padding-bottom: 0; }       /* only its bar with the name is left (shell/windows.js) */
+.m-panels.m-folded .fw-name::after { content: " ▾"; }
 .m-panel [hidden] { display: none !important; }        /* also a row or a button, which have a display of their own */
 .m-panel h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
 .m-panel h3 button { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--pnl-muted); }
@@ -149,6 +148,10 @@
 
 /* Leaflet's own popups, tooltips and controls in the 2.0 look (leaflet.css is loaded after this file: hence .m-map.leaflet-container) */
 .m-map.leaflet-container { font-family: inherit; }
+.m-map.leaflet-container .leaflet-bottom { z-index: 710; }       /* the scale and the sources lie on the map, not over the buttons and windows */
+.m-map.leaflet-container .leaflet-bottom { margin-bottom: calc(max(0px, var(--dock-bottom, 0px) - 28px) * var(--ui-k, 1)); }      /* above the task bar of buttons (shell/columnjoin.js) */
+.m-map.leaflet-container .leaflet-right { margin-right: calc(var(--dock-right, 0px) * var(--ui-k, 1)); }
+.m-map.leaflet-container .leaflet-left { margin-left: calc(var(--dock-left, 0px) * var(--ui-k, 1)); }
 .m-map.leaflet-container .leaflet-popup-content-wrapper { padding: 1px; }
 .m-map.leaflet-container .leaflet-popup-tip { background: rgb(var(--pnl-rgb) / var(--look-panel-op, .96)); box-shadow: none; }
 .m-map.leaflet-container a.leaflet-popup-close-button { color: var(--pnl-muted); }
@@ -162,7 +165,24 @@
 .m-map.leaflet-container .leaflet-tooltip .muted { color: var(--pnl-muted); }
 .m-map.leaflet-container .leaflet-control-attribution { background: rgb(var(--pnl-rgb) / .72); color: #cbd5e1; border-top-left-radius: 6px; }
 .m-map.leaflet-container .leaflet-control-attribution a { color: #93c5fd; }
-.m-map.leaflet-container .leaflet-control-scale-line { background: rgb(var(--pnl-rgb) / .72); color: #e5e7eb; border-color: #cbd5e1; }
+/* the scale (scalebar.js): one field = the box with its number, more = a printed scale bar; --a, --b: the colours of the fields */
+.m-scale { position: absolute; z-index: 710; margin: 0; padding: 0; border: 0; box-sizing: border-box; font-family: inherit; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  color: #f1f5f9; background: rgb(var(--pnl-rgb) / .72); border-radius: 5px; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.m-scale[hidden] { display: none; }
+.m-scale::after { content: ""; position: absolute; inset: 0 0 min(0px, calc(100% - 40px)); }       /* a finger needs 40 px: towards the middle of the map, not over what stands at the edge */
+.m-scale.low::after { inset: min(0px, calc(100% - 40px)) 0 0; }
+.m-scale:hover { background: rgb(var(--pnl-rgb) / .88); }
+.m-scale:focus-visible { outline: 2px solid var(--look-accent, #10b981); outline-offset: 2px; }
+.m-tool-on .m-scale { pointer-events: none; }       /* the click belongs to the drawing or measuring tool */
+.m-scale.one { display: grid; place-items: center; border: solid var(--b, #cbd5e1); border-width: 0 var(--line) var(--line); border-radius: 0; color: var(--b, #f1f5f9); background: var(--a, rgb(var(--pnl-rgb) / .72)); }
+.m-scale-n { position: absolute; top: 3px; transform: translateX(-50%); }
+.m-scale-bar { position: absolute; bottom: 5px; box-sizing: border-box; outline: 1px solid var(--a, #111827); box-shadow: 0 0 0 2px var(--b, #fff); }
+.m-scale-bar > i { position: absolute; top: 0; bottom: 0; background: var(--a, #111827); }
+.m-scale-bar > i:nth-child(even) { background: var(--b, #fff); }
+.m-scale-set select, .m-scale-set input[type=number] { width: 150px !important; }
+.m-scale-set input[type=color] { width: 56px; height: 30px; padding: 2px; border: 1px solid var(--pnl-line); border-radius: 6px; background: none; cursor: pointer; }
+.m-scale-set summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.m-panel .m-scale-set .ui-srow { display: flex; min-height: 32px; margin: 0 0 2px; }
 /* navigation: the list of ways (Pot 1, 2, …, ⚠ Po makadamu) – a click picks one (user 2026-12-19, as in Franc Map) */
 .m-route-alts { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
 .m-route-alt { display: flex; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 7px; cursor: pointer; font: inherit;

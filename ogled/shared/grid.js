@@ -12,7 +12,7 @@ const PART = 5000;                                           // the most /api/te
 
 export function gridPoints(e, n, size, count) {
   const step = size / count, out = [];
-  for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) out.push([Math.round((e - size / 2 + (c + 0.5) * step) * 10) / 10, Math.round((n + size / 2 - (r + 0.5) * step) * 10) / 10]);
+  for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) out.push([Math.round((e - size / 2 + (c + 0.5) * step) * 100) / 100, Math.round((n + size / 2 - (r + 0.5) * step) * 100) / 100]);
   return out;
 }
 export function fillHoles(values) {

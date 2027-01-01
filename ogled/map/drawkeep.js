@@ -3,12 +3,12 @@
 // (one save at a time), tried again every few seconds after a failure, put together with what another window saved
 // (409: the stored "rev" is not the one read; drawmerge.js), and sent on the way out when the window closes.
 //
-// Contract: keepDrawing({api, uid, blank, get, set, shown, copied, say, T}) -> {load, save, sane, take}
+// Contract: keepDrawing({api, uid, blank, get, set, shown, copied, say, T}) -> {load, save, sane, take, unread}
 //   get() / set(doc)   the drawing shown now;   blank() -> an empty one;   uid(prefix) -> a new id
 //   shown()            the drawing was replaced or merged: draw it again;   copied() = a map was added to Moje karte
 //   say(key, values?, ms?)  a message of map.draw;   T(key) -> its text
 //   load()             reads the stored drawing; changes made meanwhile are added to it
-//   save()             the drawing was changed
+//   save()             the drawing was changed;   unread() -> the stored drawing is not known yet: what is shown is not all of it
 //   sane(stored)       -> a drawing that can be drawn, or null;   take(d) shows a copy of d
 // "rev" = "r<number of saves>_<random>": a stored document with a lower number is an older one (the server put the last
 // good copy in the place of a damaged file, app/core/store.py), so the drawing of this window wins as a whole.
@@ -18,7 +18,7 @@
 // "(drugo okno)" before it is replaced, and each window says so once.
 
 import { mergeDrawing, changesOf } from "./drawmerge.js";
-import { cleanFeature } from "./geoio.js";
+import { HEX, cleanFeature } from "./geoio.js";
 import { sendLeaving } from "../shared/leaving.js";
 
 const STORE = "/api/store/map/drawing";
@@ -40,7 +40,7 @@ export function keepDrawing({ api, uid, blank, get, set, shown, copied, say, T }
   function sane(d) {
     if (!d || !Array.isArray(d.features)) return null;
     const layers = (Array.isArray(d.layers) ? d.layers : []).filter((l) => l && typeof l.id === "string");
-    const out = { ...blank(), ...d, layers: layers.length ? layers : blank().layers };
+    const out = { ...blank(), ...d, layers: layers.length ? layers.map((l) => (HEX.test(l.color || "") ? l : { ...l, color: "#f59e0b" })) : blank().layers };      // the colour goes into HTML
     if (!out.layers.some((l) => l.id === out.active)) out.active = out.layers[0].id;
     out.features = [];
     const odd = [], ids = new Set();          // odd: cannot be drawn, kept in the file, never thrown away
@@ -177,5 +177,5 @@ export function keepDrawing({ api, uid, blank, get, set, shown, copied, say, T }
       ...changesOf(docs, now), all_layers: now.layers, other: `${title} (${T("other_window")})` }).catch(() => {});
   }, { capture: true });                      // before the others that save now (leaving.js)
 
-  return { load, save, sane, take };
+  return { load, save, sane, take, unread: () => !ready };
 }

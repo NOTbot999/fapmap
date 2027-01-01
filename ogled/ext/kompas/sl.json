@@ -1,0 +1,6 @@
+{ "kompas": {
+  "title": "Kompas", "show": "Pokaži kompas", "size": "Velikost",
+  "note": "Stopinje so od pravega (zemljepisnega) severa, ne od magnetnega.",
+  "strip": "Smer pogleda: {deg}° {side}", "north": "Sever je v smeri puščice.",
+  "sides": "S SV V JV J JZ Z SZ"
+} }

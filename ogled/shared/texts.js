@@ -7,6 +7,7 @@
 //   A missing key returns the key itself and warns once in the console.
 //   await loadPartTexts("terrain3d", "/terrain3d/sl.json")   a part's own text file, under its name (merged with
 //                                      what an extension already added for that part)
+//   all() -> the whole tree of words, only for reading
 //   mergeTexts(obj) -> undo()          deep-merges more texts (an extension's text file, web/shared/extensions.js)
 
 let texts = {}, core = {}, added = [];             // texts = core with everything in added laid over it
@@ -25,6 +26,8 @@ export function setTexts(obj) {
   added = [];
   texts = obj;
 }
+
+export const all = () => texts;                  // everything, only for reading (the mod Zapiski: which words are the app's own)
 
 export function has(key) {
   return typeof lookup(key) === "string";

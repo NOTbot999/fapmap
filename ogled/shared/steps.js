@@ -21,6 +21,8 @@
 //     isClear() -> bool    nothing is drawn (the button is off)
 //     own {undo(), redo(), can() -> {undo, redo}}   a mod with a history of its content (strokes, points): ↶ ↷ drive that one,
 //                          and the choices when it has nothing (left) to take back
+//     heard("new" | "back" | "forward")   from the app, not from the mod: a new step was written down, or one was taken back or put back (modhistory.js)
+//     undo(true) / redo(true) / can(true)   the choices only, past `own` (modhistory.js: what it wrote down was a step of the choices)
 //   can() -> {undo, redo, reset, clear}
 //   history(first)         the list behind it (pure, tests/test_steps.py): .note(x) .back() .forward() .now() .can()
 
@@ -46,7 +48,7 @@ export function history(first) {
   };
 }
 
-export function createSteps({ get, set, first = null, partial = false, clear = null, isClear = null, own = null }, t) {
+export function createSteps({ get, set, first = null, partial = false, clear = null, isClear = null, own = null, heard = () => {} }, t) {
   const T = (k) => t(`steps.${k}`);
   let past = null, start = first && copy(first), watched = null, busy = false, later = 0;
   const button = (id, sign, fn) => h("button", { type: "button", class: "steps-btn", dataset: { step: id }, title: T(`${id}_title`), onclick: (e) => { e.stopPropagation(); fn(); } },
@@ -56,15 +58,16 @@ export function createSteps({ get, set, first = null, partial = false, clear = n
   const el = h("div", { class: "steps-bar", role: "group", "aria-label": T("bar") }, Object.values(B));
 
   const goal = () => (partial ? { ...get(), ...start } : start);       // where ↺ leads
-  const can = () => ({ undo: !!(own?.can().undo || past?.can().undo), redo: !!(own?.can().redo || past?.can().redo), reset: !!start && !same(get(), goal()), clear: !!clear && !isClear?.() });
+  const can = (only = false) => ({ undo: !!((!only && own?.can().undo) || past?.can().undo), redo: !!((!only && own?.can().redo) || past?.can().redo), reset: !!start && !same(get(), goal()), clear: !!clear && !isClear?.() });
   function paint() {
     const c = can();
     for (const [k, b] of Object.entries(B)) b.disabled = busy || !(k === "reset" ? c.reset || c.clear : c[k]);
   }
   function note() {
     if (busy || !past) return;
-    past.note(get());
+    const fresh = past.note(get());
     paint();
+    if (fresh) heard("new");
   }
   // a click may change the choices a little later (a saved file is read, a place is picked)
   const soon = () => { clearTimeout(later); setTimeout(note, 0); later = setTimeout(note, 400); };
@@ -78,11 +81,11 @@ export function createSteps({ get, set, first = null, partial = false, clear = n
     paint();
   }
   const api = {
-    el, note, can,
-    undo: () => { note(); return run(() => (own?.can().undo ? own.undo() : past?.can().undo && set(past.back()))); },
-    redo: () => { note(); return run(() => (own?.can().redo ? own.redo() : past?.can().redo && set(past.forward()))); },
-    clear: () => { note(); return run(async () => { await clear?.(); past?.note(get()); }); },
-    reset: () => { note(); return run(async () => { if ((await clear?.()) === false) return; if (start && (!partial || !same(get(), goal()))) { past?.note(goal()); await set(copy(start)); } }); },
+    el, note, can, hasOwn: !!own,
+    undo: (only = false) => { note(); return run(async () => { if (!only && own?.can().undo) await own.undo(); else if (past?.can().undo) { await set(past.back()); heard("back"); } }); },
+    redo: (only = false) => { note(); return run(async () => { if (!only && own?.can().redo) await own.redo(); else if (past?.can().redo) { await set(past.forward()); heard("forward"); } }); },
+    clear: () => { note(); return run(async () => { await clear?.(); if (past?.note(get())) heard("new"); }); },
+    reset: () => { note(); return run(async () => { if ((await clear?.()) === false) return; if (start && (!partial || !same(get(), goal()))) { if (past?.note(goal())) heard("new"); await set(copy(start)); } }); },
     into(root) {
       if (!root) return api;
       start ||= copy(get());

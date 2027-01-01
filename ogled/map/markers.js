@@ -25,7 +25,7 @@
 import { d96ToWgs84, wgs84ToD96 } from "../shared/coords.js";
 import { createPointLayer } from "./points.js";
 import { h } from "../shell/dom.js";
-import { pointSource } from "../shared/sources.js";
+import { onPoints, pointSource } from "../shared/sources.js";
 import { infoRows, kindName, tagRows } from "../shared/osmtags.js";
 import { tagList } from "../shared/markinfo.js";
 
@@ -44,6 +44,21 @@ export class MapMarkers {
     const doc = await this.ctx.api.get("/api/layers/poi");
     this.groups = doc.groups;
     for (const c of doc.categories) this.cats.set(c.id, c);
+    onPoints((name) => { for (const id of this.active) if (this.cats.get(id).source === name) this._again(id); });
+  }
+
+  // an extension's source has other points: the layer on the map gets them when they are here, without a blink
+  async _again(id) {
+    const s = this.layers.get(id);
+    if (!s) return;
+    if (!s.layer) { s.again = true; return; }      // still loading (it asks once more when it is done), or it failed: _load asks the source itself
+    const my = s.asked = (s.asked || 0) + 1;
+    try {
+      const pts = await this._points(this.cats.get(id));
+      if (this.layers.get(id) !== s || s.asked !== my) return;
+      s.layer.setPoints(pts);
+      s.count = pts.length;
+    } catch (e) { console.error(id, e); }
   }
 
   async reload(ids) {
@@ -135,6 +150,7 @@ export class MapMarkers {
     } finally {
       clearTimeout(slow);
       s.loading = false;
+      if (s.again) { s.again = false; if (s.layer) this._again(id); }
     }
   }
 

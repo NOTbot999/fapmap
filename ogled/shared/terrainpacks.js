@@ -4,7 +4,7 @@
 // Contract:
 //   startPacks({bus, api, t, line})   once, by the shell: line(text) shows a short line when a download ends or fails; every change of the terrain in use
 //                                     goes out as bus "lidar:uploads", so Slovenija 3D and whoever keeps heights loads them again
-//   readPacks() -> the state {tag, own, finest, best, online, folder, busy, items: {mod id: {state, name, on, level, done, total, speed, error, lying}}} | null (no answer)
+//   readPacks() -> the state {tag, own, follows, finest, best, online, folder, busy, items: {mod id: {state, name, on, level, done, total, speed, error, lying}}} | null (no answer)
 //   packsNow() -> the last one read      packDo(id, "get" | "stop" | "drop") -> the new one; throws with the server's words
 //   onPacks(fn(state)) -> off
 //   sumOf(items, ids) -> {n: of these mods whose terrain is here, all: those with terrain to fetch, bytes: on the disk}   (pure, tested in node)
@@ -26,11 +26,12 @@ export function sumOf(items, ids) {
   return { n: rows.filter((r) => r.state === "have" || r.state === "own").length, all: rows.length, bytes: rows.reduce((a, r) => a + (r.state === "own" ? 0 : r.done || 0), 0) };
 }
 
-// The person's own terrain is never hidden (docs/EXTENSIONS.md), so with a whole 1 m folder every switch looks the same: it has to be said (user 28. 12. 2026).
+// follows: the person's own folder is drawn as precisely as the switches say (app/terrain/packs.py, user 28. 12. 2026). Where it does not (a safe start, terrain_url),
+// every switch looks the same with a whole 1 m terrain: it has to be said.
 export function hiddenNote(all, id, t) {
   const r = all?.items?.[id], own = all?.own ?? null, finest = all?.finest ?? null;
   if (!r) return "";
-  const mine = r.state === "own" || (r.state !== "app" && own !== null && own <= r.level);
+  const mine = !all.follows && (r.state === "own" || (r.state !== "app" && own !== null && own <= r.level));
   if (mine && (finest === null || finest >= own)) return t("terrain_mods.own", { m: 2 ** own });
   return finest !== null && finest < r.level ? t("terrain_mods.finer", { m: 2 ** finest }) : "";
 }
@@ -38,11 +39,12 @@ export function hiddenNote(all, id, t) {
 export function terrainNote(all, id, t) {
   const r = all?.items?.[id];
   if (!r) return "";
+  if (all.follows && r.on === false && ["own", "app", "have"].includes(r.state)) return "";
   const hidden = RUNS.has(r.state) ? "" : hiddenNote(all, id, t);
   if (hidden) return hidden;
-  if (r.state === "app" || r.state === "have") {
-    if (r.on === false || (r.state === "app" && (all.finest ?? null) === null)) return "";                      // a safe start; no terrain at all
-    return t(`terrain_mods.${(all.best ?? r.level) < r.level ? "drawn_part" : "drawn"}`, { m: 2 ** r.level });
+  if (r.state === "app" || r.state === "have" || r.state === "own") {
+    if (r.on === false || (r.state === "own" && all.best > r.level) || (r.state === "app" && (all.finest ?? null) === null)) return "";                      // a safe start; no terrain at all
+    return t(`terrain_mods.${(all.best ?? r.level) < r.level ? "drawn_part" : r.state === "own" ? "drawn_own" : "drawn"}`, { m: 2 ** r.level });
   }
   return [t(`terrain_mods.${r.state}`, { done: gb(r.done), total: gb(r.total) }), r.error].filter(Boolean).join(" ");
 }

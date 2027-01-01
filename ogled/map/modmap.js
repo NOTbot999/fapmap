@@ -3,10 +3,13 @@
 // folds, buttons, drawing tools, timers.
 // What a mod drew can also be hidden without the mod knowing (📋 Vklopljeno, shell/legend.js): its layers wait beside the map, new
 // ones too (trains that move, a result that comes later), until the person uses the mod again: its button, its panel, its tool.
+// Several windows of mods can be open at once, so a click on the map reaches only the mod whose turn it is (view.js setTool, turnOf); without a tool that waits all hear it, as ever.
 // Contract: mapForMod(ctx, ext, scope) -> the API of the host "map" for this mod (view.js _modCtx -> attachHooks)
 //   scope.drawing = {on() -> has it something on the map, hide(), show()}
 
 import { scopedBase, proxied, calls, registering } from "../shared/modscope.js";
+import { playerFor } from "../shared/modparts.js";
+import { stepsFor } from "../shared/modhistory.js";
 
 export function mapForMod(ctx, ext, S) {
   const { map, view, L } = ctx;
@@ -40,20 +43,27 @@ export function mapForMod(ctx, ext, S) {
   };
   S.own(() => { held.clear(); top.clear(); });
   const using = (fn) => (typeof fn === "function" ? (...a) => { drawing.show(); return fn(...a); } : fn);
-  const used = (p) => p?.el?.addEventListener?.("click", () => drawing.show(), { capture: true, signal: S.signal });      // a click in its open panel
+  const used = (p) => p?.el?.addEventListener?.("click", () => { drawing.show(); view.raiseTool?.(ext.id); }, { capture: true, signal: S.signal });      // a click in its open panel
 
   const pop = map._popup;
   S.own(() => { if (map._popup && map._popup !== pop && popups.has(map._popup)) map.closePopup(); });
 
+  const CLICK = /^(pre|dbl)?click$|^contextmenu$/, gates = new WeakMap();
+  const gate = (fn) => {
+    if (typeof fn !== "function") return fn;
+    if (!gates.has(fn)) gates.set(fn, function (...a) { const who = view.turnOf?.(a[0]) ?? null; return who === null || who === ext.id ? fn.apply(this, a) : undefined; });
+    return gates.get(fn);
+  };
+  const turn = (a) => (typeof a[0] === "string" && a[0].split(/\s+/).every((x) => CLICK.test(x)) ? [a[0], gate(a[1]), ...a.slice(2)] : a);
   const ev = calls(S, (...a) => {
     map.on(...a);
     if (L.Control && a[0] === "unload" && a[2] instanceof L.Control) S.own(() => a[2].remove());      // control.addTo(map)
   }, (...a) => map.off(...a));
   const m = proxied(map, S, {
-    on: (...a) => { ev.on(...a); return m; },
-    addEventListener: (...a) => { ev.on(...a); return m; },
-    once: (...a) => { if (S.live) { map.once(...a); S.own(() => map.off(...a)); } return m; },
-    off: (...a) => { ev.off(...a); return m; },
+    on: (...a) => { ev.on(...turn(a)); return m; },
+    addEventListener: (...a) => { ev.on(...turn(a)); return m; },
+    once: (...b) => { const a = turn(b); if (S.live) { map.once(...a); S.own(() => map.off(...a)); } return m; },
+    off: (...a) => { ev.off(...turn(a)); return m; },
     addLayer: (l) => { if (S.live) put(l); return m; },
     removeLayer: (l) => { if (!held.delete(l)) { top.delete(l); map.removeLayer(l); } return m; },
     hasLayer: (l) => held.has(l) || map.hasLayer(l),
@@ -66,6 +76,7 @@ export function mapForMod(ctx, ext, S) {
     set: (name, p) => {
       if (!S.live) return panels;
       view.panels.set(name, p);
+      if (p && typeof p === "object") p.ofMod = ext.id;
       used(p);
       S.own(() => {
         if (p.isOpen?.()) p.close?.();
@@ -77,13 +88,15 @@ export function mapForMod(ctx, ext, S) {
   });
   const fab = proxied(view.fab, S, { add: (b) => { const el = view.fab.add({ ...b, onClick: using(b.onClick), mod: b.mod || ext.id, in: b.in || ext.place?.map }); S.own(() => view.fab.remove(b.id)); return el; } });
   let tool = false;                                          // the mod waits for a click on the map
-  S.own(() => { if (tool) view.setTool(false); });
+  S.own(() => { if (tool) view.setTool(false, ext.id); });
   const v = proxied(view, S, {
     map: m, panels, fab, bus: base.bus, state: base.state, api: base.api, every: base.every, toast: base.toast,
-    setTool: (on, ...a) => { tool = !!on; if (on) drawing.show(); return view.setTool(on, ...a); },
+    setTool: (on) => { tool = !!on; if (on) drawing.show(); return view.setTool(on, ext.id); },
+    myTurn: () => [null, ext.id].includes(view.clickFor?.() ?? null),      // Esc is for the one whose turn it is (modkit.js pick)
+    closeOthers: (p) => { if (p && typeof p === "object") p.ofMod = ext.id; return view.closeOthers(p); },
     addShapeTool: (x) => { const y = { ...x, run: using(x.run) }; view.addShapeTool(y); S.own(() => view.removeShapeTool(y)); },
   });
-  return { ...ctx, ...base, map: m, view: v,
+  return { ...ctx, ...base, map: m, view: v, player: playerFor(ext.id, S), steps: stepsFor(ext.id, ext.name || ext.id, S, ctx.steps),
     popup: (...a) => { const p = ctx.popup(...a); popups.add(p); return p; },
-    addPanelTool: (x) => { const was = view.docks.has(x.id); used(x.panel); const ok = view.docks.add({ ...x, open: using(x.open), mod: ext.id }); if (!was) S.own(() => view.docks.remove(x.id)); return ok; } };
+    addPanelTool: (x) => { const was = view.docks.has(x.id); if (x.panel) x.panel.ofMod = ext.id; used(x.panel); const ok = view.docks.add({ ...x, open: using(x.open), mod: ext.id }); if (!was) S.own(() => view.docks.remove(x.id)); return ok; } };
 }

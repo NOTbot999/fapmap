@@ -6,10 +6,13 @@
 // both under one id has only the fold.
 //
 // Contract:
-//   createDocks({panel, t, show, hide?, need?, hushed?, float?, lit?}) -> {add, remove, place, isDocked, entry, leave, open, recheck}      show(), hide(): opens, closes the 3D teren panel; need(): its button must be in the column
-//       hushed(mod) -> true: the mod runs only for a collection or for its window (its own tick in 🧩 Modi is off): no fold or line in 3D teren, open(mod)
+//   createDocks({panel, t, show, hide?, need?, hushed?, float?, lit?, toRow?}) -> {add, remove, place, isDocked, entry, leave, open, reveal, stood, rowTool, recheck}      show(), hide(): opens, closes the 3D teren panel; need(): its button must be in the column
+//       hushed(mod) -> true: the mod runs only for its window (it is not switched on): no fold or line in 3D teren, open(mod)
 //       shows its tool in a window of its own on float(). recheck(): a tick has changed, everything goes to its place
 //   open(mod) -> true when the mod has a tool here (now open); a button's own isOpen(), else lit(id), says that its window is open already
+//   toRow(mod) -> true: the tool works in its row of 🧩 Modi (modparts.js IN_ROW), the click on its fold opened that row
+//   rowTool(mod) -> {el, isOpen(), open(place), big(), close()} or null    the tool of a fold for that row: place(id) gives the row's place while it is open there
+//   reveal(mod) -> true: 3D teren is open at its fold or line, marked for a moment; false: it has none.  stood(mod) -> has it one
 //   add({id, mod = id, tab, near?, text, label, open(), close()}) -> the fold      id = the mod's id (once; a second call: the same fold)
 //       tab "terrain" | "env" | "show"; near: the part of the tab it stands under (panel.dockPlace), else the tab's end
 //   place(id) -> the element the tool's panel goes into, now in sight (panel, tab and fold open), or null (not docked)
@@ -23,15 +26,16 @@ import { h } from "../shell/dom.js";
 import { plainLabel } from "../shell/fab.js";
 import { scale } from "../shell/uisize.js";
 import { fold } from "./ui.js";
-import { modBadge, modEntry, placeOf } from "../shared/modplaces.js";
+import { modBadge, modEntry, placeOf, pointAt } from "../shared/modplaces.js";
+import { rowPlace } from "../shared/modparts.js";
 
-export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, hushed = () => false, float = null, lit = () => false }) {
+export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, hushed = () => false, float = null, lit = () => false, toRow = () => false }) {
   const docks = new Map(), lines = new Map();
-  const isOpen = (d) => !!d.el.body.firstElementChild;
+  const inFold = (d) => !!d.el.body.firstElementChild, isOpen = (d) => inFold(d) || !!d.away?.isConnected;      // away: its panel, in the row of 🧩 Modi or in a window of its own
   const paint = (d) => {
-    d.el.setOpen(isOpen(d));
+    d.el.setOpen(inFold(d));
     if (!d.loose) return;
-    if (!isOpen(d)) d.loose.remove(); else if (!d.loose.isConnected) float().append(d.loose);
+    if (!inFold(d)) d.loose.remove(); else if (!d.loose.isConnected) float().append(d.loose);
   };
 
   // the fold stands in its tab, or (hushed) in a window of its own that is there while the tool is open
@@ -61,6 +65,7 @@ export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, 
     if (docks.has(id)) return docks.get(id).el;
     const title = h("span", { class: "t3-dock-name", title: `${label} – ${t("terrain3d.panel.dock_title")}` }, `${text} ${plainLabel(label)}`.trim(), modBadge());
     const el = fold({ title, onToggle: (v) => {
+      if (v && toRow(d.mod)) { paint(d); return; }
       if (v) open(); else close();
       if (v && !d.placed && !d.loose && window.innerWidth / scale() < 760) hide();     // a tool with its own window: on a phone the panel would lie over it
       paint(d);
@@ -93,9 +98,35 @@ export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, 
     return false;
   }
 
+  function reveal(mod) {
+    const d = [...docks.values(), ...lines.values()].find((x) => x.mod === mod);
+    if (!d || hushed(mod)) return false;
+    show();
+    panel.showTab(d.tab);
+    pointAt(d.el);
+    return true;
+  }
+
+  function rowTool(mod) {
+    const d = [...docks.values()].find((x) => x.mod === mod);
+    if (!d) return null;
+    return { get el() { return d.away?.isConnected ? d.away : null; }, isOpen: () => isOpen(d),
+      open(at) {
+        const was = d.away?.isConnected ? d.away : d.el.body.firstElementChild;      // open already, elsewhere: it comes here as it is
+        if (was) { was.dataset.noWindow = ""; at.append(was); } else d.open();      // in the row it is no window (shell/windows.js)
+        d.away = was || at.lastElementChild;
+        if (d.away) d.away.dataset.noWindow = "";
+        paint(d);
+        return !!d.away;
+      },
+      big() { if (d.away) { delete d.away.dataset.noWindow; float().append(d.away); } },
+      close() { if (isOpen(d)) d.close(); if (d.away) delete d.away.dataset.noWindow; d.away = null; paint(d); } };
+  }
+
   function place(id) {
     const d = docks.get(id);
     if (!d) return null;
+    if (rowPlace("3d", d.mod)) return rowPlace("3d", d.mod);
     d.placed = true;
     if (d.loose) { d.el.setOpen(true); float().append(d.loose); return d.el.body; }
     show();
@@ -106,7 +137,7 @@ export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, 
   }
 
   new MutationObserver(() => {
-    if (panel.hidden) for (const d of docks.values()) if (isOpen(d) && !d.loose) d.close();
+    if (panel.hidden) for (const d of docks.values()) if (inFold(d) && !d.loose) d.close();
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
 
   function leave(id, button = null) {
@@ -123,5 +154,5 @@ export function createDocks({ panel, t, show, hide = () => {}, need = () => {}, 
     try { if (isOpen(d)) d.close(); } finally { d.el.remove(); d.loose?.remove(); }
   }
 
-  return { add, remove, entry, leave, open, recheck: () => { docks.forEach(seat); lines.forEach(seatLine); }, place, isDocked: (id) => docks.has(id) };
+  return { add, remove, entry, leave, open, reveal, rowTool, stood: (mod) => [...docks.values(), ...lines.values()].some((d) => d.mod === mod), recheck: () => { docks.forEach(seat); lines.forEach(seatLine); }, place, isDocked: (id) => docks.has(id) };
 }

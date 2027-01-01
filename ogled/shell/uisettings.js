@@ -5,6 +5,7 @@
 // panel of Slovenija 3D (openSettingsPanel here).
 //
 // Contract:
+//   (Pogledi and Kamera: which rows of buttons and which of their buttons are shown, viewbars.js)
 //   renderUiSettings(el, {fab, state, t}) -> draws into el (again on every switch); sliders save while dragged
 //   redrawUiSettings()    the drawn ones once more, after something else changed the settings (guide.js)
 //   openSettingsPanel({host, fab, state, t, id}) -> a floating dark panel on the left of host with the shared part;
@@ -16,12 +17,14 @@
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
 import { GLOWS, INKS, LOOK_DEFAULTS, cleanLook, lookVars } from "./look.js";
-import { scaleOf } from "./fab.js";
+import { joins, scaleOf } from "./fab.js";
 import { openWindows } from "./windows.js";
+import { COLOURS, MODES, cleanBars } from "./barcolours.js";
 import { wordsSwitch } from "../shared/markinfo.js";
 import { boxOf, pointOf, scrollBack, sizeControls } from "./uisize.js";
 
 import { VIEWS } from "./views.js";
+import { CAMS, barState, camTop, flipBar, flipButton } from "./viewbars.js";
 import { openTour } from "./guide.js";
 import { has } from "../shared/texts.js";
 import { modBadge } from "../shared/modplaces.js";
@@ -60,6 +63,8 @@ export function redrawUiSettings() {
   for (const [el, again] of [...drawn]) if (el.isConnected) again();
 }
 
+joins.stretched = redrawUiSettings;
+
 export function renderUiSettings(el, { fab, state, t }) {
   const T = (k, v) => t(`ui.${k}`, v);
   const S = () => state.get("settings");
@@ -95,21 +100,28 @@ export function renderUiSettings(el, { fab, state, t }) {
     h("div", { class: "ui-div" }),
   ];
 
-  // ---- Pogledi (the pill)
+  // ---- Pogledi (the pill) and Kamera (the row of Slovenija 3D): the same rows for both (viewbars.js)
+  const barPart = ({ bar, id, sign, title, help, show, items, more = [] }) => {
+    const { off, hidden } = barState(ui, bar);
+    return [
+      h("div", { class: "ui-slabel" }, title),
+      h("div", { class: "ui-help" }, help),
+      h("div", { class: `ui-row${off ? " off" : ""}` }, icon(sign), h("span", { class: "grow" }, show),
+        sw(!off, { id, "aria-label": show, onclick: () => { setUi(flipBar(UI(), bar)); again(); } })),
+      ...more,
+      ...items.map(({ id: x, name, data }) => h("div", { class: `ui-row${hidden.has(x) ? " off" : ""}` }, h("span", { class: "grow" }, name),
+        sw(!hidden.has(x), { dataset: data, "aria-label": name, onclick: () => { setUi(flipButton(UI(), bar, x)); again(); } }))),
+    ];
+  };
+  const viewLabel = (v) => { const label = VIEWS.find((x) => x.id === v)?.label; return label && !has(`views.${v}`) ? label : t(`views.${v}`); };
   const views = [
-    h("div", { class: "ui-slabel" }, T("views_title")),
-    h("div", { class: "ui-help" }, T("views_help")),
-    h("div", { class: `ui-row${ui.pillHidden ? " off" : ""}` }, icon("views"), h("span", { class: "grow" }, T("pill_show")),
-      sw(!ui.pillHidden, { id: "ui-pill-show", onclick: () => { setUi({ pillHidden: !UI().pillHidden }); again(); } })),
-    ...pillViews().map((v) => {
-      const on = !ui.hiddenViews.includes(v);
-      const label = VIEWS.find((x) => x.id === v)?.label;
-      return h("div", { class: `ui-row${on ? "" : " off"}` }, h("span", { class: "grow" }, label && !has(`views.${v}`) ? label : t(`views.${v}`)),
-        sw(on, { dataset: { uiView: v }, onclick: () => {
-          const hv = UI().hiddenViews;
-          setUi({ hiddenViews: hv.includes(v) ? hv.filter((x) => x !== v) : [...hv, v] }); again();
-        } }));
-    }),
+    ...barPart({ bar: "views", id: "ui-pill-show", sign: "views", title: T("views_title"), help: T("views_help"), show: T("pill_show"),
+      items: pillViews().map((v) => ({ id: v, name: viewLabel(v), data: { uiView: v } })) }),
+    h("div", { class: "ui-div" }),
+    ...barPart({ bar: "cam", id: "ui-cam-show", sign: "eye", title: T("cam_title"), help: T("cam_help"), show: T("cam_show"),
+      items: CAMS.map((c) => ({ id: c, name: T(`cam.${c}`), data: { uiCam: c } })),
+      more: [h("div", { class: `ui-row${camTop(ui) ? "" : " off"}` }, icon("side_top"), h("span", { class: "grow" }, T("cam_top")),
+        sw(camTop(ui), { id: "ui-cam-top", "aria-label": T("cam_top"), onclick: () => { setUi({ camTop: !camTop(UI()) }); again(); } }))] }),
   ];
 
   // ---- Gumbi na zaslonu
@@ -132,8 +144,14 @@ export function renderUiSettings(el, { fab, state, t }) {
       viewsRow,
       list,
       h("div", { class: "ui-srow ui-reset" }, h("span", { class: "ui-help grow" }, T("move_help")),
-        h("button", { type: "button", class: "ui-btn", id: "ui-fab-reset", disabled: !fab.isMoved(), onclick: () => { fab.resetPos(); again(); } },
+        h("button", { type: "button", class: "ui-btn", id: "ui-fab-reset", disabled: !fab.isMoved(), onclick: () => { fab.dock(null); fab.resetPos(); again(); } },
           icon("rotateCcw"), " ", T("reset_pos"))),
+      h("div", { class: "ui-srow ui-edges", role: "group", "aria-label": T("edge") }, h("span", { class: "grow" }, T("edge")),
+        ["left", "right", "top", "bottom"].map((side) => { const on = fab.edge?.() === side; return h("button", { type: "button", class: `ui-btn${on ? " on" : ""}`, title: T(`edge_${side}`), "aria-label": T(`edge_${side}`),
+          "aria-pressed": String(on), dataset: { edge: side }, onclick: () => { fab.dock(on ? null : side); again(); } }, icon(`side_${side}`)); })),
+      fab.setLines ? h("div", { class: "ui-srow ui-lines", role: "group", "aria-label": T("lines") }, h("span", { class: "grow" }, T("lines")),
+        [[-1, "−", "less"], [1, "+", "more"]].map(([by, sign, k]) => h("button", { type: "button", class: "ui-btn", title: T(`lines_${k}`), "aria-label": T(`lines_${k}`), dataset: { lines: k },
+          disabled: by < 0 ? fab.lines() <= 1 : fab.lines() >= fab.mostLines(), onclick: () => { fab.setLines(fab.lines() + by); again(); } }, sign)).toSpliced(1, 0, h("b", { class: "ui-val" }, String(fab.lines())))) : "",
     ];
   }
 
@@ -187,6 +205,13 @@ export function renderUiSettings(el, { fab, state, t }) {
     h("div", { class: "ui-help" }, t("windows.set_help")),
     h("div", { class: `ui-row${wins.isOne(view) ? "" : " off"}` }, h("span", { class: "grow" }, t("windows.one")),
       sw(wins.isOne(view), { id: "ui-windows-one", onclick: () => { wins.setOne(view, !wins.isOne(view)); again(); } })),
+    h("div", { class: "ui-sub" }, t("windows.bars")),
+    h("div", { class: "ui-help" }, t("windows.bars_help")),
+    h("div", { class: "ui-glows ui-bars", role: "radiogroup", "aria-label": t("windows.bars") }, MODES.map((k) => {
+      const now = cleanBars(UI().bars), on = now.mode === k;
+      return h("button", { type: "button", class: `ui-glow${on ? " on" : ""}`, role: "radio", "aria-checked": String(on), dataset: { bars: k }, onclick: () => { setUi({ bars: { ...cleanBars(UI().bars), mode: k } }); again(); } },
+        h("b", { "aria-hidden": "true" }, (COLOURS[k] || ["#374151"]).slice(0, 4).map((c) => h("span", { style: `background:${c}` }))), h("span", {}, t(`windows.bars_${k}`)));
+    })),
     h("div", { class: "ui-srow" }, h("span", { class: "grow" }),
       h("button", { type: "button", class: "ui-btn", id: "ui-windows-reset", onclick: () => { wins.resetAll(); again(); } },
         icon("rotateCcw"), " ", t("windows.reset_all"))),

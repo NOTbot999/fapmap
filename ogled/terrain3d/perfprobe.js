@@ -215,7 +215,7 @@ class Probe {
     this.hiddenEvents = 0;
     this.gaps = 0;                 // the engine loop started again (the view was hidden, or the page)
     this.peakNetActive = 0;
-    this.failed0 = this.v.imagery?.failed || 0;
+    this.failed0 = this.v.imagery?.failures || 0;
     this.gen = this.v.imagery?.generation;
   }
 
@@ -426,7 +426,7 @@ class Probe {
     let loads = 0, reloads = 0, reloadedKeys = 0;
     for (const n of this.imageKeys.values()) { loads += n; if (n > 1) { reloads += n - 1; reloadedKeys++; } }
     return { images: img.cache.size, mb: round(bytes / 2 ** 20, 1), neverShown, loads, reloads, reloadedKeys,
-      evicted: this.imageEvicted, failed: img.failed - this.failed0, inflight: img.inflight, ...this.tex.stats() };
+      evicted: this.imageEvicted, failed: img.failures - this.failed0, inflight: img.inflight, ...this.tex.stats() };
   }
 
   _heights() {

@@ -12,6 +12,8 @@
 // runs mostly over another one is left out. The last metres: when the road ends short of A or B (rough tracks grade
 // 4–5 and paths are not for a car), that part is drawn dashed as a walk and the panel says how far it is. Walking time: web/shared/walk.js
 // (4 km/h, climbs and descents; the heights are BRouter's). Points come from map clicks ("Izberi na karti"), the search box or the right-click menu.
+// With four points and more: "Najboljši vrstni red" (order.js) puts the stops into the shortest order; "Točke iz risbe" takes
+// the markers of a layer of Risanje as stops.
 // The last route is kept in /api/store/map/route.
 //
 // Contract: createPanel(ctx) -> panel; panel.open({from: [lat, lon]} | {to: [lat, lon]} | undefined); panel.result
@@ -20,9 +22,11 @@ import { h, clear } from "../shell/dom.js";
 import { makePanel, fmtLen, profile as lidarProfile, showProfile as profileIn, download } from "./panel.js";
 import { parseCoords } from "./search.js";
 import { toGPX } from "./geoio.js";
+import { bestOrder, orderLength } from "./order.js";
 import { hours, lineHours } from "../shared/walk.js";
 
 const STORE = "/api/store/map/route";
+const MOST_STOPS = 40;               // more points make an address the route server refuses
 const LONGER = 1.4;                  // another road way at most this many times the shortest one (no far round-trips)
 const PROFILES = [
   { id: "foot", em: "🥾", brouter: "hiking-mountain" }, { id: "bike", em: "🚲", brouter: "trekking" },
@@ -69,6 +73,14 @@ export function gravelTime(messages) {
   }
   return { seconds, worst, trackMeters };
 }
+
+// why no way came, in words that say what to do: no connection, no way for this kind of travel, or the service did not manage it now
+export function whyNot(e, T) {
+  if (e?.status === 504 || e?.status === 502 && /no network/.test(e.message)) return T("failed_offline");
+  if (e && !e.status && !(e instanceof TypeError || e instanceof SyntaxError) || /island|no track|not mapped/i.test(e?.body || "")) return T("failed_no_way");
+  return T("failed_busy");
+}
+
 // {seconds, descend (m | null: the heights are not known, then only the climb counts)} of a walk over a way of brouter()
 export function walkTime({ pts, z = [], meters, ascend }) {
   const s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + metres(pts[i - 1], pts[i]));
@@ -83,14 +95,14 @@ export function createPanel(ctx) {
   const layer = L.layerGroup().addTo(map), wpLayer = L.layerGroup().addTo(map);
   // rows[i] belongs to wps[i] and goes with it when stops are added, removed or turned round: {text: what is typed and not found yet, ask: the search under way}
   let rows = [{}, {}], painting = false;
-  let wps = [null, null], prof = "foot", result = null, picking = null, busy = false, err = "", seq = 0;
+  let wps = [null, null], prof = "foot", result = null, picking = null, busy = false, err = "", seq = 0, end = "last", before = null, drawn = null;
   const panel = makePanel({ id: "route", title: T("title"), onClose: () => stopPick() });
 
   let touched = false;                  // a point was set before the saved way came (»Pot do sem« starts this tool)
-  api.get(STORE).then((r) => { if (r?.wps && !touched) { all(r.wps); prof = r.profile || prof; drawWps(); if (ready()) compute({ fit: false }); } }).catch(() => {});
+  api.get(STORE).then((r) => { if (r?.wps && !touched) { all(r.wps); prof = r.profile || prof; end = ["last", "any", "start"].includes(r.end) ? r.end : end; drawWps(); if (ready()) compute({ fit: false }); } }).catch(() => {});
   const all = (list) => { wps = list; rows = list.map(() => ({})); };
-  const put = (i, at) => { wps[i] = at; Object.assign(rows[i], { text: undefined, ask: undefined, none: undefined }); };                 // a new place: what was typed or asked there no longer counts
-  const persist = () => api.put(STORE, { wps, profile: prof }).catch(() => {});
+  const put = (i, at) => { wps[i] = at; Object.assign(rows[i], { text: undefined, ask: undefined, none: undefined, name: undefined }); };                 // a new place: what was typed or asked there no longer counts
+  const persist = () => api.put(STORE, { wps, profile: prof, end }).catch(() => {});
   const ready = () => wps.filter(Boolean).length >= 2;
   const label = (i) => (i === 0 ? "A" : i === wps.length - 1 ? "B" : String(i));
 
@@ -107,7 +119,42 @@ export function createPanel(ctx) {
   }
 
   function empty() { const was = wps; stopPick(); all([null, null]); result = null; layer.clearLayers(); changed(); return () => { all(was); changed(); }; }      // -> brings it back
-  function changed() { touched = true; persist(); drawWps(); if (ready()) compute(); else { seq++; busy = false; result = null; layer.clearLayers(); tell(); render(); } }
+  function changed(keep = false) { touched = true; if (!keep) before = null; persist(); drawWps(); if (ready()) compute(); else { seq++; busy = false; result = null; layer.clearLayers(); tell(); render(); } }
+
+  // the stops in the shortest order; a round starts and ends in A
+  function order() {
+    const pts = wps.filter(Boolean), was = [...wps], round = pts.length > 2 && metres(pts[0], pts[pts.length - 1]) < 1;      // already a round: the end is A again
+    const stops = round ? pts.slice(0, -1) : pts, how = round ? "start" : end, o = bestOrder(stops, how);
+    const long = orderLength(stops, stops.map((_, i) => i), how), short = orderLength(stops, o, how);
+    if (o.every((x, i) => x === i) && how !== "start") { view.toast(T("order_same")); return; }
+    const best = o.map((i) => stops[i]);
+    if (how === "start") best.push([...best[0]]);
+    stopPick();
+    all(best);
+    changed(true);
+    before = was;
+    render();
+    view.toast(T(long - short > 1 ? "order_done" : "order_same", { len: fmtLen(Math.max(0, long - short)) }));
+  }
+  async function fromDrawing() {
+    if (drawn) { drawn = null; render(); return; }
+    const p = await view.ensurePanel("draw");
+    await p.ready;
+    if (p.unread()) { view.toast(T("drawing_unread")); return; }
+    const d = p.doc;
+    drawn = (d?.layers || []).map((l) => ({ name: l.name, pts: d.features.filter((f) => f.type === "marker" && f.layer === l.id).map((f) => [f.coords[0], f.coords[1]]) })).filter((l) => l.pts.length);
+    render();
+  }
+  function addStops(pts) {
+    const had = wps.filter(Boolean), stops = [...had, ...pts.filter((p) => !had.some((q) => metres(p, q) < 1))];
+    if (stops.length > MOST_STOPS) view.toast(T("too_many", { n: MOST_STOPS }));
+    const list = stops.slice(0, MOST_STOPS);
+    while (list.length < 2) list.push(null);
+    stopPick();
+    all(list);
+    drawn = null;
+    changed();
+  }
 
   // from Slovenija 3D (route3d.js): pick a way, set A / B there, open this panel on the map
   bus?.on("route:pick", ({ i }) => { if (result && result.alts[i]) pick(i); });
@@ -159,7 +206,7 @@ export function createPanel(ctx) {
     if (!alts.length && mode === "car") { try { alts = [await osrm(pts)]; } catch { /* nothing more to try */ } }
     if (my !== seq) return;
     busy = false;
-    if (!alts.length) { result = null; layer.clearLayers(); tell(); err = T("failed", { error: firstErr?.message || "" }); render(); return; }
+    if (!alts.length) { result = null; layer.clearLayers(); tell(); err = whyNot(firstErr, T); render(); return; }
     for (const a of alts) if (mode === "foot") Object.assign(a, walkTime(a));
     result = { alts, sel: 0 };
     lastMetres(pts, alts);
@@ -264,7 +311,7 @@ export function createPanel(ctx) {
     try { r = await view.fetchJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=si&accept-language=sl`, 30 * 86400); } catch { /* told as not found */ }
     if (row.ask !== my || at() < 0) return;                       // typed on, picked elsewhere or the stop is gone
     row.ask = undefined;
-    if (r?.[0]) { put(at(), [+r[0].lat, +r[0].lon]); changed(); } else {
+    if (r?.[0]) { put(at(), [+r[0].lat, +r[0].lon]); row.name = q; changed(); } else {
       row.none = q; view.toast(T("not_found", { q }));
       if (Array.isArray(r) && wps[at()]) { wps[at()] = null; changed(); }              // the old point does not belong to the text that stands there now (no answer at all: it stays)
     }
@@ -284,7 +331,7 @@ export function createPanel(ctx) {
     clear(b).append(h("div", { class: "m-row" }, PROFILES.map((p) => h("button", { type: "button", class: `m-btn${p.id === prof ? " on" : ""}`,
       id: `m-route-${p.id}`, title: T(`p_${p.id}`), onclick: () => { prof = p.id; persist(); if (ready()) compute(); else render(); } }, `${p.em} ${T(`p_${p.id}`)}`))));
     wps.forEach((w, i) => {
-      const row = rows[i], input = h("input", { type: "text", id: `m-route-wp-${i}`, placeholder: T("point_hint"), value: row.text ?? (w ? `${w[0].toFixed(5)}, ${w[1].toFixed(5)}` : ""),
+      const row = rows[i], input = h("input", { type: "text", id: `m-route-wp-${i}`, placeholder: T("point_hint"), value: row.text ?? (w ? row.name || `${w[0].toFixed(5)}, ${w[1].toFixed(5)}` : ""),
         oninput: (e) => { touched = true; Object.assign(row, { text: e.target.value, ask: undefined, none: undefined }); },
         // left for a button: that is pressed first (drawing anew would take it away from under the mouse)
         onblur: (e) => { if (e.relatedTarget?.tagName === "BUTTON") setTimeout(() => typed(row), 300); else typed(row); }, onkeydown: (e) => { if (e.key === "Enter") typed(row, true); } });
@@ -296,7 +343,13 @@ export function createPanel(ctx) {
     b.append(h("div", { class: "m-row" },
       h("button", { type: "button", class: "m-btn", onclick: () => { wps.splice(wps.length - 1, 0, null); rows.splice(rows.length - 1, 0, {}); render(); } }, `+ ${T("stop")}`),
       h("button", { type: "button", class: "m-btn", onclick: () => { wps.reverse(); rows.reverse(); changed(); } }, `⇅ ${T("reverse")}`),
-      h("button", { type: "button", class: "m-btn", onclick: () => empty() }, T("clear"))));
+      h("button", { type: "button", class: "m-btn", onclick: () => { before = null; empty(); } }, T("clear")),
+      h("button", { type: "button", class: "m-btn", id: "m-route-drawing", onclick: fromDrawing }, `📍 ${T("from_drawing")}`)));
+    if (drawn) b.append(h("div", { class: "m-row", id: "m-route-layers" }, drawn.length ? drawn.map((l) => h("button", { type: "button", class: "m-btn", onclick: () => addStops(l.pts) }, `${l.name} (${l.pts.length})`)) : h("small", { class: "muted" }, T("no_drawn"))));
+    if (wps.filter(Boolean).length > 3 || before) b.append(h("div", { class: "m-row", id: "m-route-order" },
+      h("select", { id: "m-route-end", title: T("end_title"), "aria-label": T("end_title"), onchange: (e) => { end = e.target.value; persist(); } }, ["last", "any", "start"].map((k) => h("option", { value: k, selected: k === end }, T(`end_${k}`)))),
+      h("button", { type: "button", class: "m-btn primary", id: "m-route-best", title: T("order_tip"), onclick: order }, T("order")),
+      before ? h("button", { type: "button", class: "m-btn", id: "m-route-before", onclick: () => { stopPick(); all(before); changed(); } }, `↶ ${T("order_back")}`) : null));
     if (busy) b.append(h("p", { class: "muted" }, T("computing")));
     if (err) b.append(h("p", { class: "muted", id: "m-route-error" }, err));
     if (result) {

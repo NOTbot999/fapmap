@@ -21,14 +21,14 @@
 //   t.visibleRange(E, N, radius) -> [min, max] height of the detailed patches near (E, N) ("Vidno")
 //   t.stats                  {patches, tris, tilesLoading, imagesLoading, imagesFailed, bare, waiting}
 //                            waiting = patches wanted but not built in the last frame (no time left or no tile yet)
-//   t.forgetTiles(["k/x_y"]) drops the patches made from these tiles (own lidar switched); they are built again
-//   t.reshape(["k/x_y"], bbox) the heights of these tiles changed (a mod's height edit, tiles.js terrainEdits): the
+//   t.forgetTiles(["k/x_y"], below = 0) drops the patches made from these tiles, and all of the levels under below (own lidar or another precision switched); they are built again
+//   t.reshape(["k/x_y"], bbox, hits = null) the heights of these tiles changed (a mod's height edit, tiles.js terrainEdits): the
 //                            built patches made from them (inside bbox [e0, n0, e1, n1], if given) get their new shape
 //                            in place (same image, no hole) -> how many. With a bbox also the patches in it whose tile was
 //                            dropped meanwhile (the coarse ones far above): they keep the old shape until the tile, asked
 //                            again once the patch is needed, is here
 
-import { BufferAttribute, BufferGeometry, Box3, DataTexture, Frustum, Group, Matrix4, Mesh, FrontSide, DoubleSide } from "./three.js";
+import { BufferAttribute, BufferGeometry, Box3, DataTexture, Frustum, Group, Matrix4, Mesh, FrontSide, DoubleSide, Vector3 } from "./three.js";
 import { TILE } from "./tiles.js";
 import { normalisePalette, reliefColourer } from "./palettes.js";
 import { terrainMaterial } from "./shaders.js";
@@ -39,6 +39,10 @@ const OTHER = [1, 0, 3, 2];          // the side of the neighbour that meets sid
 const ROOT = 32000;                  // a root patch = one level-5 tile
 const MIN_PATCH = 125;
 const IMAGE_WAIT_MS = 120;           // a patch that shows a stand-in asks for its own image after this long on screen
+const VIEW_EDGE = 0.05, EDGE_MAX = 0.5;       // pictures: this share of the view more on every side counts as in view; the most while turning
+const TURN_AHEAD_S = 0.3;            // … what comes into view in this long (rad/s × s, about the share of a 60° view)
+const NEAR_M = 400;                  // pictures: the ground this close always counts as in view
+const RESHAPE_MS = 8;                // reshape: at once for so long, the nearest patches first; the rest in the next frames (_buildWanted)
 const SLICE_MS = 4;                  // without a FrameBudget: build time per frame
 const REFINE = 1e9;                  // build priority (lower first): a patch that only refines what is shown comes
                                      // after every hole (nothing shown in its place yet)
@@ -65,6 +69,9 @@ export class Terrain {
     this.baseMat = terrainMaterial(uniforms);
     imagery.look = (m) => this._look(m);
     this._frustum = new Frustum();
+    this._ahead = new Frustum();         // the same with an edge around it (_watch)
+    this._wide = new Matrix4();
+    this._dir = new Vector3();
     this._m4 = new Matrix4();
     this._box = new Box3();
     this.stats = { patches: 0, tris: 0, tilesLoading: 0, imagesLoading: 0 };
@@ -212,12 +219,12 @@ export class Terrain {
     list.length = 0;
   }
 
-  _inView(e0, n0, S, p) {
+  _inView(e0, n0, S, p, frustum = this._frustum) {
     const u = p.mesh?.userData, ex = this.f.exag;
     const lo = this.f.toLocal(e0, n0 + S, (u ? u.zmin : -300)), hi = this.f.toLocal(e0 + S, n0, (u ? u.zmax : 3000));
     this._box.min.set(lo.x, lo.y * ex, lo.z);
     this._box.max.set(hi.x, hi.y * ex, hi.z);
-    return this._frustum.intersectsBox(this._box);
+    return frustum.intersectsBox(this._box);
   }
 
   // ------------------------------------------------------------------ per frame
@@ -352,10 +359,33 @@ export class Terrain {
     if (moved) m.geometry.attributes.position.needsUpdate = true;
   }
 
-  // images: on-screen patches first, nearest first; a waiting patch shows its ancestor's image
+  // the order of the pictures (user 29. 12. 2026: »3D slike po bližini in pogledom«): 0 = in view with VIEW_EDGE of the picture more on every
+  // side (more while the camera turns), or within NEAR_M of the camera on the map, however high it is; 1 = beside the view; 2 = behind the camera
+  _watch(camera) {
+    const q = camera.quaternion, was = this._turn;
+    if (!was || this.now > was.at) {
+      const s = was ? Math.min(1, (this.now - was.at) / 1000) : 1;
+      this._turn = { q: q.clone(), at: this.now, rate: was && s > 0 ? Math.max(was.q.angleTo(q) / s, was.rate * Math.exp(-3 * s)) : 0 };
+    }
+    const wide = 1 + 2 * Math.min(EDGE_MAX, VIEW_EDGE + this._turn.rate * TURN_AHEAD_S);
+    this._wide.copy(camera.projectionMatrix);
+    for (const k of [0, 4, 8, 12, 1, 5, 9, 13]) this._wide.elements[k] /= wide;      // x and y of the picture drawn that much smaller
+    this._ahead.setFromProjectionMatrix(this._m4.multiplyMatrices(this._wide, camera.matrixWorldInverse));
+    camera.getWorldDirection(this._dir);
+  }
+
+  _rank(m, camera) {
+    const u = m.userData;
+    const dx = Math.max(u.e0 - this._cam.E, 0, this._cam.E - u.e0 - u.S), dy = Math.max(u.n0 - this._cam.N, 0, this._cam.N - u.n0 - u.S);
+    if (Math.hypot(dx, dy) < NEAR_M || this._inView(u.e0, u.n0, u.S, { mesh: m }, this._ahead)) return 0;
+    return (m.position.x - camera.position.x) * this._dir.x + (m.position.z - camera.position.z) * this._dir.z < 0 ? 2 : 1;
+  }
+
+  // images by that order, then nearest first; a waiting patch shows its ancestor's image
   _images(show, camera) {
     let changed = false;
     const want = [];
+    this._watch(camera);
     this.bare = 0;                                   // patches with no picture at all yet (tests: never while flying)
     for (const m of show) {
       const u = m.userData;
@@ -370,11 +400,12 @@ export class Terrain {
       // a level shown only on the way to a finer one (step 2 builds one level per frame) would ask the server for
       // an image nobody needs: a patch that already shows a stand-in asks after IMAGE_WAIT_MS on screen
       if (mat !== this.baseMat && this.now - (u.since || 0) < IMAGE_WAIT_MS) { changed = true; continue; }
-      want.push([m.position.distanceToSquared(camera.position) * (u.S / 125) + (own ? 1e12 : 0), u]);      // the sharper picture after every first one
+      want.push([m.position.distanceToSquared(camera.position) * (u.S / 125) + (own ? 1e12 : 0), u, this._rank(m, camera)]);      // the sharper picture after every first one
     }
     // the coarse root images first (every place gets a picture fast), then by distance
-    want.sort((a, b) => (b[1].S >= 16000) - (a[1].S >= 16000) || a[0] - b[0]);
-    this.imagery.request(want.map(([, u]) => u));
+    want.sort((a, b) => (b[1].S >= 16000) - (a[1].S >= 16000) || a[2] - b[2] || a[0] - b[0]);
+    const last = want.findLastIndex(([, , r]) => r === 0);
+    this.imagery.request(want.map(([, u]) => u), this.now, last + 1);
     return changed;
   }
 
@@ -456,12 +487,12 @@ export class Terrain {
     return Number.isFinite(lo) ? [lo, hi] : null;
   }
 
-  forgetTiles(keys) {
+  forgetTiles(keys, below = 0) {
     const drop = new Set(keys);
     for (const [key, p] of this.patches) {
       const [S, e0, n0] = key.split("/").map(Number);
       const k = this._level(S), T = TILE(k);
-      if (!drop.has(`${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`)) continue;
+      if (k >= below && !drop.has(`${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`)) continue;
       if (p.mesh) { this.group.remove(p.mesh); p.mesh.geometry.dispose(); this.imagery.forget(p.mesh.userData); }
       this.patches.delete(key);
       this._reshaped = true;
@@ -480,19 +511,24 @@ export class Terrain {
     return m;
   }
 
-  reshape(keys, bbox = null) {
-    const want = new Set(keys);
+  reshape(keys, bbox = null, hits = null) {
+    const want = new Set(keys), now = [];
     let n = 0;
     for (const [key, p] of this.patches) {
       if (!p.mesh) continue;
       const [S, e0, n0] = key.split("/").map(Number);
       const k = this._level(S), T = TILE(k);
       if (bbox && (e0 > bbox[2] || e0 + S < bbox[0] || n0 > bbox[3] || n0 + S < bbox[1])) continue;
-      const tile = `${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`;
-      if (want.has(tile)) { if (!(this._reform(p) instanceof Mesh)) continue; p.old = false; }
+      const tile = `${k}/${Math.floor(e0 / T)}_${Math.floor(n0 / T)}`, d = (2 * S) / SEG;       // (its slopes read a node further)
+      if (hits && !hits(e0 - d, n0 - d, e0 + S + d, n0 + S + d)) continue;
+      if (want.has(tile)) { now.push([this._cam ? this._dist(e0, n0, S, p.mesh.userData.zmax) : 0, p]); continue; }
       else if (bbox && this.tiles.tiles.get(tile)?.state !== "ready") p.old = true;      // only looked at: nothing is loaded for a patch nobody sees
       else continue;
       n++;
+    }
+    const until = performance.now() + RESHAPE_MS;
+    for (const [, p] of now.sort((a, b) => a[0] - b[0])) {
+      if (performance.now() > until) { p.old = true; n++; } else if (this._reform(p) instanceof Mesh) { p.old = false; n++; }
     }
     return n;
   }

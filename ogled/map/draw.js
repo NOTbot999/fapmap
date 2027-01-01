@@ -3,7 +3,7 @@
 //   Razveljavi removes the last point. Drawing layers: colour, show/hide, zoom to, export, delete, the active one
 //   gets new items. Items: name and note, zoom to, delete; lines show a lidar height profile.
 //   Moje karte: the whole drawing as a named map with a description (/api/store/mymaps/<id>); open, Nova karta.
-//   Import / export: GeoJSON, KML, GPX (geoio.js).
+//   Import / export: GeoJSON, KML, GPX (geoio.js); import also of tables, Excel and CSV (table.js: which column is what).
 //   Measuring: distance (M), area (Shift+M), midpoint between two points; right-click "Meri od tukaj".
 //   Krog / ⭕ Polmer (2026-12-16): click the centre, then a second click (or type the radius in metres, Enter) sets the
 //   radius; a drawn circle is an item {type: "circle", coords: [lat, lon] centre, radius} (exported as an area of 64
@@ -17,6 +17,9 @@
 //   panel.doc (the drawing), panel.addFeature(f), panel.finish(), panel.cancel()   (tests)
 //   panel.ask("line" | "area") -> Promise<[[lat, lon] …] | null>   the user draws one shape for another part (a mod, through
 //   view.drawShape); it is not kept in the drawing; null = cancelled (Esc, another tool)
+//   panel.openDoc(drawing, copies, title) -> Promise<bool>   another drawing comes in the place of this one (asked first, unless this one is in Moje karte or in copies)
+//   panel.ready: a promise, the kept drawing was read (or the first try failed);   panel.unread() -> it could not be read yet, panel.doc is not all of it
+//   panel.sameAs(drawing) -> the drawing shown now holds the same work;   panel.onChange(fn) -> off()   the drawing was changed or another one came
 // view.shapeTools (view.addShapeTool, docs/EXTENSIONS.md): what mods do with a line or an area. A tool has a button in the
 // row Meri (draw, then run; not when its mod already has a place at the end of this panel, docks.js) and one at every measured or saved line / area; under the height profile for lines.
 
@@ -24,6 +27,7 @@ import { h, clear } from "../shell/dom.js";
 import { wgs84ToD96 } from "../shared/coords.js";
 import { makePanel, pathLength, polygonArea, fmtLen, fmtArea, profile, showProfile as profileIn, download, pickFile, distance, bearing, circleRing } from "./panel.js";
 import { toGeoJSON, toKML, toGPX, parse, readText, fileError, HEX } from "./geoio.js";
+import { isTable, readTable, tableForm } from "./table.js";
 import { keepDrawing } from "./drawkeep.js";
 
 const CANVAS_FROM = 300;             // this many markers and more are drawn on the canvas, not as page elements
@@ -48,16 +52,18 @@ export function createPanel(ctx) {
   const groups = new Map();          // layer id -> L.featureGroup
   const shapes = new Map();          // item id -> its Leaflet layer
   const tmp = L.featureGroup().addTo(map);
-  let doc = blank(), tool = null, pts = [], rubber = null, measureOut = null, mid = null, spokes = [], asked = null;
+  let doc = blank(), tool = null, pts = [], rubber = null, measureOut = null, mid = null, spokes = [], asked = null, table = null;
 
   const panel = makePanel({ id: "draw", title: T("title"), onClose: () => cancel() });
   const ui = { body: panel.body };
 
   // ---------------------------------------------------------------- storage
   let listN = LIST_STEP;
-  const keep = keepDrawing({ api, uid, blank, get: () => doc, set: (d) => { doc = d; }, shown: () => redraw(), copied: () => renderMaps(),
+  const keep = keepDrawing({ api, uid, blank, get: () => doc, set: (d) => { doc = d; }, shown: () => { redraw(); tell(); }, copied: () => renderMaps(),
     say: (key, v, ms) => view.toast(T(key, v), ms), T });
-  const { load, save, sane, take } = keep;
+  const { load, sane, take } = keep, heard = new Set();
+  const tell = () => { for (const f of heard) f(); };
+  const save = () => { const r = keep.save(); tell(); return r; };
 
   const layerOf = (id) => doc.layers.find((l) => l.id === id) || doc.layers[0];
   const mark = () => h("i", { class: "view-mod" }, "MOD");          // a mod's button among the app's own
@@ -92,6 +98,8 @@ export function createPanel(ctx) {
     } catch (e) { console.warn("drawing item not shown", f, e); }        // one bad item never hides the others
   }
 
+  // a mod with the same tool for a line and for an area: the button says which one it is
+  const labelOf = (s) => (view.shapeTools.some((x) => x !== s && x.label === s.label) ? `${s.label} · ${T(s.kind === "area" ? "type_area" : "type_line")}` : s.label);
   const colorOf = (f) => (HEX.test(f.color || "") ? f.color : layerOf(f.layer).color);      // imported files: no HTML in the colour
 
   function shape(f) {
@@ -375,10 +383,15 @@ export function createPanel(ctx) {
   async function openMap(old) {
     mapsRead = listMaps();
     const { maps } = await mapsRead, m = maps.find((x) => x.key === old.key) || old;
-    const d = sane(m), copy = maps.find((x) => x.key === keyOf(doc.id));
-    if (!d) return;
-    if (doc.features.length && !sameWork(sane(doc), sane(copy)) && !confirm(T("open_map_q", { title: m.title }))) return;
+    replaceBy(m, [maps.find((x) => x.key === keyOf(doc.id))]);
+  }
+  // copies: where the drawing shown now may already be kept; in none of them: the user is asked first
+  function replaceBy(m, copies, title = m.title) {
+    const d = sane(m);
+    if (!d) return false;
+    if (doc.features.length && !copies.some((c) => sameWork(sane(doc), sane(c))) && !confirm(T("open_map_q", { title }))) return false;
     take(d); delete doc.key; save(); redraw(); zoomAll();
+    return true;
   }
 
   // again = false: a click in the panel only draws the list as it was read last; read again after a save, a deletion and an opening
@@ -406,8 +419,13 @@ export function createPanel(ctx) {
 
   async function importFiles() {
     let added = false;
-    for (const file of await pickFile(".geojson,.json,.kml,.gpx")) {
+    for (const file of await pickFile(".geojson,.json,.kml,.gpx,.csv,.tsv,.txt,.xlsx,.xls")) {
       try {
+        if (isTable(file.name)) {
+          const rows = await readTable(file);
+          if (rows.length) await askTable(rows, file.name); else view.toast(T("import_empty", { file: file.name }), 9000);
+          continue;
+        }
         const { features, tracks, skipped, holes } = parse(await readText(file), file.name);
         if (!features.length && !tracks.length) { view.toast(T("import_empty", { file: file.name }) + (skipped ? ` ${T("import_skipped", { n: skipped })}` : ""), 9000); continue; }
         added = true;
@@ -422,6 +440,30 @@ export function createPanel(ctx) {
     save();
     redraw();
     zoomAll();
+  }
+
+  // the form of a table stands in the panel until its points are drawn or it is cancelled
+  function askTable(rows, file) {
+    table?.end();
+    return new Promise((resolve) => {
+      const end = () => { table?.el.stop(); table = null; render(); resolve(); };
+      const find = async (q) => {
+        const r = await view.fetchJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=si&accept-language=sl`, 30 * 86400);
+        return r[0] ? [+r[0].lat, +r[0].lon] : null;
+      };
+      const onDone = ({ layers, skipped, failed }) => {
+        for (const { features, ...one } of layers) {
+          const ly = { id: uid("ly"), visible: true, imported: true, ...one };
+          doc.layers.push(ly);
+          for (const f of features) doc.features.push({ id: uid("f"), ...f, layer: ly.id });
+        }
+        view.toast(T("imported", { n: layers.reduce((n, l) => n + l.features.length, 0), file }) + (skipped ? ` ${t("map.table.skipped", { n: skipped })}` : "") + (failed ? ` ${t("map.table.part_answer")}` : ""), skipped ? 9000 : undefined);
+        save(); redraw(); zoomAll(layers.length === 1 ? doc.layers.at(-1).id : undefined);
+        end();
+      };
+      table = { el: tableForm({ rows, file, h, t, find, onDone, onCancel: end }), end };
+      render();
+    });
   }
 
   function exportAs(kind, features = doc.features, base = doc.title) {
@@ -444,6 +486,7 @@ export function createPanel(ctx) {
     const b = ui.body;
     clear(b);
     const btn = (id, label, fn, cls = "m-btn") => h("button", { type: "button", class: `${cls}${tool === id ? " on" : ""}`, id: `m-draw-${id}`, onclick: fn }, label);
+    if (table) b.append(table.el);
     b.append(
       h("label", {}, T("map_title"), h("input", { type: "text", id: "m-draw-title", value: doc.title, onchange: (e) => { doc.title = e.target.value; save(); } })),
       h("label", {}, T("map_desc"), h("textarea", { rows: 2, onchange: (e) => { doc.description = e.target.value; save(); } }, doc.description || "")),
@@ -460,7 +503,7 @@ export function createPanel(ctx) {
         btn("measure-area", `▱ ${T("area")}`, () => start("measure-area")), btn("mid", `⊕ ${T("midpoint")}`, () => start("mid")),
         btn("measure-circle", `⭕ ${T("radius")}`, () => start("measure-circle")), btn("measure-from", `✳ ${T("from_point")}`, () => start("measure-from")),
         view.shapeTools.filter((s) => !view.docks?.stands(s.id, "draw")).map((s) => h("button", { type: "button", class: "m-btn", title: s.title, dataset: { shapeTool: s.id },
-          onclick: async () => { const coords = await ask(s.kind); if (coords) s.run({ coords, name: "" }); } }, s.label, mark()))));
+          onclick: async () => { const coords = await ask(s.kind); if (coords) s.run({ coords, name: "" }); } }, labelOf(s), mark()))));
     if (tool === "circle" || tool === "measure-circle" || tool === "measure-from") {
       const r = h("input", { type: "number", min: 0.1, step: "any", id: "m-draw-radius", placeholder: T("radius_m"),
         onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); finish(); } } });
@@ -558,10 +601,14 @@ export function createPanel(ctx) {
   panel.show = (id, on) => { const ly = doc.layers.find((x) => x.id === id); if (ly) showLayer(ly, on); };
   panel.finish = finish;
   panel.ask = ask;
+  panel.onChange = (fn) => { heard.add(fn); return () => heard.delete(fn); };
+  panel.openDoc = async (d, copies = [], title) => replaceBy(d, [...copies, (await listMaps()).maps.find((x) => x.key === keyOf(doc.id))], title);
+  panel.sameAs = (d) => sameWork(sane(doc), sane(d));
   panel.refresh = () => { mapsRead = null; render(); };
   panel.cancel = cancel;
   panel.click = (lat, lon) => onClick({ latlng: L.latLng(lat, lon), containerPoint: map.latLngToContainerPoint([lat, lon]) });
   Object.defineProperty(panel, "doc", { get: () => doc });
-  load();
+  panel.unread = keep.unread;
+  panel.ready = load();
   return panel;
 }

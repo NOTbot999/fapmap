@@ -7,6 +7,7 @@
 //   seedFirst(state, api) -> Promise<bool>   true: this is a new user and the first look was set (saved with the next save of the state)
 //   showBasic(state)                the basic buttons in the usual column on the right, in the usual size, and the row of views
 //   fitPhone(state)                 on a phone the untouched first look gives way to the basic buttons at the edge (three big ones in the middle cover its map)
+//   settleFirst(state)              the three big ones in the middle become the usual column as soon as the user switches on another button: more of them would cover the windows
 //   bareBefore(column, viewId) -> bool   a saved column of alpha 2 that is still as the first look put it (Aa was no button of the list then, and not in sight)
 //   guideWaits(state)               the guide was not finished or skipped yet
 
@@ -54,7 +55,7 @@ export function showBasic(state) {
   const first = (pos) => pos && pos.x === FIRST_POS.x && pos.y === FIRST_POS.y;
   for (const [view, basic] of [["map", MAP_BASIC], ["3d", BASIC_3D]]) {
     const c = fab[view];
-    if (c) fab[view] = { ...c, hidden: (c.hidden || []).filter((id) => id !== "views" && !basic.includes(id)), pos: first(c.pos) ? null : c.pos ?? null, folded: false };
+    if (c) fab[view] = { ...c, hidden: (c.hidden || []).filter((id) => id !== "views" && !basic.includes(id)), pos: first(c.pos) ? null : c.pos ?? null, folded: false, foldedBar: false };
   }
   if (ui.buttonScale === FIRST.settings.ui.buttonScale) ui.buttonScale = 100;
   state.setSetting("fab", fab);
@@ -72,6 +73,19 @@ export function fitPhone(state) {
   state.setSetting("fab", fab);
   const ui = state.get("settings").ui, { btnOpacity, panelOpacity } = LOOK_DEFAULTS;
   state.setSetting("ui", { ...ui, look: { ...ui.look, btnOpacity, panelOpacity } });      // small buttons on a bright map are not read through
+}
+
+export function settleFirst(state) {
+  const first = FIRST.settings.fab, check = () => {
+    const s = state.get("settings"), fab = s.fab || {};
+    if (s.ui?.buttonScale !== FIRST.settings.ui.buttonScale) return;
+    const middle = Object.keys(first).filter((v) => fab[v]?.pos?.x === FIRST_POS.x && fab[v].pos.y === FIRST_POS.y);
+    if (!middle.some((v) => fab[v].mods?.length || first[v].hidden.some((id) => !fab[v].hidden?.includes(id)))) return;
+    state.setSetting("ui", { ...s.ui, buttonScale: 100 });
+    state.setSetting("fab", { ...fab, ...Object.fromEntries(middle.map((v) => [v, { ...fab[v], pos: null }])) });
+  };
+  check();
+  state.subscribe("settings", check);
 }
 
 export function bareBefore(c, viewId) {

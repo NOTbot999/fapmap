@@ -22,7 +22,7 @@
 import { api } from "../shared/api.js";
 import { d96ToWgs84, wgs84ToD96 } from "../shared/coords.js";
 import { KINDS, ALL_KINDS, PER_DEG, blockBbox, detail } from "../map/firstaidinfo.js";
-import { pointSource } from "../shared/sources.js";
+import { onPoints, pointSource } from "../shared/sources.js";
 
 const RETRY_MS = 20000, RETRY_MAX_MS = 300000;
 const STYLE = {                      // draw order (lower wins space), how far a label is shown
@@ -38,7 +38,8 @@ export class Poi {
     this.onMessage = onMessage;      // (category, text): an extension source's note (sources.js), e.g. a missing key
     this.cats = new Map();
     this.active = new Set();
-    this.data = new Map();           // id -> {items, fails, retryAt, loading}
+    this.data = new Map();           // id -> {items, fails, retryAt, loading, asked}
+    onPoints((name) => { for (const id of this.active) if (this.cats.get(id)?.source === name) this._loadWhole(id); });
   }
 
   async init() {
@@ -84,7 +85,8 @@ export class Poi {
         d.items = [];                 // loaded around the camera by update()
         d.block = null;
       } else if (pointSource(c.source)) {       // an extension's source (the mod Jame: "caves", the cave register)
-        const got = await pointSource(c.source).points(c);
+        const my = d.asked = (d.asked || 0) + 1, got = await pointSource(c.source).points(c);
+        if (d.asked !== my) return;             // asked again meanwhile (onPoints): only the last answer counts
         if (got.message) this.onMessage(c, got.message);
         d.items = got.map((p) => ({ ...p, E: p.e, N: p.n }));
       } else if (c.source === "mod") {

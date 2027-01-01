@@ -31,10 +31,11 @@
 // layer can change or go and the tiles are simply edited again. The lidar files are never changed.
 //   terrainEdits.set(id, {bbox: [e0, n0, e1, n1], apply(tile)})   tile = {E0, N1, sp, n, h, k}: node (c, r) is at
 //                         E0 + c·sp, N1 − r·sp; apply changes h in place (only the nodes it covers)
-//   terrainEdits.remove(id)   terrainEdits.changed(bbox)   the layers' heights changed inside bbox: every store edits
+//   terrainEdits.remove(id)   terrainEdits.changed(bbox, hits = null)   the layers' heights changed inside bbox: every store edits
 //                         its ready tiles there again and tells store.onEdited(["k/x_y", …], bbox) (the view reshapes
 //                         the terrain patches made from them inside bbox, terrain.js reshape); also with no tile at all:
-//                         what was built from tiles dropped since then has the old shape too
+//                         what was built from tiles dropped since then has the old shape too. hits(e0, n0, e1, n1) -> bool: does the change
+//                         reach that box (a long slanting road covers little of its bbox): the patches it does not reach are left alone
 //   terrainEdits.layers (Map)  terrainEdits.stores (Set)
 
 import { bgSlot } from "../shared/net.js";
@@ -52,7 +53,7 @@ export const terrainEdits = {
     this.layers.delete(id);
     if (l.bbox) this.changed(l.bbox);
   },
-  changed(bbox) { for (const s of this.stores) s._reedit(bbox); },
+  changed(bbox, hits = null) { for (const s of this.stores) s._reedit(bbox, hits); },
 };
 const MAX_INFLIGHT = 8;              // asked at once; each fetch waits for a slot of the shared queue (web/shared/net.js)
 const RETRY_MS = 5000, RETRY_MAX_MS = 60000;   // a tile that failed (as imagery.js)
@@ -76,7 +77,7 @@ export class TileStore {
     this.packs = { tag: "", below: 0 };                // the terrain of mods: the levels under `below` change with the tag
     this.worker = new Worker(new URL("./fmdt-worker.js", import.meta.url));
     this.worker.onmessage = (e) => this._arrived(e.data);
-    this.onEdited = null;              // (keys, bbox) => …: tiles whose heights an edit layer changed (terrainEdits)
+    this.onEdited = null;              // (keys, bbox, hits) => …: tiles whose heights an edit layer changed (terrainEdits)
     terrainEdits.stores.add(this);
   }
 
@@ -96,7 +97,7 @@ export class TileStore {
     return true;
   }
 
-  _reedit(bbox) {
+  _reedit(bbox, hits = null) {
     const keys = [];
     for (const [key, t] of this.tiles) {
       if (t.state !== "ready") continue;
@@ -104,7 +105,7 @@ export class TileStore {
       if (!meets(bbox, [x * T, y * T, (x + 1) * T, (y + 1) * T])) continue;
       if (this._edit(key, t)) keys.push(key);
     }
-    this.onEdited?.(keys, bbox);
+    this.onEdited?.(keys, bbox, hits);
     return keys;
   }
 

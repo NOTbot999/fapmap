@@ -1,6 +1,6 @@
 /* Slovenija 3D tools (tools3d.js, measure.js): 📏 Merjenje and 📍 Izberi na terenu */
 .t3-canvas.t3-measuring, .t3-canvas.t3-picking { cursor: crosshair; }
-.t3-pickbar { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); z-index: 7; background: #10304af2; color: #e6f3ff;
+.t3-pickbar { position: absolute; left: 50%; top: calc(14px + var(--pill-space, 0px)); transform: translateX(-50%); z-index: 7; background: #10304af2; color: #e6f3ff;
   border: 1px solid #5fd0ff; border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 4px; max-width: 70%; }
 .t3-pickbar[hidden] { display: none; }
 .t3-measure { position: absolute; left: 12px; bottom: 46px; width: 290px; z-index: 6; background: var(--t3-panel, #181d24f0);

@@ -6,8 +6,8 @@
 // per mod ever installed, deleted ones too; its events, size, licence and author only when the row is clicked);
 // item card (picture, description, licence, versions, author, rating, reviews); "Moje" (my uploads and their review
 // state), uploads (a builder cave, a GLB object, a ready .fapobj) and the review queue for moderators and the owner.
-// Every row shows its state at a glance (mods.js modState): ✅ Aktiven, ⏸ Izklopljen, 👻 Ni naložen (a faded "ghost"
-// row with ⬇ Namesti while the server has it) or Ni več na strežniku, and "posodobitev x.y.z". When the library does
+// Every mod shows its state at a glance, the same on every tab and in every view (27. 12. 2026; facets.js placeOf, listviews.js placePill): ☁ V repozitoriju
+// (with ⬇ Namesti while the server has it), ⬇ Preneseno, ✓ Vklopljeno, or Ni več na strežniku; beside it "posodobitev x.y.z". The legend above the list counts them. When the library does
 // not answer, "Nameščeni" and "Zgodovina" still work (mods keep working).
 //
 // Every picture stands in the frame of its kind (web/shared/modframe.js) and one search with groups of ticks serves the repository and the installed
@@ -36,56 +36,66 @@
 //                    (gallery, description, versions and changes) with ⬇ Naroči (download, check, install; a subscribed
 //                    mod updates itself: POST /api/workshop/autoupdate at start and every 30 minutes, shell.js) and Odjavi
 //                    (removes it).
-//   🗂 Moje zbirke, Vse   the same list with only the collections (each with its mods), and with everything
-//   📦 Moji modi     every installed mod but the collections (and the extensions of the source folder) with an on / off switch, Vklopi vse /
+//                    The collections stand only here (user 28. 12. 2026): one that is on this computer has its switch and 🗑 on its card.
+//                    ✎ Uredi zbirke (a button): the person puts mods into collections and makes their own (sets.js, 25. 12. 2026)
+//   📦 Moji modi     every installed mod (and the extensions of the source folder) in eight groups by what it is for (shared/modgroups.js; user 28. 12. 2026, the
+//                    confirmed sketch): one group at a time, a search looks through all of them; a row is the name, the kind and the switch, the rest is under ▼.
+//                    ⚙ Več: Vklopi vse /
 //                    Izklopi vse, Posodobi vse, 📂 Namesti iz datoteke (also drag and drop of .fapobj / .fapext onto the
 //                    view) and the same search (ticks: kind, modpack, state …); each row: its source
 //                    (🌐 Repozitorij / 📄 Iz datoteke / 🛠 Iz izvorne mape), ⟳ naročen, size, what it adds (sloj, oznake,
-//                    3D videz …) and its state (Aktiven, Izklopljen, Počiva – a conflict's loser, Velja ob naslednjem
-//                    zagonu, Osveži stran). ⚠ Spori: two switched-on 3D looks – the user picks the winner. 🛡 Varni zagon:
+//                    3D videz …) and its state (Preneseno, Vklopljeno; počiva – a conflict's loser, velja ob naslednjem
+//                    zagonu). ⚠ Spori: two switched-on 3D looks – the user picks the winner. 🛡 Varni zagon:
 //                    the banner in a safe start (no mod at all in this run) and the switch for the next start.
-//   ✎ Uredi zbirke  the person puts mods into collections and makes their own (sets.js, 25. 12. 2026)
+//   Each of these tabs has three views: ▦ Mreža, ☰ Seznam, ▣ Kartice (listviews.js, 27. 12. 2026), kept for each tab in the user's folder.
 //   A switch takes effect at once (extensions.js modsChanged: a mod with code is taken down or started in this page, then
 //   bus "workshop:installed": the map, Slovenija 3D and the theme reload). "Osveži stran" is offered only when a part of
 //   an older mod may be left; a restart only for a new version whose older Python code already ran.
 //   The author's tabs stay: ⬆ Oddaj (at least 3 pictures), ✍ Moje oddaje, 🕘 Zgodovina, 🛡 Pregled (moderators).
 
-import { modLink } from "../shared/modlink.js";
+import { modLink, openMod } from "../shared/modlink.js";
 import { h, clear } from "../shell/dom.js";
 import { isPhone } from "../shell/phone.js";
 import { dependsOn, loadExtensions, needsReload } from "../shared/extensions.js";
-import { follow, loseWork, switchMod } from "../shared/modswitch.js";
-import { firstLine, isSet, membersOf, stopsWith } from "../shared/modsets.js";
+import { openContent } from "../shared/modopen.js";
+import { follow, howRemoved, loseWork, switchMod, takeAway } from "../shared/modswitch.js";
+import { firstLine, isSet, membersOf, stopsWith, viewsOf } from "../shared/modsets.js";
+import { GROUPS as MOD_GROUPS, byGroup, groupOf } from "../shared/modgroups.js";
+import { techLine } from "../shared/modrow.js";
 import { lookMaker } from "./lookmaker.js";
+import { oddajCard } from "./oddaj.js";
+import { accountButton } from "../shared/racun.js";
 import { createSets } from "./sets.js";
 import { dataHere, terrainRow, terrainSum } from "./terrainrow.js";
 import { gb } from "../shared/terrainpacks.js";
-import { createKeep } from "../shared/keep.js";
 import { t as text, loadPartTexts } from "../shared/texts.js";
 import { framed, KIND_COLOUR, kindOf } from "../shared/modframe.js";
-import { GROUPS, packsOf, search as deepSearch, SORT_DIR, SORT_KEYS, sortRows } from "./facets.js";
+import { arrows, drawItem, legend, listItem, placePill, viewButtons, viewOf } from "./listviews.js";
+import { createKeep } from "../shared/keep.js";
+import { GROUPS, byName, packsOf, placeOf, prune, search as deepSearch, waits as unasked, SORT_DIR, SORT_KEYS, sortRows } from "./facets.js";
 import { modPage } from "./page.js";
 import { REVIEW_MAX, TYPES, TYPE_ICON, cardPicture, cleanReview, collectionPlan, connMessage,
-  fitSize, historyLine, managerSummary, memberSummary, modFile, modLayerIds,
-  modState, moveShot, newer, previewSrc, ratingLine, rowState, shotsGate, sourceKey, starText, withoutMod } from "./mods.js";
+  fitSize, historyLine, managerSummary, modFile, modLayerIds,
+  modState, moveShot, newer, previewSrc, ratingLine, rowState, shotsGate, sourceKey, starText } from "./mods.js";
 
 const t = (k, v) => text(`library.${k}`, v);
 const W = "/api/workshop";
 const MOD = new Set(["moderator", "owner"]);
 
 let ctx = null;
-// what is installed, in three tabs: the mods, the collections, both together (user 25. 12. 2026)
+// 📦 Moji modi: every mod on this computer, in the groups by what they are for; the collections stand only in 🌐 Repozitorij (user 28. 12. 2026)
 // a mod that came with the app and waits in 🌐 Repozitorij: not switched on, and never taken from there (docs/NACRT_KNJIZNICA_MODOV.md)
-const unasked = (r) => r.source === "shelf" || (r.ships === "shelf" && r.enabled === false && !r.taken && !r.guest);
 // one that runs with a switched-on collection does not wait: it stands in 📦 Moji modi while the collection is on
 const onShelf = (r) => unasked(r) && !(r.via || []).length;
-const MINE = ["installed", "sets", "all"], onMine = () => MINE.includes(S.tab);
+const onMine = () => S.tab === "installed";
 const S = { status: null, tab: "installed", items: [], sel: null,
   known: new Map(),                   // every mod that is here or came with the app, by its id (the pages of mods, the pictures of modpacks)
   trail: [], page: null, scroll: null,          // the pages of mods behind the one that is open, the one that is open, where the list stood
   q: "", hidden: false, updates: [], queueCount: 0, online: true, histOpen: new Set(),
   picks: {}, moreOf: new Set(),       // the ticks of the search (facets.js), and its groups that show every value
   sort: "name", dir: SORT_DIR.name,       // kept in library/prefs (ui.keep)
+  group: "", filters: false,              // 📦 Moji modi: the group that is seen (modgroups.js), and whether its filters and tools are
+  views: {}, focus: null,             // the view of each tab (listviews.js; kept there too), the item with the focus
   mgr: { extensions: [], conflicts: [], safe: { on: false }, safe_next: false }, reloadNeeded: false };
 const PICTURE_MAX = 4 * 1048576;          // the mod server's screenshot_mb (library/config.py); bigger ones are shrunk
 const ui = {};
@@ -103,12 +113,8 @@ const DATA_MODS = new Set(["layer", "markers", "theme", "look3d", "collection"])
 // a small picture of the mod in the frame of its kind (its icon when it has none)
 // (a modpack: a small sign for each of its mods); size null = as big as its box
 const kindsIn = (it) => membersOf(it).map((id, i) => { const r = S.known.get(id) || S.items.find((x) => x.id === id) || (it.members[i]?.type ? it.members[i] : null); return r ? kindOf(r) : null; });
-const frameOf = (it, size) => framed(it, { src: previewSrc(it), kinds: isSet(it) ? kindsIn(it) : [],
+const frameOf = (it, size, seal) => framed(it, { seal, src: previewSrc(it), kinds: isSet(it) ? kindsIn(it) : [],
   icon: it?.icon || TYPE_ICON[it?.type] || "📦", size: size || 100, tight: !size, title: t(`kinds.${kindOf(it)}`) });
-function thumb(it) {
-  return h("span", { class: "l-thumb framed" }, frameOf(it, 46));
-}
-
 // a status line with a progress bar (installing a collection)
 function progress(msg, done, total) {
   say(msg);
@@ -124,6 +130,13 @@ function say(msg, kind = "") {
   ui.msg.className = `b-status ${kind}${msg ? " fresh" : ""}`;
   clearTimeout(sayTimer);
   sayTimer = setTimeout(() => ui.msg.classList.remove("fresh"), SAY_MS);
+}
+
+// for a form: the answer stands right under its button; the line at the top of the page would lie over the fields of a low form (user, 29. 12. 2026)
+const answer = (id) => h("p", { class: "l-answer", id, role: "status" });
+async function guardAt(line, fn) {
+  line.textContent = ""; say("");
+  try { return await fn(); } catch (e) { line.textContent = err(e); return undefined; }
 }
 
 async function guard(fn, el) {
@@ -147,6 +160,7 @@ function paintAccount() {
   clear(ui.account);
   clear(ui.conn);
   S.online = !!st.reachable;
+  S.net = null; S.netAsked = false;                             // another server or person: what it has is asked again
   // ONE connection line (2026-12-11): the app starts a local mod server itself; if it still does not answer,
   // "Strežnik z modi ni dosegljiv. [Poskusi znova]" with the details folded away
   const cm = connMessage(st);
@@ -165,6 +179,7 @@ function paintAccount() {
   const sum = document.getElementById("l-acct-sum");
   if (sum) sum.textContent = `👤 ${st.user ? st.user.name : t("login")}${cm.ok ? "" : " · ⚠"}`;
   ui.paintChips?.();
+  ui.account.append(accountButton(ctx));
   if (st.user) {
     ui.account.append(h("p", { id: "l-user" }, t("logged_as", { name: st.user.name, role: t(`roles.${st.user.role}`) }), " ",
       h("button", { type: "button", class: "b-btn small", id: "l-logout", onclick: async () => {
@@ -186,7 +201,8 @@ function paintAccount() {
     const name = h("input", { type: "text", id: "l-name", autocomplete: "username" });
     const pw = h("input", { type: "password", id: "l-pw", autocomplete: "current-password",
       onkeydown: (e) => { if (e.key === "Enter") doLogin(); } });
-    const doLogin = () => guard(async () => {
+    const no = answer("l-login-msg"), noReg = answer("l-register-msg");
+    const doLogin = () => guardAt(no, async () => {
       await ctx.api.post(`${W}/login`, { name: name.value.trim(), password: pw.value });
       pw.value = "";
       say("");
@@ -195,17 +211,17 @@ function paintAccount() {
     });
     ui.account.append(h("p", { class: "muted small" }, t("not_logged")),
       h("div", { class: "l-login" }, field(t("name"), name), field(t("password"), pw),
-        h("button", { type: "button", class: "b-btn primary", id: "l-login", onclick: doLogin }, t("login"))));
+        h("button", { type: "button", class: "b-btn primary", id: "l-login", onclick: doLogin }, t("login"))), no);
     const rn = h("input", { type: "text", autocomplete: "username" }), rp = h("input", { type: "password", autocomplete: "new-password" });
     const ri = h("input", { type: "text", id: "l-invite" });
     ui.account.append(h("details", { class: "l-more" }, h("summary", {}, t("register_title")),
       field(t("invite"), ri), field(t("name"), rn), field(t("password"), rp, t("password_rule")),
-      h("button", { type: "button", class: "b-btn", onclick: () => guard(async () => {
+      h("button", { type: "button", class: "b-btn", id: "l-register", onclick: () => guardAt(noReg, async () => {
         await ctx.api.post(`${W}/register`, { name: rn.value.trim(), password: rp.value, invite: ri.value.trim() });
         rp.value = "";
         await loadStatus();
         refresh();
-      }) }, t("register"))));
+      }) }, t("register")), noReg));
   }
   const url = h("input", { type: "text", id: "l-url", value: st.url || "" });
   ui.account.append(h("details", { class: "l-more", open: (!st.reachable && !cm.local) || null }, h("summary", {}, t("address")),
@@ -234,31 +250,45 @@ async function retryServer(btn) {
 }
 
 // ------------------------------------------------------------------ tabs and lists
+function openTab(id) {
+  // leaving Oddaj / Pregled: their forms do not stay on the right
+  if (S.tab !== id && ["upload", "review"].includes(S.tab)) clear(ui.card);
+  forget();
+  if (id !== "upload") S.upCave = null;
+  S.fresh ||= S.tab !== id;
+  S.tab = id; say(""); paintTabs();                  // a message of the last tab ("Hvala za oceno.") goes
+  refresh();
+}
+
+// 📦 Moji modi is simple: its sort, tools and filters come with ⚙ Več, the filters also while one of them is ticked, the tools also when there is something to update
+function paintBars() {
+  const found = S.tab === "browse" || onMine();
+  ui.sort.hidden = !found || (onMine() && !S.filters);
+  ui.side.hidden = !found || (onMine() && !S.filters && !picked());
+  ui.pane.classList.toggle("sided", !ui.side.hidden);
+  ui.pane.classList.toggle("simple", onMine() && !S.filters && !limited());      // without the legend and the numbers above the list
+  ui.tools.hidden = !onMine() || (!S.filters && !S.updates.length);
+}
+
 function paintTabs() {
   clear(ui.tabs);
-  const tabs = ["browse", ...MINE, "edit", "history", "mine", "upload", ...(MOD.has(role()) || grantsCaves() ? ["review"] : [])];
-  if (!tabs.includes(S.tab)) S.tab = "browse";
+  const tabs = ["browse", "installed", "history", "mine", "upload", ...(MOD.has(role()) || grantsCaves() ? ["review"] : [])];
+  if (![...tabs, "edit"].includes(S.tab)) S.tab = "browse";         // ✎ Uredi zbirke has no tab: a button of 🌐 Repozitorij opens it
   for (const id of tabs) {
     const badge = id === "review" && S.queueCount ? h("span", { class: "l-badge" }, String(S.queueCount))
       : id === "installed" && S.updates.length ? h("span", { class: "l-badge up" }, String(S.updates.length)) : null;
-    ui.tabs.append(h("button", { type: "button", class: `l-tab${S.tab === id ? " on" : ""}`, id: `l-tab-${id}`,
-      onclick: () => {
-        // leaving Oddaj / Pregled: their forms do not stay on the right
-        if (S.tab !== id && ["upload", "review"].includes(S.tab)) clear(ui.card);
-        forget();
-        if (id !== "upload") S.upCave = null;
-        const same = onMine() && MINE.includes(id) && MINE.includes(S.read);      // the same mods, seen another way: at once, then read again
-        S.tab = id; say(""); paintTabs();                  // a message of the last tab ("Hvala za oceno.") goes
-        if (same) { paintList(); for (let el = ui.list; el; el = el.parentElement) el.scrollTop = 0; }
-        refresh({ quiet: same });
-      } }, t(`tabs.${id}`), badge));
+    ui.tabs.append(h("button", { type: "button", class: `l-tab${(S.tab === "edit" ? "browse" : S.tab) === id ? " on" : ""}`, id: `l-tab-${id}`,
+      onclick: () => openTab(id) }, t(`tabs.${id}`), badge));
   }
   const found = S.tab === "browse" || onMine();
-  ui.find.hidden = ui.side.hidden = !found;
-  ui.pane.classList.toggle("sided", found);
-  ui.tools.hidden = !onMine();
+  const listed = found || ["history", "mine"].includes(S.tab);
+  ui.find.hidden = !listed;                                  // 🕘 and ✍ have only the three views there
+  ui.search.hidden = !found;
+  ui.views.paint();
+  paintBars();
+  ui.more.hidden = !onMine(); ui.edit.hidden = S.tab !== "browse"; ui.groups.hidden = !onMine();
+  ui.more.setAttribute("aria-expanded", String(S.filters));
   ui.paintChips();
-  for (const b of ui.every) b.hidden = S.tab === "sets";                                     // they switch every mod
   showDetail(S.tab === "edit" ? "edit" : ["upload", "review"].includes(S.tab) ? "full" : S.sel ? "detail" : "");
 }
 
@@ -305,6 +335,17 @@ const scrolled = () => { const out = []; for (let el = ui.list; el; el = el.pare
 
 // in the viewer of the site (streznik.js): a mod that needs the app itself has no switch there, only the way to the app
 const getApp = (small) => h("a", { class: `b-btn primary${small ? " small" : ""}`, href: S.viewer?.download, target: "_blank", rel: "noopener", title: t("repo.get_app_title"), onclick: (e) => e.stopPropagation() }, t("repo.get_app"));
+// the state of a row for listviews.js; note: what the state alone does not say (rests, a safe start, open without its tick)
+function placeFor(it) {
+  const key = placeOf(it), st = rowState(it, !!S.mgr.safe?.on), via = key === "on" && it.enabled === false && !!it.via?.length;
+  const why = key !== "on" ? "" : S.mgr.safe?.on && !it.guest ? "safe" : ["resting", "restart", "guest"].includes(st) ? st : "";
+  const text = via ? t("place.via", { list: it.via.map((x) => S.known.get(x)?.name || x).join(", ") }) : key === "none" && it.available === null ? t("place.not_here") : "";
+  const fault = it.error && key !== "none" ? `${text || t(`place.${key}`)}, ${t("mgr.ext_err", { msg: String(it.error).slice(0, 60) })}` : "";
+  return { key, text: fault || text, state: key === "on" ? why || (via ? "via" : "on") : key, cls: fault ? "bad" : via || why === "guest" ? "via" : "", idle: !!why && why !== "guest",
+    note: why ? h("span", { class: "l-tag why" }, t(`mgr.state.${why}`, { winner: S.known.get(it.resting)?.name || it.resting || "" })) : null };
+}
+// a row of the mod server or of 🕘 with what is known here (through which collection it runs, whether it only came with the app)
+const withKnown = (it) => { const k = S.known.get(it.id); return !k || k.remote ? it : { ...it, source: it.source ?? k.source, via: k.via, guest: k.guest, ships: k.ships, taken: k.taken, enabled: it.enabled ?? k.enabled, error: k.error, resting: k.resting, restart: k.restart }; };
 
 // ➕ Dodaj of a mod that waits on the shelf, the switch of one that is here; small: in the list of a modpack's mods
 function pageActs(it, small = false) {
@@ -319,9 +360,8 @@ function pageActs(it, small = false) {
     return [h("button", { type: "button", class: `b-btn primary${small ? " small" : ""}`, dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
       onclick: async (e) => { e.stopPropagation(); e.target.disabled = true; if (await addShelf(it)) await redraw(); else e.target.disabled = false; } }, isSet(it) ? t("page.add_all", { n: membersOf(it).length }) : t("repo.add"))];
   }
-  const st = rowState(it, !!S.mgr.safe?.on);
-  return [it.source === "own" ? null : modSwitch(it), h("span", { class: `l-state ${["on", "via", "guest"].includes(st) ? "on" : st === "off" ? "off" : "wait"}`, dataset: { state: st } },
-    t(`mgr.state.${st}`, { winner: S.known.get(it.resting)?.name || it.resting || "", list: (it.via || []).map((x) => S.known.get(x)?.name || x).join(", ") }))];
+  const p = placeFor(it);
+  return [it.source === "own" ? null : modSwitch(it), placePill(p, t), p.note];
 }
 
 // quiet (the "Nameščeni" list after a switch, a removal or an update; user 21. 12.: "ko vklopiš/izklopiš mod se
@@ -329,13 +369,15 @@ function pageActs(it, small = false) {
 // in one go and the scrolling boxes above it keep their place (no "Nalagam …" in between, no jump to the top)
 let refreshNo = 0;      // only the newest refresh draws (two quick switches: the older answer must not win)
 async function refresh({ quiet = false } = {}) {
-  const keep = quiet && onMine(), no = ++refreshNo, tab = S.tab; if (tab !== "browse") delete S.picks.where;      // (where a mod runs is asked only in the list of all)
+  const keep = quiet && (onMine() || (S.tab === "browse" && S.read === S.tab)), no = ++refreshNo, tab = S.tab;
+  if (tab !== "browse") delete S.picks.where;      // (where a mod runs is asked only in the list of all)
   const boxes = [];
   if (keep) {
     for (let el = ui.list; el; el = el.parentElement) if (el.scrollTop > 0) boxes.push([el, el.scrollTop]);
   } else {
     clear(ui.list);
     ui.count.textContent = "";
+    ui.legend.el.hidden = true;                                // its numbers come with the list
     if (S.tab === "edit") return;                              // sets.js reads and draws it
     if (S.tab === "upload") { uploadForms(no); return; }
     if (S.tab === "review") { reviewQueue(no); return; }
@@ -375,11 +417,9 @@ const dataGoes = (it, shelf) => !dataOf(it, shelf) || window.confirm(t("terrain.
 
 async function backToShelf(it) {
   if (!dataGoes(it, true)) return false;
-  const sure = await loseWork(stopsWith(hereNow(), it).map((id) => ({ id, enabled: false })));
-  if (!sure) return false;
-  const r = await guard(() => ctx.api.put(`${W}/installed/${encodeURIComponent(it.id)}`, { enabled: false, shelf: true }));
-  if (!r) return false;
-  await follow(stopsWith(hereNow(), it).map((id) => ({ id, version: r.version, enabled: false, type: "extension" })), sure);
+  let kept = false;
+  const r = await guard(async () => { const x = await takeAway(ctx.api, ctx.state, it, { rows: hereNow(), how: "shelf" }); kept = !x; return x; });
+  if (kept || !r) return false;
   say(t("repo.backed", { name: it.name || it.id }), "ok");
   await refresh({ quiet: true });
   return true;
@@ -387,9 +427,9 @@ async function backToShelf(it) {
 
 // the whole repository, page after page: the search and its counts look over all of it (facets.js)
 const PAGE = 200, PAGES = 20;
-async function readRepo(no) {
+async function readRepo(no, go = () => no === refreshNo) {
   const all = [];
-  for (let i = 0; i < PAGES && no === refreshNo; i++) {
+  for (let i = 0; i < PAGES && go(); i++) {
     const q = new URLSearchParams({ limit: String(PAGE), offset: String(i * PAGE), sort: "name" });
     if (S.hidden) q.set("status", "hidden");                 // the server gives it only to moderators and the owner
     const got = (await ctx.api.get(`${W}/items?${q}`)).items;
@@ -405,7 +445,7 @@ async function readList(no) {
     if (S.tab === "history") {
       const r = await ctx.api.get(`${W}/history`);
       S.online = r.online;
-      items = r.mods;
+      items = r.mods.map(withKnown);
     } else if (onMine()) {
       const m = await ctx.api.get(`${W}/mods${down() ? "?local=1" : ""}`);
       if (no !== refreshNo) return;
@@ -419,8 +459,8 @@ async function readList(no) {
       paintTabs();
     }
     else if (S.tab === "mine") {
-      if (!S.status?.user) { clear(ui.list).append(h("li", { class: "muted" }, t("mine_login"))); return; }
-      items = (await ctx.api.get(`${W}/items?mine=1&limit=200`)).items;
+      if (!S.status?.user) { S.read = ""; clear(ui.list).append(h("li", { class: "muted" }, t("mine_login"))); return; }
+      items = (await ctx.api.get(`${W}/items?mine=1&limit=200`)).items.map(withKnown);
     } else {
       const [m, got] = await Promise.all([ctx.api.get(`${W}/mods?local=1`), (down() ? Promise.resolve(null) : readRepo(no)).catch((e) => { if (S.hidden) throw e; return null; })]);
       if (no !== refreshNo) return;
@@ -429,7 +469,8 @@ async function readList(no) {
       const mine = localRows(m), own = new Map(mine.map((r) => [r.id, r]));
       S.mgr = { ...S.mgr, extensions: m.extensions || [] };
       // what came with the app stands beside what the mod server has; the kind and the members are known here
-      items = (got || []).map((it) => { const r = own.get(it.id); return r ? { ...it, kind: r.kind, members: r.members, includes: r.includes } : it; });
+      items = (got || []).map((it) => { const r = own.get(it.id); return r ? { ...withKnown(it), kind: r.kind, members: r.members, includes: r.includes, ...(onShelf(r) ? { installed: null, have: true } : {}) } : it; });
+      if (!S.hidden && got) S.net = got;
       const there = new Set(items.map((it) => it.id));
       S.viewer = m.viewer || null;
       if (S.viewer) {                                        // everything public in one list, each with a word where it runs
@@ -438,11 +479,14 @@ async function readList(no) {
         items = [...mine.filter((r) => !onShelf(r)), ...far];
         items.forEach((it) => there.add(it.id));
       }
-      if (!S.hidden) items.push(...[...mine.filter(onShelf).map((r) => ({ ...r, installed: null, local: false, have: true, source: "shelf" })), ...(m.shelf || [])].filter((r) => !there.has(r.id)));
+      if (!S.hidden) items.push(...[...mine.filter(onShelf).map((r) => ({ ...r, installed: null, local: false, have: true, source: "shelf" })), ...(m.shelf || []),
+        ...mine.filter((r) => isSet(r) && !onShelf(r))].filter((r) => !there.has(r.id)));      // the collections that are here and not on the mod server: also the person's own
     }
   } catch (e) {
     if (no !== refreshNo) return;                             // a newer refresh draws
+    S.read = "";
     ui.count.textContent = "";
+    ui.legend.el.hidden = true;
     // offline: the one line above already says so; the list only says it is not there (no second red box)
     const offline = !S.online || !S.status?.reachable;
     clear(ui.list).append(offline ? h("li", { class: "muted small", id: "l-list-offline" }, t(S.tab === "browse" ? "repo.offline" : "offline_list"))
@@ -459,13 +503,14 @@ async function readList(no) {
   paintList();
 }
 
-// the state of a mod at a glance: ✅ Aktiven / ⏸ Izklopljen / 👻 Ni naložen / Ni več na strežniku, + posodobitev
-function stateBadges(it) {
+// what stands beside the state: posodobitev, no longer on the server, from the source folder; stateBadges: with the state
+function sideBadges(it) {
   const s = modState(it);
-  return [h("span", { class: `l-state ${s.key}`, dataset: { state: s.key } }, t(`badge.${s.key}`)),
+  return [placeFor(it).note, s.key === "dev" ? h("span", { class: "l-tag" }, t("badge.dev")) : null,
     s.update ? h("span", { class: "l-tag up" }, t("update_badge", { version: s.update })) : null,
     s.gone && (s.key === "on" || s.key === "off") ? h("span", { class: "l-tag wait" }, t("gone_badge")) : null];
 }
+const stateBadges = (it) => [placePill(placeFor(withKnown(it)), t), ...sideBadges(withKnown(it))];
 
 // ⬇ Namesti on a ghost row (not on this PC, still on the server)
 function ghostButton(it) {
@@ -478,15 +523,16 @@ function ghostButton(it) {
 }
 
 function paintHistory() {
-  const sm = { total: S.items.length, on: 0, off: 0, none: 0 };
-  for (const r of S.items) sm[r.state] = (sm[r.state] || 0) + 1;
-  ui.list.append(h("li", { class: "l-updates", id: "l-hist-head" },
-    h("div", { class: "muted small" }, t("hist.summary", sm)),
-    !S.online ? h("div", { class: "muted small" }, t("hist.offline")) : null));
+  if (!S.online) ui.list.append(h("li", { class: "l-updates", id: "l-hist-head" }, h("div", { class: "muted small" }, t("hist.offline"))));
   if (!S.items.length) { ui.list.append(h("li", { class: "muted" }, t("hist.none"))); return; }
-  ui.count.textContent = t("count", { n: S.items.length });
-  for (const r of S.items) {
-    const last = historyLine(r), open = S.histOpen.has(r.id), st = modState(r);
+  for (const r of byState(S.items)) {
+    const last = historyLine(r), open = S.histOpen.has(r.id), st = modState(r), place = placeFor(r), old = place.key === "none" || place.key === "gone";
+    const flip = () => { S.histOpen[open ? "delete" : "add"](r.id); paintList(); }, did = `${t(`hist.${last.action}`) || last.action} ${last.version || ""} · ${dateTime(last.at)}`;
+    const it = { ...r, ...S.known.get(r.id) };
+    if (!open && view() !== "list") {                        // an open one is a whole row with its events, in every view
+      ui.list.append(draw({ it, id: r.id, name: r.name || r.id, kind: t(`kinds.${kindOf(it)}`), colour: KIND_COLOUR[kindOf(it)], open: flip, cls: old ? "ghost" : "", place, author: did, desc: it.description ? firstLine(it) : "", tags: sideBadges(r), sw: null, acts: [ghostButton(r)] }));
+      continue;
+    }
     const more = open ? h("div", { class: "l-hist-more", onclick: (e) => e.stopPropagation() },
       h("dl", { class: "c-data" }, [[t("type"), typeText(r.type)], [t("licence"), r.licence || "–"],
         [t("author"), r.author || "–"], [t("hist.size"), mb(r.size)],
@@ -500,11 +546,10 @@ function paintHistory() {
       r.events.length ? null : h("p", { class: "muted small" }, t("hist.before")),
       st.key !== "gone" && (S.online || st.key !== "ghost")
         ? h("button", { type: "button", class: "b-btn small", onclick: () => open_(r) }, t("hist.card")) : null) : null;
-    ui.list.append(h("li", { class: `l-item l-hist${st.key === "ghost" || st.key === "gone" ? " ghost" : ""}${open ? " open" : ""}`,
-      dataset: { id: r.id }, onclick: () => { S.histOpen[open ? "delete" : "add"](r.id); paintList(); } },
+    ui.list.append(listItem({ cls: `l-item l-hist${old ? " ghost" : ""}${open ? " open" : ""}`, data: { id: r.id }, open: flip },
     h("span", { class: "l-caret" }, open ? "▾" : "▸"), " ",
     h("span", { class: "l-name" }, `${(r.icon || TYPE_ICON[r.type] || "📦")} ${r.name || r.id}`), " ",
-    h("small", { class: "muted" }, `${t(`hist.${last.action}`) || last.action} ${last.version || ""} · ${dateTime(last.at)}`),
+    h("small", { class: "muted" }, did),
     h("div", { class: "l-tags" }, stateBadges(r), ghostButton(r)), more));
   }
 }
@@ -513,9 +558,33 @@ function open_(r) {
   open(r.id, r.state !== "none");
 }
 
+// the view of the open tab, and an entry of it drawn (listviews.js)
+const view = () => viewOf(S.views, S.tab);
+const draw = (entry) => drawItem(entry, view(), { frame: frameOf, t });
+function setView(v) {
+  const top = ui.list.getBoundingClientRect().top, first = top < 0 ? [...ui.list.children].find((x) => x.dataset.id && x.getBoundingClientRect().bottom > 0)?.dataset.id : null;
+  const tab = S.tab;
+  S.views = { ...S.views, [tab]: v };
+  ui.keep.update((d) => ({ ...d, views: { ...d.views, [tab]: v } })).then((ok) => { if (!ok) say(t("view.not_saved"), "err"); });
+  if (S.read !== S.tab) return;      // still loading, or a line that says why there is nothing: what was read before is of another tab
+  paintList();
+  if (first) ui.list.querySelector(`li[data-id="${CSS.escape(first)}"]`)?.scrollIntoView({ block: "start" });      // the same mods stay in sight
+}
+
+// drawn anew: the item (or its switch) that had the focus has it again
 function paintList() {
+  const at = S.focus;
+  paintItems();
+  if (!at || document.activeElement && document.activeElement !== document.body) return;
+  const li = ui.list.querySelector(`li[data-id="${CSS.escape(at.id)}"]`);
+  (at.mod && li?.querySelector("input[data-mod]") || li)?.focus({ preventScroll: true });
+}
+
+function paintItems() {
   clear(ui.list);
-  ui.list.classList.toggle("l-grid", S.tab === "browse");
+  ui.list.classList.toggle("l-grid", view() === "cards");
+  ui.list.classList.toggle("l-minis", view() === "grid");
+  ui.list.classList.toggle("l-simples", onMine() && view() === "list");
   if (S.tab === "history") { paintHistory(); return; }
   if (S.tab === "browse") { paintGrid(); return; }
   if (onMine()) { paintManager(); return; }
@@ -524,27 +593,23 @@ function paintList() {
     ui.list.append(h("li", { class: "muted" }, S.tab === "mine" ? t("mine_none") : t("none")));
     return;
   }
-  ui.count.textContent = t("count", { n: S.items.length });
-  for (const it of S.items) {
+  for (const it of byState(S.items)) {
     const u = up.get(it.id);
     const row = u && !it.update ? { ...it, latest: u.latest, update: true } : it;
     const st = modState(row);
     const off = st.key === "off";
     const badges = [
-      stateBadges(row), ghostButton(row),
+      ...sideBadges(row),
       it.pending ? h("span", { class: "l-tag wait" }, t("pending_badge", { n: it.pending })) : null,
       it.status === "hidden" ? h("span", { class: "l-tag no" }, t("hidden_badge")) : null,
       it.screenshots_missing > 0 && it.type !== "extension" && !it.dev ? h("span", { class: "l-tag wait", title: t("shots.missing", { n: it.screenshots_missing,
         min: it.screenshots_missing + (it.screenshots_count || 0) }) }, t("shots.missing_badge")) : null,
     ];
-    const rl = ratingLine(it.rating);
-    const sw = null;
-    ui.list.append(h("li", { class: `l-item${S.sel === it.id ? " on" : ""}${off ? " off" : ""}${st.key === "ghost" || st.key === "gone" ? " ghost" : ""}`,
-      dataset: { id: it.id, state: st.key }, onclick: () => open(it.id, it.local) }, sw, thumb(it),
-      h("span", { class: "l-name" }, `${(it.icon || TYPE_ICON[it.type] || "📦")} ${it.name || it.id}`), " ",
-      h("small", { class: "muted" }, `${t(`types.${it.type}`)} · ${it.installed && onMine() ? it.installed : it.latest || it.version || it.latest_any || "–"}`),
-      rl ? h("small", { class: "muted l-avg" }, ` · ${rl.avg} ★ (${rl.n})`) : null,
-      h("div", { class: "l-tags" }, badges)));
+    const rl = ratingLine(it.rating), what = `${it.latest || it.version || it.latest_any || "–"}${rl ? ` · ${rl.avg} ★ (${rl.n})` : ""}`;
+    ui.list.append(draw({ it, id: it.id, name: it.name || it.id, kind: t(`kinds.${kindOf(it)}`), colour: KIND_COLOUR[kindOf(it)], open: () => open(it.id, it.local), data: { state: st.key },
+      cls: `${S.sel === it.id ? "on" : ""}${off ? " off" : ""}${st.key === "ghost" || st.key === "gone" ? " ghost" : ""}`.trim(), place: placeFor(row),
+      sub: `${t(`types.${it.type}`)} · ${what}`, author: what,
+      desc: it.description ? firstLine(it) : "", tags: badges, sw: null, acts: [ghostButton(row)] }));
   }
 }
 
@@ -552,19 +617,54 @@ const hiddenWhy = (it) => (it.hide_note ? t("hidden_why", { note: it.hide_note }
 
 // ------------------------------------------------------------------ the search: one box, groups of ticks with the number of hits, a sort
 const MORE = 6;                                             // so many values of a group are seen at once
-const limited = () => !!S.q || GROUPS.some((g) => S.picks[g]?.size);
+const picked = () => GROUPS.some((g) => S.picks[g]?.size), limited = () => !!S.q || picked();
 
 // the rows after the search, sorted; draws the ticks and the line above the list
 function found(rows, known = S.items) {                    // known: the modpacks are looked for in all of them
   const { of, names } = packsOf(known);
   const c = { packs: of, names, modNames: new Map(known.map((r) => [r.id, r.name || r.id])), now: Date.now() / 1000,
     kindNames: Object.fromEntries(Object.keys(KIND_COLOUR).map((k) => [k, t(`kinds.${k}`)])) };
+  if (S.fresh) { S.fresh = false; prune(S.picks, rows, c); }   // another tab: a tick that nothing here has would only hide everything
   const got = deepSearch(rows, { q: S.q, picks: S.picks, ctx: c });
   paintSide(got.counts, names);
+  ui.legend.paint(got.counts.state, elsewhere(c));
   ui.count.textContent = !rows.length ? "" : limited() ? t("find.count_of", { n: got.rows.length, all: rows.length }) : t("count", { n: rows.length });
   ui.clear.hidden = !limited();
-  const out = sortRows(got.rows, S.q && S.sort === "name" ? "match" : S.sort, S.q && S.sort === "name" ? "desc" : S.dir, { q: S.q, ctx: c });
-  return S.q && S.viewer ? [...out.filter((r) => !r.app_only), ...out.filter((r) => r.app_only)] : out;      // in the browser: first what runs here
+  const { named, rest } = byName(sortRows(got.rows, S.q && S.sort === "name" ? "match" : S.sort, S.q && S.sort === "name" ? "desc" : S.dir, { q: S.q, ctx: c }), S.q);
+  if (S.q && S.viewer) return [...named, ...rest.filter((r) => !r.app_only), ...rest.filter((r) => r.app_only)];      // in the browser: first what runs here
+  return [...named, ...rest];                                 // the mod of that name is the first, whatever the sort
+}
+
+// the states that the open tab has none of: how many another tab has, with the same search (the legend leads there)
+const other = { none: () => [...[...S.known.values()].filter((r) => !r.remote && onShelf(r)), ...(S.net || []).filter((r) => { const k = S.known.get(r.id); return !k || k.remote; })],
+  here: () => [...S.known.values()].filter((r) => !r.remote && !onShelf(r) && !isSet(r)) };
+// only the kind goes along: the other ticks mean something else there (what waits comes "from" elsewhere)
+const leadPicks = () => ({ kind: S.picks.kind || new Set() });
+function elsewhere(c) {
+  const picks = leadPicks(), n = (rows, v) => deepSearch(rows, { q: S.q, picks, ctx: c }).counts.state.get(v) || 0;
+  if (S.tab === "browse") return { off: n(other.here(), "off"), on: n(other.here(), "on") };
+  readNet();
+  return { none: n(other.none(), "none") };
+}
+// what only the mod server has, once, after the list is drawn: for the number in the legend
+async function readNet() {
+  if (S.net || S.netAsked || down() || !S.online) return;
+  S.netAsked = true;
+  const got = await readRepo(refreshNo, () => true).catch(() => null);
+  if (!got) return;
+  S.net ||= got;
+  if (onMine() && S.read === S.tab) found(shownHere());
+}
+
+// 🕘 and ✍ have no ticks beside the list: only the state counts there, picked in the legend
+function byState(rows) {
+  if (S.fresh) { S.fresh = false; const only = { state: S.picks.state }; prune(only, rows); S.picks.state = only.state; }
+  const n = new Map(), on = ["none", "off", "on"].filter((v) => S.picks.state?.has(v));
+  for (const r of rows) { const at = placeOf(r); n.set(at, (n.get(at) || 0) + 1); }
+  const out = on.length ? rows.filter((r) => on.includes(placeOf(r))) : rows;
+  ui.legend.paint(n);
+  ui.count.textContent = on.length ? t("find.count_of", { n: out.length, all: rows.length }) : t("count", { n: rows.length });
+  return out;
 }
 
 const valueText = (g, v, names) => (g === "pack" ? names.get(v) || v : g === "licence" ? v : g === "source" ? t(`mgr.src.${v}`) : g === "kind" ? t(`kinds.${v}`) : t(`find.${g}.${v}`));
@@ -598,6 +698,7 @@ function paintSide(counts, names) {
 // ------------------------------------------------------------------ 🌐 Repozitorij: a grid of mod cards
 // a click on a card: the page of the mod (page.js for what came with the app)
 function look(it) {
+  if (it.source === "own") { openTab("edit"); return; }                   // the person's own collection: its page is where it is made
   // (a modpack of the mod server has the same page, with a way to its card there: ratings, versions)
   if (it.source === "shelf" || (isSet(it) && membersOf(it).length)) page(it.id); else open(it.id, !!it.installed);
 }
@@ -616,20 +717,18 @@ function later(pic) {
 function paintGrid() {
   const shown = found(S.items);
   if (S.viewer) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t("repo.viewer_note", { all: S.items.length, here: S.items.filter((it) => it.where === "here").length })));
-  else if (S.repoDown || (S.items.length && S.items.every((it) => it.source === "shelf"))) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t(S.items.some((it) => it.net) ? "repo.only_here_net" : "repo.only_here")));
+  else if (S.repoDown || (S.items.length && S.items.every((it) => it.source === "shelf" || it.local))) ui.list.append(h("li", { class: "l-note", id: "l-only-here" }, t(S.items.some((it) => it.net) ? "repo.only_here_net" : "repo.only_here")));
   if (!shown.length) { ui.list.append(h("li", { class: "muted l-empty" }, t(S.items.length ? "none" : S.hidden ? "hidden_none" : "repo.none"))); return; }
   const up = new Map(S.updates.map((u) => [u.id, u]));
   for (const it0 of shown) {
     const u = up.get(it0.id);
     const it = u && !it0.update ? { ...it0, latest: u.latest, update: true } : it0;
     const st = modState(it), rl = ratingLine(it.rating);
-    const pic = h("span", { class: "l-tile-pic framed", style: `--k:${KIND_COLOUR[kindOf(it)]}` }, frameOf(it));
-    if (S.viewer) later(pic);
-    const ribbon = it.where ? h("span", { class: `l-ribbon ${it.where === "here" ? "on" : "dev"}` }, t(it.where === "here" ? "repo.runs_here" : "repo.app_only")) : it.source === "shelf" ? h("span", { class: "l-ribbon dev" }, it.net ? t("repo.net", { size: mb(it.size) }) : t("repo.here")) : it.dev ? h("span", { class: "l-ribbon dev" }, t("badge.dev"))
-      : st.update ? h("span", { class: "l-ribbon up" }, t("update_badge", { version: st.update }))
-        : it.installed ? h("span", { class: "l-ribbon on" }, it.source === "file" ? t("repo.installed_file") : t("repo.subscribed")) : null;
-    const quick = it.app_only ? getApp(true) : it.source === "shelf" ? h("button", { type: "button", class: "b-btn small primary l-quick", dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
+    const shelf = it.source === "shelf", place = placeFor(it), from = it.where ? "" : shelf ? (it.net ? t("repo.net", { size: mb(it.size) }) : t("repo.here")) : it.dev || !it.installed ? "" : it.source === "file" ? t("mgr.src.file") : t("mgr.subscribed");
+    const k = S.known.get(it.id), own = isSet(it) && k?.local && !onShelf(k) ? k : null, upd = own && updateOf(own);                    // a collection that is here has its switch and 🗑 in the repository: it stands nowhere else
+    const quick = it.app_only ? getApp(true) : shelf || it.have ? h("button", { type: "button", class: "b-btn small primary l-quick", dataset: { add: it.id }, title: t(it.net ? "repo.net_title" : "repo.add_title"),
       onclick: async (e) => { e.stopPropagation(); e.target.disabled = true; if (await addShelf(it)) refresh(); else e.target.disabled = false; } }, t("repo.add"))
+      : own ? (upd ? updateButton(own, upd) : null)
       : it.dev || !S.online ? null
       : !it.installed && it.needs_newer ? h("div", { class: "l-offline small", dataset: { newer: it.id } }, t("repo.needs_newer"))
       : !it.installed ? h("button", { type: "button", class: "b-btn small primary l-quick", dataset: { sub: it.id }, title: t("repo.subscribe_title"),
@@ -640,40 +739,54 @@ function paintGrid() {
     const hid = it.status === "hidden";
     const hide = MOD.has(role()) && S.online ? h("button", { type: "button", class: "b-btn small l-quick", dataset: { hide: it.id }, onclick: async (e) => {
       e.stopPropagation(); e.target.disabled = true; if (await setHidden(it, !hid)) refresh(); else e.target.disabled = false; } }, t(hid ? "unhide" : "hide")) : null;
-    ui.list.append(h("li", { class: `l-tile${it.installed ? " have" : ""}${S.sel === it.id ? " on" : ""}`, dataset: { id: it.id, type: it.type },
-      tabindex: "0", onclick: () => look(it), onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) look(it); } },
-    h("div", { class: "l-tile-top" }, pic, ribbon, h("span", { class: "l-tile-type" }, t(`kinds.${kindOf(it)}`))),
-    h("div", { class: "l-tile-body" },
-      h("div", { class: "l-tile-name" }, it.name || it.id),
-      it.source === "shelf" || it.where ? null : h("div", { class: "l-tile-author muted small" }, it.author?.name || it.author || "–"),
-      it.description ? h("div", { class: "l-tile-what small" }, firstLine(it)) : null,
-      it.source === "shelf" || it.where ? null : h("div", { class: "l-tile-meta small" },              // no ratings and downloads of what came with the app
+    const inCards = view() === "cards";
+    const runs = it.where ? h("span", { class: `l-tag l-where ${it.where}` }, t(it.where === "here" ? "repo.runs_here" : "repo.app_only")) : null;      // in the viewer of the site
+    const tile = draw({ it, id: it.id, name: it.name || it.id, kind: t(`kinds.${kindOf(it)}`), colour: KIND_COLOUR[kindOf(it)], open: () => look(it), data: { type: it.type }, cls: S.sel === it.id ? "on" : "", place, sub: [t(`kinds.${kindOf(it)}`), it.latest || it.version, it.size ? mb(it.size) : ""].filter(Boolean).join(" · "),
+      author: it.where || shelf || it.local ? "" : it.author?.name || it.author || "–", desc: it.description ? firstLine(it) : "",
+      tags: [...sideBadges(it), from ? h("span", { class: "l-tag" }, from) : null, runs],
+      meta: it.where || shelf || it.local ? null : h("div", { class: "l-tile-meta small" },              // no ratings and downloads of what is not on the mod server
         h("span", { class: "l-gold", title: rl ? t("rating_value", rl) : t("rating_none") }, rl ? `★ ${rl.avg}` : "☆ –"),
         h("span", { title: t("repo.downloads_n") }, `⬇ ${(it.downloads || 0).toLocaleString("sl-SI")}`),
-        h("span", { title: t("repo.size") }, mb(it.size))),
-      hid ? h("div", { class: "l-offline small" }, `🚫 ${hiddenWhy(it)}`) : null,
-      h("div", { class: "l-tile-acts" }, quick, hide))));
+        inCards ? h("span", { title: t("repo.size") }, mb(it.size)) : null),
+      note: hid ? h("div", { class: "l-offline small" }, `🚫 ${hiddenWhy(it)}`) : null, sw: own ? modSwitch(own) : null, acts: [quick, own ? removeButton(own) : null, own?.source === "own" ? h("button", { type: "button", class: "b-btn small", onclick: () => openTab("edit") }, t("tabs.edit")) : null, hide] });
+    const pic = S.viewer && tile.querySelector(".framed");
+    if (pic) later(pic);
+    ui.list.append(tile);
   }
 }
 
 // ------------------------------------------------------------------ 📦 Moji modi: the manager
+const shownHere = () => S.items.filter((r) => !onShelf(r) && !isSet(r));
 function paintManager() {
-  const all = S.items.filter((r) => !onShelf(r)).filter((r) => S.tab === "all" || isSet(r) === (S.tab === "sets"));
+  const all = shownHere();
   const sm = managerSummary(all);
   const head = h("li", { class: "l-mgr-head", id: "l-mods-head" },
-    h("div", { class: "muted small", id: "l-mods-sum" }, t("mgr.summary", sm),
-      sm.resting ? ` · ${t("mgr.resting_n", { n: sm.resting })}` : "", sm.updates ? ` · ${t("mgr.updates_n", { n: sm.updates })}` : ""),
-    !S.online ? h("div", { class: "muted small" }, t("mods_offline")) : null);
+    sm.resting || sm.updates ? h("div", { class: "muted small", id: "l-mods-sum" }, [sm.resting ? t("mgr.resting_n", { n: sm.resting }) : "", sm.updates ? t("mgr.updates_n", { n: sm.updates }) : ""].filter(Boolean).join(" · ")) : null,
+    !S.online && S.filters ? h("div", { class: "muted small" }, t("mods_offline")) : null);
   ui.list.append(head);
   if (S.reloadNeeded) {
     ui.list.append(h("li", { class: "l-note", id: "l-reload-note" }, t(S.reloadNeeded === "on" ? "mgr.reload_on" : "mgr.reload_note"), " ", reloadButton("l-reload")));
   }
   for (const c of S.mgr.conflicts || []) ui.list.append(conflictBox(c));
   const rows = found(all);
-  if (!all.length) { ui.list.append(h("li", { class: "muted l-empty" }, t(S.tab === "sets" ? "mgr.none_sets" : "mgr.none"))); }
+  if (!all.length) { ui.list.append(h("li", { class: "muted l-empty" }, t("mgr.none"))); }
   else if (!rows.length) ui.list.append(h("li", { class: "muted l-empty" }, t("none")));
-  for (const r of rows) ui.list.append(managerRow(r));
-  ui.list.append(safePanel());
+  for (const c of openParts.splice(0)) c.close();
+  paintBars();
+  const now = groupNow(all);
+  paintGroups(now);
+  if (all.length && !limited() && !all.some((r) => groupOf(r) === now)) ui.list.append(h("li", { class: "muted l-empty" }, t("mgr.none_group"), " ", h("button", { type: "button", class: "modi-link", id: "l-to-repo", onclick: () => openTab("browse") }, t("tabs.browse"))));
+  // a search looks through all the groups; without one only the chosen group is seen. What is switched on comes first
+  const { named, rest } = byName(rows, S.q), groups = byGroup(rest), on = (r) => placeOf(r) === "on";
+  if (named.length) ui.list.append(h("li", { class: "l-group", dataset: { group: "name" } }, h("h3", {}, t("mgr.in_name"), h("small", {}, t("mgr.on_of", { on: named.filter(on).length, n: named.length })))),
+    ...named.map((r) => openable(view() === "list" ? simpleRow(r) : managerRow(r), r)));
+  for (const g of MOD_GROUPS) {
+    const list = groups.get(g.id);
+    if (!list.length || (!limited() && g.id !== now)) continue;
+    ui.list.append(h("li", { class: "l-group", dataset: { group: g.id } }, h("h3", {}, groupName(g), h("small", {}, t("mgr.on_of", { on: list.filter(on).length, n: list.length })))));
+    for (const r of [...list.filter(on), ...list.filter((r) => !on(r))]) ui.list.append(openable(view() === "list" ? simpleRow(r) : managerRow(r), r));
+  }
+  if (S.filters || S.mgr.safe?.on || S.mgr.safe_next) ui.list.append(safePanel());
   const ub = document.getElementById("l-update-all");
   if (ub) {
     ub.textContent = S.updates.length ? t("mgr.update_all", { n: S.updates.length }) : t("mgr.check");
@@ -682,45 +795,107 @@ function paintManager() {
   }
 }
 
-function managerRow(r) {
+const groupName = (g) => `${g.icon} ${text(`modi.groups.${g.id}`)}`;
+// the chosen group; none chosen yet: the first one that has a mod
+const groupNow = (all) => S.group || MOD_GROUPS.find((g) => all.some((r) => groupOf(r) === g.id))?.id || MOD_GROUPS[0].id;
+function paintGroups(now) {
+  clear(ui.groups).append(...MOD_GROUPS.map((g) => h("button", { type: "button", class: `l-chip${!limited() && g.id === now ? " on" : ""}`, "aria-pressed": String(!limited() && g.id === now), dataset: { group: g.id },
+    onclick: () => { S.group = g.id; S.q = ui.search.value = ""; S.picks = {}; paintTabs(); paintList(); ui.groups.querySelector(".on")?.focus({ preventScroll: true }); } }, groupName(g))));
+  const at = ui.groups.querySelector(".on");
+  if (at?.offsetParent) ui.groups.scrollLeft = at.offsetLeft - (ui.groups.clientWidth - at.offsetWidth) / 2;      // on a phone the chips are one line that slides
+}
+
+// a mod that only a collection runs is on, as in the window 🧩 Modi; a click asks the same: switch the collection off, or keep the mod also without it
+function heldSwitch(r) {
+  const sets = r.via.map((id) => S.known.get(id)).filter(Boolean), mt = (k, v) => text(`modi.${k}`, v), list = sets.map((x) => x.name || x.id).join(", ");
+  const box = h("input", { type: "checkbox", checked: true, dataset: { held: r.id }, "aria-label": r.name || r.id, onchange: () => {
+    box.checked = true;
+    const li = box.closest("li"), was = li.querySelector(".modi-held");
+    if (was) { was.remove(); return; }
+    const go = (label, title, fn) => h("button", { type: "button", class: "b-btn small", title, onclick: async (e) => { e.target.disabled = true; if (!(await fn())) e.target.disabled = false; } }, label);
+    li.append(h("div", { class: "modi-held", role: "status", onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() }, h("p", {}, mt(sets.length > 1 ? "held_more" : "held", { list })),
+      ...sets.map((x) => go(mt("held_off", { name: x.name || x.id }), mt("held_off_hint"), () => setEnabled(x, false))), go(mt("held_keep"), mt("held_keep_hint"), () => setEnabled(r, true))));
+  } });
+  return h("label", { class: "l-switch", title: t("place.via", { list }), onclick: (e) => e.stopPropagation() }, box, h("span", { class: "l-slider" }));
+}
+
+// the same row as in the window 🧩 Modi: picture, name, the kind of the mod, the switch, ▼. What is wrong or new is said at once, everything else is under ▼ (openable)
+function simpleRow(r) {
+  const at = viewsOf(r), place = placeFor(r), upd = updateOf(r), st = rowState(r, !!S.mgr.safe?.on);
+  return listItem({ cls: `l-item l-simple st-${st}${S.sel === r.id ? " on" : ""}${r.error ? " broken" : ""}`, data: { id: r.id, state: st }, open: () => openMine(r) },
+    h("span", { class: "l-thumb framed" }, frameOf(r, 40)),
+    h("div", { class: "mrow-text" }, h("b", { class: "l-name" }, r.name || r.id), techLine(r, at.length === 1 ? text(`modi.only.${at[0]}`) : ""),
+      place.cls === "bad" ? h("small", { class: "bad" }, place.text) : null, place.note, r.gone ? h("small", { class: "mrow-via" }, t("gone_badge")) : null),
+    r.enabled === false && place.key === "on" && r.via?.length ? heldSwitch(r) : modSwitch(r), h("div", { class: "l-row-acts", onclick: (e) => e.stopPropagation() }, upd ? updateButton(r, upd) : null));
+}
+
+// ▼ of a mod: the same content as in the window 🧩 Modi (shared/modopen.js; user 28. 12. 2026: the same part, small there, wide here), and the same colours. There is no map here, so a
+// tool has a button into its view, where its row is open
+const openRows = new Set(), openParts = [];
+function openable(li, r) {
+  if (view() === "grid") return li;
+  const id = r.id, mt = (k, v) => text(`modi.${k}`, v), at = viewsOf(r), away = at.includes("map") ? "map" : "3d", on = placeFor(r).key === "on";
+  const arrow = h("button", { type: "button", class: "mrow-arrow", dataset: { arrow: id }, onclick: (e) => { e.stopPropagation(); if (!openRows.delete(id)) openRows.add(id); paint(); } });
+  const place = h("div", { class: "l-opened", hidden: true, onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
+  let part = null;
+  const go = () => { ctx.bus.emit("view:open", { view: away }); import("../shared/collections.js").then(async (c) => (await c.showIn(away, id, "row")) || c.showIn(away, id)); };      // one that runs without its tick has no row there
+  function paint() {
+    const open = openRows.has(id);
+    if (!open && part) { part.close(); openParts.splice(openParts.indexOf(part), 1); part = null; clear(place); }
+    if (open && !part) {
+      part = openContent(r, { view: "page", away, on, api: ctx.api, state: ctx.state, bus: ctx.bus, t: text, tool: null, places: [], goView: go, openOld: go, turnOn: () => setEnabled(r, true), shrink: () => { arrow.click(); arrow.focus({ preventScroll: true }); li.scrollIntoView({ block: "nearest" }); } });
+      openParts.push(part);
+      if (view() === "list") place.append(managerRow(r, true));
+      place.append(part.el);
+    }
+    place.hidden = !open;
+    li.classList.toggle("l-open", open);
+    arrow.textContent = open ? "▲" : "▼";
+    arrow.title = mt(open ? "less" : "more");
+    arrow.setAttribute("aria-expanded", String(open));
+    arrow.setAttribute("aria-label", `${arrow.title}: ${r.name || id}`);
+  }
+  li.classList.add("l-can", on ? "l-lit" : "l-dim");
+  (li.querySelector(":scope > .l-row-acts") || li.querySelector(".l-tile-acts") || li).append(arrow);
+  li.append(place);
+  paint();
+  return li;
+}
+
+const updateOf = (r) => { const v = r.update || (r.latest && newer(r.latest, r.version)) ? r.latest : null; return v && (r.net || (S.online && sourceKey(r) === "repo")) ? v : null; };
+const updateButton = (r, v) => h("button", { type: "button", class: "b-btn small primary", dataset: { update: r.id },
+  onclick: async (e) => { e.target.disabled = true; if (await (r.net ? fetchNewer(r) : install(r.id, v, r.name))) refresh({ quiet: true }); else e.target.disabled = false; } }, t("repo.update", { version: v }));
+// while a collection runs it, nothing would go away: no 🗑 (the collection is switched off or removed instead)
+const removeButton = (r) => (howRemoved(r) === "shelf" ? h("button", { type: "button", class: "b-btn small danger", dataset: { shelve: r.id }, title: t("repo.back_title"),
+  onclick: async (e) => { e.target.disabled = true; if (!(await backToShelf(r))) e.target.disabled = false; } }, t("mgr.remove"))
+  : howRemoved(r) ? h("button", { type: "button", class: "b-btn small danger", dataset: { remove: r.id }, title: t("uninstall"),
+    onclick: async (e) => { e.target.disabled = true; if (!(await removeMod(r))) e.target.disabled = false; } }, t("mgr.remove")) : null);
+const openMine = (r) => (["dev", "pre"].includes(sourceKey(r)) ? page(r.id) : open(r.id, true));
+
+// a mod with everything about it: the cards and the grid; under: only what is under ▼ of the simple row
+function managerRow(r, under = false) {
   const safe = !!S.mgr.safe?.on;
   const st = rowState(r, safe);
   const src = sourceKey(r);
   const upd = r.update || (r.latest && newer(r.latest, r.version)) ? r.latest : null;
-  const winner = r.resting ? (S.items.find((x) => x.id === r.resting)?.name || r.resting) : "";
   const adds = (r.adds || []).map((k) => t(`mgr.adds.${k}`) || k);
-  const acts = h("div", { class: "l-row-acts", onclick: (e) => e.stopPropagation() },
-    upd && (r.net || (S.online && src === "repo")) ? h("button", { type: "button", class: "b-btn small primary", dataset: { update: r.id },
-      onclick: async (e) => { e.target.disabled = true; if (await (r.net ? fetchNewer(r) : install(r.id, upd, r.name))) refresh({ quiet: true }); else e.target.disabled = false; } },
-    t("repo.update", { version: upd })) : null,
-    // while a collection runs it, nothing would go away: no 🗑 (the collection is switched off or removed instead)
-    r.ships === "shelf" ? (r.via || []).length ? null : h("button", { type: "button", class: "b-btn small danger", dataset: { shelve: r.id }, title: t("repo.back_title"),
-      onclick: async (e) => { e.target.disabled = true; if (!(await backToShelf(r))) e.target.disabled = false; } }, t("mgr.remove"))
-      : !["dev", "pre", "own"].includes(src) ? h("button", { type: "button", class: "b-btn small danger", dataset: { remove: r.id }, title: t("uninstall"),
-      onclick: async (e) => { e.target.disabled = true; if (!(await removeMod(r))) e.target.disabled = false; } }, t("mgr.remove")) : null);
-  return h("li", { class: `l-item l-mrow st-${st}${S.sel === r.id ? " on" : ""}`, dataset: { id: r.id, state: st, source: src },
-    onclick: () => (src === "own" ? (S.tab = "edit", paintTabs()) : ["dev", "pre"].includes(src) || (isSet(r) && membersOf(r).length) ? page(r.id) : open(r.id, true)) },
-  modSwitch(r), thumb(r),
-  h("div", { class: "l-mrow-main" },
-    h("div", {}, h("span", { class: "l-name" }, r.name || r.id), " ",
-      h("small", { class: "muted" }, `${t(`kinds.${kindOf(r)}`)} · ${r.version || "–"}${r.size ? ` · ${mb(r.size)}` : ""}`)),
-    h("div", { class: "l-tags" },
-      h("span", { class: `l-state ${st === "on" || st === "via" || st === "guest" ? "on" : st === "off" ? "off" : "wait"}`, dataset: { state: st } },
-        t(`mgr.state.${st}`, { winner, list: (r.via || []).map((id) => S.items.find((x) => x.id === id)?.name || id).join(", ") })),
-      h("span", { class: `l-tag src-${src}`, title: t(`mgr.src_title.${src}`, { id: r.id }) }, t(`mgr.src.${src}`)),
-      r.subscribed ? h("span", { class: "l-tag up", title: t("mgr.subscribed_title") }, t("mgr.subscribed")) : null,
-      upd ? h("span", { class: "l-tag up" }, t("update_badge", { version: upd })) : null,
-      r.gone ? h("span", { class: "l-tag wait" }, t("gone_badge")) : null,
-      r.error ? h("span", { class: "l-tag no", title: r.error }, t("mgr.ext_err", { msg: String(r.error).slice(0, 60) })) : null),
-    r.description ? h("div", { class: "small l-what" }, firstLine(r)) : null,
-    r.includes?.length ? h("div", { class: "small l-includes", dataset: { includes: r.includes.length } },
-      t("mgr.includes_label", { n: r.includes.length }), " ", r.includes.map((x) => h("span", { class: "l-tag inc" }, x))) : null,
-    isSet(r) ? h("div", { class: "small l-includes", dataset: { members: r.id } }, t("mgr.members_label"), " ",
-      membersOf(r).map((id) => { const x = S.items.find((y) => y.id === id); return h("span", { class: `l-tag ${x ? "inc" : "wait"}` }, x?.name || id); })) : null,
-    isSet(r) && membersOf(r).some((id) => S.items.find((x) => x.id === id)?.terrain) ? terrainSum(membersOf(r), { t }) : null,
-    r.terrain ? terrainRow(r.id, { t, say, fail: (e) => say(err(e), "err") }) : null,
-    adds.length ? h("div", { class: "muted small l-adds" }, t("mgr.adds_label", { list: adds.join(", ") })) : null),
-  acts);
+  const acts = [updateOf(r) ? updateButton(r, upd) : null, removeButton(r)];
+  const place = placeFor(r);
+  const tags = [
+    place.note,
+    h("span", { class: `l-tag src-${src}`, title: t(`mgr.src_title.${src}`, { id: r.id }) }, t(`mgr.src.${src}`)),
+    r.subscribed ? h("span", { class: "l-tag up", title: t("mgr.subscribed_title") }, t("mgr.subscribed")) : null,
+    upd ? h("span", { class: "l-tag up" }, t("update_badge", { version: upd })) : null,
+    r.gone ? h("span", { class: "l-tag wait" }, t("gone_badge")) : null,
+    r.error ? h("span", { class: "l-tag no", title: r.error }, t("mgr.ext_err", { msg: String(r.error).slice(0, 60) })) : null];
+  const what = `${r.version || "–"}${r.size ? ` · ${mb(r.size)}` : ""}`, terrain = r.terrain ? terrainRow(r.id, { t, say, fail: (e) => say(err(e), "err") }) : null;
+  if (under) {
+    return h("div", { class: "l-under" }, h("div", { class: "l-tags" }, placePill(place, t), tags, h("span", { class: "muted small" }, what)),
+      adds.length ? h("div", { class: "muted small l-adds" }, t("mgr.adds_label", { list: adds.join(", ") })) : null, terrain,
+      h("div", { class: "l-row-acts" }, h("button", { type: "button", class: "b-btn small", dataset: { page: r.id }, onclick: () => openMine(r) }, t("mgr.page")), acts));
+  }
+  return draw({ it: r, id: r.id, name: r.name || r.id, kind: t(`kinds.${kindOf(r)}`), colour: KIND_COLOUR[kindOf(r)], data: { state: st, source: src }, cls: `st-${st}${S.sel === r.id ? " on" : ""}${r.error ? " broken" : ""}`, place,
+    open: () => openMine(r), sub: "", author: what, desc: r.description ? firstLine(r) : "", sw: modSwitch(r), acts, tags, more: [], keep: view() === "grid" ? [] : [terrain] });
 }
 
 // two switched-on 3D looks: only one is applied; the user picks the winner (the others rest)
@@ -830,7 +1005,7 @@ async function installFile(f) {
   say(rec.type === "extension" ? t("ext.installed", { name: rec.name, version: rec.version }) + codeNote(done, rec)
     : t("mgr.file_ok", { name: rec.name, version: rec.version }), "ok");
   if (!onMine()) forget();
-  S.tab = isSet(rec) ? "sets" : "installed";                 // where the new one stands
+  S.tab = isSet(rec) ? "browse" : "installed"; S.group = groupOf(rec);      // where the new one stands
   paintTabs();
   await refresh();
   return rec;
@@ -918,10 +1093,10 @@ async function setEnabled(it, on) {
     (rec.themes_off?.length ? ` ${t("theme_others_off", { n: rec.themes_off.length })}` : "") + extNote +
     (rec.safe ? ` ${t("mgr.safe_switch")}` : ""), "ok");
   if (lacks) sayReload();
-  if (onMine()) await refresh({ quiet: true });
+  if (onMine() || (S.tab === "browse" && isSet(it) && !S.page)) await refresh({ quiet: true });      // (a collection: the state of its mods in the repository)
   else {
     for (const m of [{ id: it.id, enabled: on }, ...switched]) {
-      for (const x of [S.items.find((y) => y.id === m.id), S.known.get(m.id)]) if (x) x.enabled = m.enabled;
+      for (const x of [S.items.find((y) => y.id === m.id), S.known.get(m.id)]) if (x) { x.enabled = m.enabled; if (x.state && x.state !== "none") x.state = m.enabled ? "on" : "off"; }
     }
   }
   if (S.page) {                                                         // its page, or the one of its modpack
@@ -938,21 +1113,16 @@ async function removeMod(it) {
   // a collection: "Izbrišem tudi mode v zbirki?" (OK = the members too, Cancel = only the collection)
   const withMembers = coll && (it.members || []).length > 0 && window.confirm(t("coll.delete_members", { n: it.members.length }));
   const goes = withMembers ? [it.id, ...membersOf(it)] : coll ? [it.id] : stopsWith(hereNow(), it);
-  const sure = await loseWork(goes.map((id) => ({ id, enabled: false })));
-  if (!sure) return false;
+  let kept = false;
   const ok = await guard(async () => {
-    const r = await ctx.api.del(`${W}/installed/${encodeURIComponent(it.id)}${withMembers ? "?members=1" : ""}`);
-    // the map's shared state forgets the deleted mods' layers / markers (switched off they stay remembered)
-    const gone = [{ id: it.id, type: r.type }, ...(r.members_deleted || [])];
-    for (const m of gone) {
-      const w = withoutMod(ctx.state.get("overlays"), ctx.state.get("poi"), m.id, m.id === it.id ? it.parts : null);
-      if (w.changed) { ctx.state.setLayers({ overlays: w.overlays }); ctx.state.setPoi(w.poi); }
-    }
-    const done = await follow(gone.map((m) => ({ id: m.id, version: null, enabled: false, type: m.type })), sure);
+    const x = await takeAway(ctx.api, ctx.state, it, { rows: hereNow(), how: "delete", goes, members: withMembers });
+    if (!x) { kept = true; return false; }
+    const { rec: r, done } = x;
     say(coll ? t("coll.deleted", { name: it.name || it.id, n: (r.members_deleted || []).length, kept: (r.members_kept || []).length })
       : t("uninstalled_ok", { name: it.name || it.id }) + codeNote(done), "ok");
     return true;
   });
+  if (kept) return false;
   S.updates = S.updates.filter((u) => u.id !== it.id);
   if (S.tab === "browse" && S.online && S.sel === it.id) { await refresh(); open(it.id); }   // the card offers "Naroči" again
   else { forget(); showDetail(""); clear(ui.card); await refresh({ quiet: true }); }
@@ -1019,10 +1189,9 @@ function card(it) {
     [t("version"), ver], [t("updated"), date(it.updated || it.installed_at)], [t("rating"), rating],
     it.downloads != null ? [t("repo.downloads_n"), Number(it.downloads || 0).toLocaleString("sl-SI")] : null,
     it.size ? [t("repo.size"), mb(it.size)] : null,
-    it.installed ? [t("state"), it.enabled === false ? t("state_off") : t("state_on")] : null,
     it.tags?.length ? [t("tags"), it.tags.join(", ")] : null,
     it.triangles ? [t("triangles"), it.triangles.toLocaleString("sl-SI")] : null,
-    pos ? [t("place"), `${pos.lat.toFixed(pos.approx ? 2 : 5)}, ${pos.lon.toFixed(pos.approx ? 2 : 5)}${pos.approx ? " – " + t("place_approx") : ""}`] : null,
+    pos ? [t("position"), `${pos.lat.toFixed(pos.approx ? 2 : 5)}, ${pos.lon.toFixed(pos.approx ? 2 : 5)}${pos.approx ? " – " + t("place_approx") : ""}`] : null,
   ].filter(Boolean);
   const acts = h("div", { class: "b-toolbar l-acts" });
   const latest = it.latest;
@@ -1212,7 +1381,8 @@ function membersBox(it) {
       return r ? { ...r, installed: r.version } : { id, name: id, latest: null };
     });
   }
-  const sm = memberSummary(members);
+  const sm = { on: 0, off: 0, none: 0 };
+  for (const m of members) sm[{ on: "on", off: "off" }[placeOf(withKnown(m))] || "none"]++;
   ui.card.append(h("section", { class: "l-members", id: "l-members" },
     h("h3", {}, t("coll.members", { n: members.length })),
     h("p", { class: "muted small" }, members.length ? t("coll.summary", sm) : t("coll.members_none")),
@@ -1374,15 +1544,13 @@ function switchOnLayers(rec, fresh) {
 
 // ------------------------------------------------------------------ uploads
 async function uploadForms(no) {
-  clear(ui.card);
+  clear(ui.card).append(oddajCard({ api: ctx.api, field }));          // a layer or markers, without a login
   // 🏞 Nov videz 3D (lookmaker.js): also without a login (Namesti zase, Prenesi); Oddaj needs one
   const maker = () => lookMaker({ api: ctx.api, bus: ctx.bus, say, field, loggedIn: !!S.status?.user,
     canPublish: !!S.status?.user && role() !== "member", licences: S.status?.health?.licences || ["CC0-1.0", "CC-BY-4.0"],
     onSent: (r, tell) => { tell(r.status === "pending" ? t("sent_pending", r) : t("sent_approved", r), "ok"); loadQueueCount(); } });
   if (!S.status?.user) {
     ui.card.append(h("p", { class: "muted" }, t("upload_login")), maker());
-    const acct = document.getElementById("l-acct");
-    if (acct) acct.open = true;
     return;
   }
   // STATUS Q8: CC0, CC-BY, CC-BY-SA, ODbL; CC-BY is chosen at the start
@@ -1732,12 +1900,15 @@ export async function mount(el, context) {
   if (!document.querySelector("link[data-library-css]")) {
     document.head.append(h("link", { rel: "stylesheet", href: "/library/library.css", dataset: { libraryCss: "1" } }));
   }
+  // the legend: a state in the group »Stanje«, or the tab that has such mods
+  const states = { get: () => S.picks.state || new Set(), set: (list) => { S.picks.state = new Set(list); } };
   ui.keep = createKeep({ api: ctx.api, id: "library" });
   const reading = ui.keep.load();
   await loadPartTexts("library", "/library/sl.json");
   const kept = await reading;                                 // before anything can be clicked: the choices of the last time
   if (typeof kept.fold === "boolean") S.fold = kept.fold;
   if (SORT_KEYS.includes(kept.sort)) { S.sort = kept.sort; S.dir = kept.dir === "asc" || kept.dir === "desc" ? kept.dir : SORT_DIR[S.sort]; }
+  S.views = { ...kept.views };
   ui.account = h("div", { class: "l-account", id: "l-account" });
   ui.conn = h("div", { class: "l-connbox", id: "l-connbox" });
   ui.tabs = h("div", { class: "l-tabs", id: "l-tabs" });
@@ -1767,22 +1938,35 @@ export async function mount(el, context) {
     hid.setAttribute("aria-pressed", String(S.hidden));
     hid.textContent = `${t("hidden_chip")}${S.hiddenCount == null ? "" : ` (${S.hiddenCount})`}`;
   };
-  ui.find = h("div", { class: "l-find", id: "l-find" }, search, h("span", { class: "l-msort" }, sort, dir), hid);
+  ui.views = viewButtons({ t, get: view, set: setView });
+  ui.more = h("button", { type: "button", class: "b-btn", id: "l-more", "aria-expanded": "false", title: t("mgr.more_title"), onclick: () => { S.filters = !S.filters; paintTabs(); paintList(); } }, t("mgr.more"));
+  ui.edit = h("button", { type: "button", class: "b-btn", id: "l-edit-sets", onclick: () => openTab("edit") }, t("tabs.edit"));
+  ui.groups = h("div", { class: "l-groups", id: "l-groups", role: "group", "aria-label": t("mgr.groups") });
+  ui.search = search; ui.sort = h("span", { class: "l-msort" }, sort, dir);
+  ui.find = h("div", { class: "l-find", id: "l-find" }, search, ui.sort, hid, ui.edit, ui.views.el, ui.more);
   ui.side = h("aside", { class: "l-side", id: "l-side", "aria-label": t("find.title") });
-  ui.every = [true, false].map((on) => h("button", { type: "button", class: "b-btn", id: on ? "l-all-on" : "l-all-off", onclick: () => switchAll(on) }, t(on ? "mgr.all_on" : "mgr.all_off")));
+  const every = [true, false].map((on) => h("button", { type: "button", class: "b-btn", id: on ? "l-all-on" : "l-all-off", onclick: () => switchAll(on) }, t(on ? "mgr.all_on" : "mgr.all_off")));
   ui.tools = h("div", { class: "l-tools", id: "l-tools", hidden: true },
     h("div", { class: "b-toolbar l-tools-row" },
-      ...ui.every,
+      ...every,
       h("button", { type: "button", class: "b-btn", id: "l-update-all", onclick: (e) => (S.updates.length ? updateAll(e) : refresh({ quiet: true }).then(checkUpdates)) },
         t("mgr.check")),
       fileButton()));
+  ui.legend = legend({ t, get: states.get, set: (list) => { states.set(list); paintList(); }, go: (state) => {
+    S.picks = { ...leadPicks(), state: new Set([state]) }; S.hidden = false;
+    openTab(state === "none" ? "browse" : "installed");
+  } });
+  ui.legend.el.id = "l-legend";
   ui.count = h("p", { class: "muted small", id: "l-count" });
   ui.list = h("ul", { class: "c-list l-list", id: "l-list" });
+  arrows(ui.list);
+  ui.list.addEventListener("focusin", (e) => { const li = e.target.closest("li[data-id]"); S.focus = li && ui.list.contains(li) ? { id: li.dataset.id, mod: !!e.target.dataset.mod } : null; });
+  ui.list.addEventListener("focusout", (e) => { if (e.relatedTarget && !ui.list.contains(e.relatedTarget)) S.focus = null; });
   ui.card = h("section", { class: "c-card b-card l-card", id: "l-card", hidden: true });
   ui.msg = h("p", { class: "b-status", id: "l-msg", role: "status" });
-  ui.pane = h("div", { class: "l-pane", id: "l-pane" }, ui.find, ui.tools, ui.side, h("div", { class: "l-main" }, ui.count, ui.list));
-  // ✎ Uredi zbirke: the picked mod in 📦 Moji modi (or, a collection, in 🗂 Moje zbirke), found by its name
-  ui.sets = createSets({ api: ctx.api, bus: ctx.bus, t, toMods: (r) => { modLink.pending = { id: r.id, name: r.name || r.id }; takeModLink(); } });
+  ui.pane = h("div", { class: "l-pane", id: "l-pane" }, ui.find, ui.groups, ui.tools, ui.side, h("div", { class: "l-main" }, ui.legend.el, ui.count, ui.list));
+  // ✎ Uredi zbirke: the picked mod in 📦 Moji modi (or, a collection, in 🌐 Repozitorij), found by its name
+  ui.sets = createSets({ api: ctx.api, bus: ctx.bus, t, frame: frameOf, views: { get: view, set: setView }, states, place: placeFor, toMods: (r) => { modLink.pending = { id: r.id, name: r.name || r.id }; takeModLink(); } });
   ui.body = h("div", { class: "l-body", id: "l-body" }, ui.pane, ui.card, ui.sets.el);
   const root = h("div", { class: "l-root", id: "l-root" },
     h("header", { class: "l-top b-card" },
@@ -1791,6 +1975,7 @@ export async function mount(el, context) {
     ui.safe, ui.tabs, ui.msg, ui.body);
   el.append(root);
   dropZone(root);
+  root.addEventListener("pointerdown", (e) => { if (!e.target.closest("li[data-id]")) S.focus = null; }, true);      // pressed elsewhere: the item is left
   ui.conn.append(h("p", { class: "muted small", id: "l-starting" }, t("conn_starting")));   // a local server may start now
   await loadStatus();
   if ((await ctx.api.get(`${W}/mods?local=1`).catch(() => null))?.viewer) { S.tab = "browse"; paintTabs(); }
@@ -1807,11 +1992,10 @@ export async function mount(el, context) {
 async function takeModLink() {
   const want = modLink.pending;
   if (!want) return;
-  if (want.edit) { modLink.pending = null; S.tab = "edit"; forget(); paintTabs(); return; }
   modLink.pending = null;
   forget();
   if (want.mine) {                                               // all of them: no search or filter of before
-    S.tab = "installed"; S.q = ""; S.picks = {};
+    S.tab = "installed"; S.q = ""; S.picks = {}; S.group = want.group || S.group;
     const box = document.getElementById("l-search");
     if (box) box.value = "";
     clear(ui.card); paintTabs(); await refresh(); return;
@@ -1820,11 +2004,11 @@ async function takeModLink() {
   if (!onMine()) { S.tab = "installed"; paintTabs(); await refresh(); }
   const mine = (S.items || []).find((it) => it.id === want.id && !onShelf(it));      // one that waits in 🌐 Repozitorij is not shown in 📦 Moji modi
   if (mine) {
-    S.tab = isSet(mine) ? "sets" : "installed";
-    paintTabs();
     S.q = want.name; S.picks = {};
     const box = document.getElementById("l-search");
     if (box) box.value = want.name;
+    if (isSet(mine)) { S.tab = "browse"; paintTabs(); await refresh(); return; }
+    paintTabs();
     paintList();
     return;
   }

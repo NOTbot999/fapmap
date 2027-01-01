@@ -1,11 +1,11 @@
 // The library of mods: a click shows the whole mod. ?skupina=, ?del=, ?vrsta=, ?mod= and ?isci= can be linked to.
-import { IME } from "./vrste.js?v=7cd2097e5f";
-import { $, make, picture, places, things, load, browse } from "./seznam.js?v=9c973e9096";
+import { IME } from "./vrste.js?v=4858609fdd";
+import { $, make, picture, places, things, load, browse } from "./seznam.js?v=4858609fdd";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
 let by = new Map(), list = null, all = { groups: [] };
 
 function card(m) {
-  const b = make("button", { type: "button" }, picture(m, true), make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }), places(m));
+  const b = make("button", { type: "button" }, picture(m, true, true), make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }), places(m));
   b.onclick = () => open(m);
   return make("li", {}, b);
 }

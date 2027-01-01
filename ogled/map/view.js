@@ -13,9 +13,11 @@
 //      back as they were (solo.js); meanwhile changes of layers and markers wait in the shared state.
 // Test hook: in ?test=1 the view is globalThis.__fapMap.
 
+import { openWindows } from "../shell/windows.js";
 import { t, loadPartTexts } from "../shared/texts.js";
 import { h, clear } from "../shell/dom.js";
-import { clearPlace } from "./popupplace.js";
+import { passClicks } from "./canvasclick.js";
+import { clearPlace, shownProps } from "./popupplace.js";
 import { wgs84ToD96, d96ToWgs84 } from "../shared/coords.js";
 import { net, bgFetch } from "../shared/net.js";
 import { openMenu } from "../shell/menus.js";
@@ -31,10 +33,13 @@ import { attachHooks, attachNow, extensionNow, modsChanged, runningNow } from ".
 import { TOOL_MODS, toolOn } from "./toolmod.js";
 import { mapForMod } from "./modmap.js";
 import { createSteps } from "../shared/steps.js";
+import { layerInfo } from "../shared/sources.js";
 import { createPanelDocks } from "./docks.js";
+import { rowPlace } from "../shared/modparts.js";
 import { createCollections } from "../shared/collections.js";
 import { failed } from "./panel.js";
 import { createFrame } from "./frame.js";
+import { createScaleBar } from "./scalebar.js";
 import { scale } from "../shell/uisize.js";
 
 const START = { center: [46.12, 14.82], zoom: 8 };
@@ -42,9 +47,11 @@ const SLOVENIA = [[45.42, 13.38], [46.88, 16.61]];   // the start and ⌂: the w
 const room = () => ({ paddingTopLeft: [24, 14], paddingBottomRight: [72 * scale(), 14] });   // the buttons on the right; under the pill there is only Austria
 const VIEW_KEY = "/api/store/map/view";
 const PANELS = { search: "./search.js", draw: "./draw.js", offline: "./offline.js",
-  settings: "./settings.js", compare: "./compare.js",
+  settings: "./settings.js", scale: "./scalepanel.js", compare: "./compare.js",
   firstaid: "./firstaid.js" };
 const PAN_PX = 120;
+// mods that cannot stand beside others: they take every click on the map as long as they are open (drevesa: a click measures a tree; slovenija-po-blokih: also a deeper zoom of every layer)
+const ALONE = new Set(["drevesa", "slovenija-po-blokih"]);
 
 let V = null;
 
@@ -76,6 +83,7 @@ export class MapView {
       await new Promise((done) => document.head.append(h("link", { rel: "stylesheet", href: "/map/map.css", dataset: { mapCss: "1" }, onload: done, onerror: done })));
     }
     const L = this.L = await loadLeaflet();
+    passClicks(L);
     this.mapEl = h("div", { class: "m-map", id: "m-map" });
     this.bar = h("div", { class: "m-bar", id: "m-bar" });
     this.toastEl = h("div", { class: "m-toast", role: "status", hidden: true });
@@ -93,7 +101,7 @@ export class MapView {
     map.createPane("cmpA").style.zIndex = 360;
     map.createPane("vectors").style.zIndex = 450;
     map.createPane("top").style.zIndex = 650;
-    this.scale = L.control.scale({ position: "bottomleft", imperial: false, maxWidth: 140 }).addTo(map);
+    this.scale = createScaleBar({ map, el: this.el, state: this.state, bus: this.bus, t, onOpen: () => this.openPanel("scale") });
     map.on("moveend", () => this._saveView());
     // the bar shows the place under the mouse; after a jump (search, a link) the middle of the map until the mouse moves
     map.on("mousemove", (e) => { this._mouse = e.containerPoint; this._coords(e.latlng); });
@@ -111,7 +119,8 @@ export class MapView {
       addPanelTool: (tool) => this.docks.add(tool),       // a mod's panel as a fold in one of the map's own (docks.js)
       steps: (tool) => createSteps(tool, t) };      // ↶ ↷ 🗑 ↺ of a mod's panel (shared/steps.js)
     this.docks = createPanelDocks({ where: (n) => (toolOn(n) ? n : "draw"), ensure: (n) => this.ensurePanel(n), get: (n) => this.panels.get(n), t, need: (n) => this.fab.need(n),
-      hushed: (mod) => this.collections.hushed(mod), float: () => this.panelHost, lit: (id) => !!this.fab.button(id)?.classList.contains("on") });
+      hushed: (mod) => this.collections.hushed(mod), float: () => this.panelHost, toRow: (mod) => !!this.collections?.toRow(mod), lit: (id) => !!this.fab.button(id)?.classList.contains("on"),
+      show: (n) => (this.panels.get(n)?.isOpen?.() ? null : this.openPanel(n)) });
     this.layers = new MapLayers(this.ctx);
     this.markers = new MapMarkers(this.ctx);
     await Promise.all([this.layers.load(), this.markers.init()]);
@@ -147,7 +156,12 @@ export class MapView {
 
   async fetchJson(url, ttl = 86400, bg = false) {
     const r = await this._fetch(url, ttl, bg);
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+    if (!r.ok) {
+      const body = await r.text().catch(() => "");
+      let said = "";
+      try { said = JSON.parse(body).error; } catch { /* a plain text of the service: in body */ }
+      throw Object.assign(new Error(said || `HTTP ${r.status}`), { status: r.status, body });
+    }
     return r.json();
   }
 
@@ -266,8 +280,8 @@ export class MapView {
     };
     this.fab = createFab({ viewId: "map", host: this.wrap, state: this.state, t, buttons: all, legacy, shown: [...MAP_BASIC, ...Object.keys(TOOL_MODS)],
       onSettings: () => this.openPanel("settings"), onMod: (b) => this.docks.entry(b), onGone: (id) => this.docks.leave(id) });
-    this.collections = createCollections({ viewId: "map", host: this.el, fab: this.fab, docks: () => this.docks, bus: this.bus, api: this.api, t,
-      toast: (m) => this.toast(m), openMenu: (kind) => this._menu(kind) });
+    this.collections = createCollections({ viewId: "map", host: this.el, fab: this.fab, docks: () => this.docks, bus: this.bus, api: this.api, t, state: this.state,
+      toast: (m) => this.toast(m), openMenu: (kind) => this._menu(kind, true) });      // asked to be there: an open one is not closed
     // from here on only the mods add buttons (view.fab.add in their hooks): a line in one of the app's windows (docks.js entry)
     const add = this.fab.add;
     this.fab.add = (b) => add({ ...b, mod: b.column ? undefined : b.mod || true });      // column: one of the app's own tools (toolmod.js)
@@ -355,11 +369,16 @@ export class MapView {
   // the user draws one line or area on the map (Enter or a click on the last point ends) -> [[lat, lon] …] or null
   async drawShape(kind) { return (await this.ensurePanel("draw")).ask(kind); }
 
-  // the side panels close each other; a mod that opens its own panel (view.panels.set) calls it too
+  // the side panels of the app close each other and make room for a mod; the windows of mods stay beside each other (user, 1. 1. 2027: »Da, vsi modi«). ofMod: written on the panel by
+  // modmap.js. A mod that opens its own panel (view.panels.set) calls it too
   // (one that lies in a core panel, docks.js, keeps that panel and opens it when it is closed)
   closeOthers(panel) {
+    const inRow = (q) => q.el?.dataset.noWindow !== undefined;            // it stands in a row of 🧩 Modi (docks.js rowTool): nobody is in its way
+    if (inRow(panel) || rowPlace("map", [...this.panels].find(([, q]) => q === panel)?.[0])) return;
     const host = this.docks.hostOf(panel);
-    for (const q of this.panels.values()) if (q !== panel && q !== host && q.exclusive && q.isOpen?.() && !(panel.beside && q.beside)) q.close();
+    const together = (p) => p.ofMod && !ALONE.has(p.ofMod);
+    const holds = (q) => [...this.panels.values()].some((o) => o !== panel && o.ofMod && o.isOpen?.() && this.docks.hostOf(o) === q);      // an open tool of a mod stands in it
+    for (const q of this.panels.values()) if (q !== panel && q !== host && q.exclusive && q.isOpen?.() && !inRow(q) && !(together(panel) && (together(q) || holds(q)))) q.close();
     if (host && !host.isOpen()) host.open();
   }
 
@@ -368,7 +387,9 @@ export class MapView {
     if (!p) return null;
     if (p.isOpen?.() && arg === undefined && name !== "search") { p.close(); this.fab?.setOn(name, false); return p; }
     this.closeOthers(p);
+    const done = openWindows()?.asked("map");
     p.open(arg);
+    done?.();                                  // open already, but only its bar was left
     this.fab?.setOn(name, !!p.isOpen?.());
     return p;
   }
@@ -452,6 +473,7 @@ export class MapView {
 
   _collapsePanels(on) {
     this.panelHost.classList.toggle("m-folded", on);
+    openWindows()?.sync();                       // a divided window is one bar with tabs then
   }
 
   // ---------------------------------------------------------------- moving and pins
@@ -512,7 +534,8 @@ export class MapView {
   // ---------------------------------------------------------------- clicks: feature info, right-click menu
   _wireClicks() {
     let timer = null;
-    this.map.on("click", (e) => {
+    this.map.on("click", (e) => {                            // (the first to hear a click)
+      this.turnOf(e);
       clearTimeout(timer);
       if (this.toolActive() || this.solo.on) return;
       timer = setTimeout(() => this._featureInfo(e.latlng), 300);
@@ -522,11 +545,30 @@ export class MapView {
   }
 
   toolActive() { return this.mapEl.classList.contains("m-tool-on"); }
-  setTool(on) { this.mapEl.classList.toggle("m-tool-on", !!on); this.map.doubleClickZoom[on ? "disable" : "enable"](); }
+  // who waits for a click on the map: several windows of mods may, the last one gets it (a click in the window of another one puts that one last, modmap.js); "" = the app's own tools
+  setTool(on, who = "") {
+    this._takers = (this._takers || []).filter((x) => x !== who);
+    if (on) this._takers.push(who);
+    const any = this._takers.length > 0;
+    this.mapEl.classList.toggle("m-tool-on", any); this.collections?.picking(any); this.map.doubleClickZoom[any ? "disable" : "enable"]();
+  }
+  clickFor() { return this._takers?.at(-1) ?? null; }
+  // the same for everyone who hears this one click, also when the first of them has given its turn back
+  turnOf(e) { if (!this._turn || this._turn.e !== e) this._turn = { e, who: this.clickFor() }; return this._turn.who; }
+  raiseTool(who) { if (this._takers?.includes(who) && ![who, ""].includes(this.clickFor())) this.setTool(true, who); }
 
   async _featureInfo(ll) {
     const z = this.map.getZoom();
-    const layers = this.state.get("overlays").filter((o) => o.visible !== false).map((o) => this.layers.cfg(o.id))
+    const shown = this.state.get("overlays").filter((o) => o.visible !== false).map((o) => this.layers.cfg(o.id));
+    // what the mods tell about their own layers (shared/sources.js): at once, the answers of the servers come under it
+    const place = { lat: ll.lat, lon: ll.lng, ...wgs84ToD96(ll.lat, ll.lng) };
+    const told = [...new Set(shown.map((c) => c && !(c.zoom?.min > z) && layerInfo(c.id)?.at).filter(Boolean))].map((at) => {
+      try { return at(place); } catch (e) { console.error("layer info", e); return null; }
+    }).filter(Boolean);
+    const box = h("div", { class: told.length ? "m-pop m-pop-big" : "m-pop", id: "m-fi" }, h("b", {}, t("map.fi.title")), ...told);
+    const pop = told.length ? this.ctx.popup(ll, box) : null;
+    if (pop) box.addEventListener("fapmap:grown", () => { if (pop.isOpen()) pop.update(); });
+    const layers = shown
       .filter((c) => c && c.type === "wms" && !c.version && !(c.zoom?.min > z) && /(^|\.)(ipi\.eprostor\.gov\.si|gis\.arso\.gov\.si)$/.test(new URL(c.url).hostname));
     if (!layers.length) return;
     const res = 2 * 20037508.342789244 / (256 * 2 ** z), p = this.L.CRS.EPSG3857.project(ll), PX = 101, half = (PX / 2) * res;
@@ -536,15 +578,16 @@ export class MapView {
         WIDTH: PX, HEIGHT: PX, I: 50, J: 50, INFO_FORMAT: "application/json", FEATURE_COUNT: 5, BUFFER: 6 });
       try {
         const r = await this.fetchJson(`${cfg.url}${cfg.url.includes("?") ? "&" : "?"}${q}`, 7 * 86400);
-        return { cfg, features: r?.features || [] };
+        return { cfg, features: (r?.features || []).filter((f) => shownProps(f).length) };
       } catch { return { cfg, features: [] }; }
     }))).filter((x) => x.features.length);
     if (!hits.length) return;
     const blocks = hits.flatMap(({ cfg, features }) => features.slice(0, 5).map((f) => h("div", { class: "m-fi" },
       h("div", { class: "m-fi-title" }, cfg.name),
-      h("dl", { class: "m-kv" }, Object.entries(f.properties || {}).filter(([, v]) => v !== null && v !== "").slice(0, 14)
+      h("dl", { class: "m-kv" }, shownProps(f).slice(0, 14)
         .map(([k, v]) => [h("dt", {}, k), h("dd", {}, String(v))])))));
-    this.ctx.popup(ll, h("div", { class: "m-pop", id: "m-fi" }, h("b", {}, t("map.fi.title")), ...blocks));
+    box.append(...blocks);
+    if (!pop) this.ctx.popup(ll, box); else if (pop.isOpen()) pop.update();
   }
 
   // ---------------------------------------------------------------- bus and keys

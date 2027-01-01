@@ -1,0 +1,20 @@
+/* 🧭 Kompas: the strip in 3D, the north mark on the map. Both let every click through and lie under all windows. */
+.kompas-strip, .kompas-north { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; user-select: none; }
+.kompas-strip[hidden], .kompas-north[hidden] { display: none; }
+.kompas-strip { z-index: 3; }
+.kompas-strip canvas { display: block; width: 100%; height: 100%; }
+.kompas-north { z-index: 740; }
+.kompas-north svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .45)); }
+
+/* a game or a film over the whole view */
+body:is(.pk-play, .pkr-play, .kjesem-play, .ok-run, .blk-play) :is(.kompas-strip, .kompas-north), .t3-view:is(.jp-play, .kc-film, .blk-play) .kompas-strip { display: none; }
+
+/* what stands at the same place goes under it */
+.kompas-here :is(.t3-toast, .t3-pickbar, .kc-status, .m-toast, .m-search) { top: var(--kompas-end); }
+.kompas-here.kompas-wide .t3-help { top: var(--kompas-end); }      /* the keys at the left edge, when the strip reaches them */
+
+.kompas-set { padding: 4px 2px; font-size: 13px; }
+.kompas-set label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.kompas-set input[type=range] { flex: 1; min-width: 60px; }
+.kompas-set output { min-width: 46px; text-align: right; }
+.kompas-set p { margin: 6px 0 0; font-size: 12px; opacity: .75; }

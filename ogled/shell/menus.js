@@ -30,6 +30,7 @@ import { needsBox, openMod } from "../shared/modlink.js";
 import { hit, loadPacks, matchPacks, packOn } from "../shared/packs.js";
 import { modBadge as badge, modEntry } from "../shared/modplaces.js";
 import { bus } from "../shared/bus.js";
+import { layerInfo } from "../shared/sources.js";
 
 const open = new Map();                               // kind -> {el, at: the view it stands in, reload, follow}; both kinds may be open (tabs, windows.js)
 const PREVIEW = { z: 13, x: 4426, y: 2913 };          // a tile over Ljubljana for the picture view
@@ -171,7 +172,8 @@ function previewImg(l) {
 
 // the legend of one layer into slot (also the 📋 Legenda window, legend.js)
 // say = false: a source without a legend leaves the slot empty (📋 Vklopljeno: the layer has its own line)
-export function legendInto(api, id, slot, say = true) { return legend(api, versionOf(id)?.of || id, slot, say); }
+// view: "map" or "3d", for a legend that follows what is on the screen
+export function legendInto(api, id, slot, say = true, view = undefined) { return legend(api, versionOf(id)?.of || id, slot, say, view); }
 
 // the layers by their id; an old version that is on ("<id>@<version>") is a layer of its own (also for 📋 Vklopljeno)
 export function layersById(layers, overlays) {
@@ -187,7 +189,11 @@ const COLOUR = /^#[0-9a-f]{3,8}$/i;
 // a group's name for people: the source's own technical names (LIDAR_bloki_D96) only when they have a text
 const groupName = (g) => (/^\w+_\w+$/.test(g || "") ? (has(`menus.legend_groups.${g}`) ? t(`menus.legend_groups.${g}`) : "") : (g || "").trim());
 
-async function legend(api, id, slot, say = true) {
+async function legend(api, id, slot, say = true, view = undefined) {
+  const own = layerInfo(id)?.legend;                       // a mod tells it itself (the units of a map that are on the screen)
+  if (own) {
+    try { await own(slot, { say, view }); return; } catch (e) { console.error("legend", id, e); }
+  }
   try {
     const leg = await api.get(`/api/layers/legend/${id}`);
     clear(slot);
@@ -404,7 +410,7 @@ function layers(doc, ui, opts, render) {
   }
 
   // active layers: top of the list = drawn on top
-  const info = (id, slot) => legend(api, versionOf(id)?.of || id, slot).then(() => { if (map) versionsInfo(opts, id, slot, render); });
+  const info = (id, slot) => legend(api, versionOf(id)?.of || id, slot, true, filter3d ? "3d" : "map").then(() => { if (map) versionsInfo(opts, id, slot, render); });
   const active = [...overlays].reverse().filter((o) => byId.has(o.id) && (filter3d ? drapable(byId.get(o.id)) : byId.get(o.id).in2d !== false));
   const act = h("div", { class: "menu-active", id: "menu-active" });
   for (const o of active) {

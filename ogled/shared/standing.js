@@ -5,7 +5,7 @@
 //   treeSpots(forest ({px, on} | null), half, gap, most, seed?) -> [[x, y, height] …]      where trees stand (pure): one in a cell of `gap` metres that is
 //        forest; the real trees are elsewhere, their places and heights are made up
 //   createPlace(canvas, {sky}) -> P
-//   P.load({api, e, n, half = 250, count = 101, gap = 9, trees = 4000}) -> Promise<bool>      false = a newer load has begun; throws like readGrid (.empty: no terrain)
+//   P.load({api, e, n, half = 250, count = 101, gap = 9, trees = 4000, roads = true}) -> Promise<bool>      roads false: not asked for, they may come late (Netopir does not show them);  false = a newer load has begun; throws like readGrid (.empty: no terrain)
 //   P.W (the world of landmodel.js);  metres from the middle: x east, y up from the middle point, z SOUTH
 //   P.at(x, z) -> height of the ground (y);  P.z0 = the height of the middle above the sea;  P.late = roads or streams are still missing;  P.lost = {forest: no land cover came, holes: the terrain has gaps (over the border)}
 //   P.houses [{e, n (its middle), ring [[x, z] …], base, height, mesh}];  P.trees [{x, z, y, h}];  P.roads, P.water [{pts [[x, z] …], type}]
@@ -52,9 +52,9 @@ export function createPlace(canvas, { sky = "#bcd3e6" } = {}) {
     for (const o of P.roads) line(o, /motorway|trunk|primary|secondary|tertiary/.test(o.type) ? 7 : /path|foot|track|steps|cycle/.test(o.type) ? 2 : 4.5, /path|foot|track|steps/.test(o.type) ? "#c9b48b" : "#8a8f96");
     const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
   }
-  async function load({ api, e, n, half = 250, count = 101, gap = 9, trees = 4000 }) {
+  async function load({ api, e, n, half = 250, count = 101, gap = 9, trees = 4000, roads = true }) {
     const my = ++job, box = [e - half, n - half, e + half, n + half];
-    const [grid, homes, ways, wood] = await Promise.all([readGrid(api, { e, n, size: 2 * half, count }), buildingsIn(box), waysIn(box).catch(() => ({ roads: [], water: [], late: true })), forestCells([Math.round(e - half), Math.round(n - half), Math.round(e - half) + 2 * half, Math.round(n - half) + 2 * half]).catch(() => null)]);
+    const [grid, homes, ways, wood] = await Promise.all([readGrid(api, { e, n, size: 2 * half, count }), buildingsIn(box), roads ? waysIn(box).catch(() => ({ roads: [], water: [], late: true })) : { roads: [], water: [] }, forestCells([Math.round(e - half), Math.round(n - half), Math.round(e - half) + 2 * half, Math.round(n - half) + 2 * half]).catch(() => null)]);
     if (my !== job) return false;
     clean(); const z0 = grid.h[Math.floor(count / 2) * count + Math.floor(count / 2)]; P.z0 = z0; P.late = !!ways.late; P.lost = { forest: !wood, holes: grid.holes > 0 }; G = { y: Float32Array.from(grid.h, (v) => v - z0), count, step: grid.step, half };
     const flat = (o) => ({ pts: o.pts.map(([a, b]) => [a - e, n - b]), type: o.type || "" }); P.roads = ways.roads.map(flat); P.water = ways.water.map(flat);

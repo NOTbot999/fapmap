@@ -1,0 +1,20 @@
+#m-panel-moji-kraji { width: min(400px, calc(100vw - 90px)); }
+#m-panel-moji-kraji .mk-card { margin-top: 10px; padding: 8px 10px; border: 1px solid #334155; border-left-width: 5px; border-radius: 8px; }
+#m-panel-moji-kraji .mk-card > div { margin-top: 4px; }
+.mk-l2 { border-left-color: #facc15 !important; }
+.mk-l3 { border-left-color: #fb923c !important; }
+.mk-l4 { border-left-color: #ef4444 !important; }
+#m-panel-moji-kraji .mk-head { display: flex; gap: 6px; align-items: center; margin-top: 0; }
+#m-panel-moji-kraji .mk-head input { flex: 1; min-width: 0; font-weight: 600; background: none; border: 1px solid transparent; color: inherit; font-size: 15px; }
+#m-panel-moji-kraji .mk-head input:hover, #m-panel-moji-kraji .mk-head input:focus { border-color: #475569; }
+.mk-now { font-size: 15px; }
+.mk-now b { font-size: 20px; }
+.mk-warn { padding: 4px 8px; border-radius: 6px; color: #111; }
+.mk-warn.l2 { background: #facc15; }
+.mk-warn.l3 { background: #fb923c; }
+.mk-warn.l4 { background: #b91c1c; color: #fff; }
+.mk-miss { color: #f59e0b; }
+.mk-days { display: flex; gap: 6px; }
+.mk-days span { flex: 1; text-align: center; font-size: 12px; }
+#m-panel-moji-kraji .mk-river select { max-width: 100%; }
+.mk-pin { white-space: nowrap; padding: 2px 6px; border-radius: 10px; background: #0f172a; color: #fff; font: 600 12px system-ui; border: 1px solid #fff; transform: translate(-50%, -50%); width: max-content; }

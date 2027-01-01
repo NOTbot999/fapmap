@@ -7,9 +7,8 @@
 //   cleanReview(text) -> the review text as sent: trimmed, at most REVIEW_MAX characters
 //   TYPES, TYPE_ICON     every item type (3D objects, caves, and the data mods layer / markers / theme) and its icon
 //   modState(item) -> {key: "on"|"off"|"ghost"|"gone", update: version|null, install: bool}
-//                        what a row shows at a glance (2026-12-11): ✅ Aktiven (installed, on), ⏸ Izklopljen
-//                        (installed, off), 👻 Ni naložen (a faded "ghost" row; install: the server still has it),
-//                        Ni več na strežniku (gone, no button); update: a newer version on the server.
+//                        what can be done with a mod: installed and on, installed and off, ghost (not installed; install: the server still has it),
+//                        gone (not on the server any more, no button); what is shown: facets.js placeOf; update: a newer version on the server.
 //                        item: a library item {installed, enabled, latest, update, gone} or a history row
 //                        {state: on|off|none, version, latest, update, available: true|false|null}
 //   modAppId(id) -> "mod_<id with _>"   the layer / marker category id of a data mod in ▤ Sloji / 📍 Markerji
@@ -26,7 +25,6 @@
 //                        2026-12-11): the members still to install (in order, at their install version), how many are
 //                        installed already and how many cannot be installed now (no version on the server)
 //   moveShot(ids, id, step) -> the screenshot ids with id moved by step (-1 / +1), or null when it cannot move
-//   memberSummary(members) -> {total, on, off, ghost}   the state of a collection's members (modState of each)
 //   connMessage(status) -> {ok, key, url, details: [texts], retry}   the ONE connection line of the account box
 //                        (2026-12-11: the app starts a local mod server itself; when it still does not answer the
 //                        page shows "Strežnik z modi ni dosegljiv. [Poskusi znova]" and folds the details away)
@@ -166,16 +164,6 @@ export function collectionPlan(members) {
     else plan.cannot++;
   }
   return plan;
-}
-
-export function memberSummary(members) {
-  const s = { total: 0, on: 0, off: 0, ghost: 0 };
-  for (const m of members || []) {
-    s.total++;
-    const k = modState(m).key;
-    if (k === "on" || k === "off") s[k]++; else s.ghost++;
-  }
-  return s;
 }
 
 export function moveShot(ids, id, step) {

@@ -23,18 +23,20 @@ import { loadTexts, t, has } from "../shared/texts.js";
 import { extensionViews, extensionsError, attachHooks, scopeOf, setViewHost } from "../shared/extensions.js";
 import { scopedBase } from "../shared/modscope.js";
 import { VIEWS, VIEW_IDS, addViews, removeViews } from "./views.js";
+import { barState, camShown, camTop } from "./viewbars.js";
 import { h, clear } from "./dom.js";
 import { loadTheme } from "../library/theme.js";
 import { showLine, start as startModUpdates } from "../library/autoupdate.js";
+import { startAccount } from "../shared/racun.js";
 import { startPacks } from "../shared/terrainpacks.js";
 import { openInfo } from "./info.js";
-import { fitPhone, seedFirst, guideWaits } from "./firststate.js";
+import { fitPhone, seedFirst, settleFirst, guideWaits } from "./firststate.js";
 import { startPhone } from "./phone.js";
 import { openTour } from "./guide.js";
 import { startF11 } from "./f11.js";
 import { startSelecting } from "./selecting.js";
 import { applyLook } from "./look.js";
-import { startWindows } from "./windows.js";
+import { openWindows, startWindows } from "./windows.js";
 import { applySize, sizeButton } from "./uisize.js";
 import { bindWords } from "../shared/markinfo.js";
 
@@ -57,7 +59,7 @@ function topBar(solo, soloView) {
   clear(bar);
   bar.append(h("div", { class: "brand" }, t("app.title"), h("span", { class: "sub" }, t("app.subtitle"))));
   const nav = h("nav", { class: "views view-pill", "aria-label": "Pogledi" });
-  const hidden = new Set(state.get("settings").ui?.hiddenViews || []);
+  const { hidden } = barState(state.get("settings").ui, "views");
   for (const v of VIEWS) {
     if (v.id === "info") continue;
     if (solo && v.id !== soloView) continue;
@@ -83,7 +85,8 @@ function applyPill(viewId = wanted || current) {
   const ui = state.get("settings").ui || {};
   const floating = !soloMode && FLOAT_VIEWS.has(viewId);
   document.body.classList.toggle("pill-float", floating);
-  document.body.classList.toggle("pill-off", floating && !!ui.pillHidden);
+  document.body.classList.toggle("pill-off", floating && barState(ui, "views").off);
+  document.body.classList.toggle("cam-top", viewId === "3d" && camTop(ui) && camShown(ui));      // what stands under the views moves down
 }
 
 function placeholder(v) {
@@ -302,6 +305,7 @@ export async function start() {
   startPhone();
   if (!solo) await seedFirst(state, api);                 // a window of one view (Slovenija 3D.exe) has no guide, so no first look either
   fitPhone(state);
+  settleFirst(state);
   applySize(state.get("settings").ui?.textSize);            // before anything is drawn: no jump
   bindWords(state);
   loadTheme(api, document.documentElement.style);
@@ -328,6 +332,7 @@ export async function start() {
     },
   });
   startModUpdates({ bus, api, t });                          // subscribed mods update themselves (🧩 Modi, autoupdate.js)
+  startAccount({ api });                                     // the private mods of a FAP account, when there is one
   startPacks({ bus, api, t, line: showLine });               // the terrain of mods: its downloads and the 3D that follows
   bus.on("workshop:installed", ({ type } = {}) => { if (type === "extension" || type === "all") setTimeout(checkRestart, 300); });
   checkRestart();
@@ -341,6 +346,7 @@ export async function start() {
     if (key !== "ui") return;
     applySize(state.get("settings").ui?.textSize);
     applyLook(document.documentElement.style, state.get("settings").ui?.look);
+    openWindows()?.recolour();
     topBar(solo, view); markActive(); applyPill();
   });
   // a view loaded in the background, kept hidden (Slovenija 3D's 🧭 needs the map's Navigacija to compute the ways)

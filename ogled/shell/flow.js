@@ -2,7 +2,8 @@
 // windows.js calls arrange() whenever a window is drawn or changes its size. A window wide enough for two columns gets
 // its parts (sections, rows, cards) beside each other, read down the first column, then the next; a narrow one looks as
 // its owner made it. Nothing is moved in the page: the parent becomes a grid with 1 px rows and every part gets its
-// place in it, so it works for the panels of the mods as they are. data-no-flow on an element leaves it out.
+// place in it, so it works for the panels of the mods as they are. data-no-flow on an element leaves it out,
+// data-flow-col="300" says how wide a column of its parts has to be (the rows of 🧩 Modi).
 // Tiles (layer pictures, colour cards, objects) keep their size and only change how many are in a row: shell.css "fw-win".
 //
 // Contract: arrange(win) lays the window out (cheap when nothing changed); release(win) puts it back.
@@ -57,6 +58,7 @@ function canFlow(el, parts) {
 }
 
 // how many parts stay on top over all columns: the window's title with ✕, tabs, what sticks there
+const titled = (el) => el.classList.contains("fw-win") && !el.querySelector(":scope > .fw-gone");      // not when the title is in the bar (windows.js)
 function topOf(parts, isWindow) {
   let top = isWindow ? 1 : 0;
   while (top < parts.length - 1 && (parts[top].matches("[role=tablist], [class*='-tabs']") || getComputedStyle(parts[top]).position === "sticky")) top += 1;
@@ -66,7 +68,7 @@ function topOf(parts, isWindow) {
 // the element whose parts go into columns: the window itself, or the body that takes most of it
 function boxIn(el, path) {
   path.push(el);
-  const parts = partsOf(el), top = topOf(parts, el.classList.contains("fw-win"));
+  const parts = partsOf(el), top = topOf(parts, titled(el));
   const high = parts.map((p, i) => (i < top ? 0 : p.offsetHeight)), sum = high.reduce((a, x) => a + x, 0);
   const i = high.findIndex((x) => x > sum * 0.55);
   if (i >= 0) {
@@ -148,7 +150,7 @@ export function arrange(win) {
   if (!box) return;
   const parts = partsOf(box), list = isList(parts), cs = getComputedStyle(box);
   const width = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const n = columnsIn(width, list ? COL_LIST : COL);
+  const n = columnsIn(width, Number(box.dataset.flowCol) || (list ? COL_LIST : COL));
   for (const k of f.kids) if (!parts.includes(k)) { watchKids.unobserve(k); k.style.gridArea = ""; }
   for (const k of parts) if (!f.kids.includes(k)) watchKids.observe(k);
   f.kids = parts;
@@ -168,7 +170,7 @@ export function arrange(win) {
   // on top over all columns, also the title of a list
   let top = 0;
   if (list) while (top < parts.length && kindOf(parts[top]) !== list) top += 1;
-  else top = topOf(parts, box === win);
+  else top = topOf(parts, box === win && titled(win));
   const units = [];
   for (let i = top; i < parts.length; i += 1) {
     const u = [parts[i]];

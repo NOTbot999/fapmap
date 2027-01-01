@@ -4,11 +4,15 @@
 // row opens the picked mod, switches it on or off, or shows it in 📦 Moji modi (update, delete, rate). Every change is saved at once in the user's folder and
 // the app follows; an update of a collection does not touch it. A collection goes to a friend as a small file (the list of its mods, not the mods).
 //
-// Contract: const E = createSets({api, bus, t, toMods(row)}) -> {el, show(), hide(), stale()}    t: the texts of the library
+// Contract: const E = createSets({api, bus, t, toMods(row), frame(row, size), views: {get, set}, states: {get, set}, place(row)}) -> {el, show(), hide(), stale()}    t: the texts of the library
+//   frame: the picture of a mod in the frame of its kind; views: ▦ ☰ ▣ as in the other tabs (listviews.js): a mod is a small picture with its name, only its name, or both with its description
+//   states: the ticks of »Stanje« (view.js); every mod has the sign of its state (place: for listviews.js) and the legend above counts them, as in the other tabs
 //   setplan.js has the rules; the server: GET / PUT /api/workshop/sets (app/workshop/modstate.py "sets")
 
 import { h, clear } from "../shell/dom.js";
 import { openMod } from "../shared/modlink.js";
+import { legend, placeSign, viewButtons } from "./listviews.js";
+import { placeOf } from "./facets.js";
 import { firstLine, isSet, whereOf } from "../shared/modsets.js";
 import { follow, loseWork, switchMod } from "../shared/modswitch.js";
 import { t as text } from "../shared/texts.js";
@@ -18,13 +22,16 @@ const COLOURS = ["#b3261e", "#0a4fc4", "#7a4300", "#00695c", "#7b1fa2", "#a3195b
 const URL_SETS = "/api/workshop/sets";
 const plain = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-export function createSets({ api, bus, t: lib, toMods }) {
+export function createSets({ api, bus, t: lib, toMods, frame, views, states, place }) {
   const t = (k, v) => lib(`edit.${k}`, v);
   let rows = new Map(), base = {}, sets = {}, past = [], query = "", alone = false, shown = false, old = true, saving = Promise.resolve(), reading = 0;
   let stored = {}, undo = [];                                          // what the server has; sets and past = the same with the changes that still wait (waiting)
   const waiting = [];
   const picks = new Set();
-  const nameOf = (id) => rows.get(id)?.name || known.get(id) || id;
+  const nameOf = (id) => rows.get(id)?.name || shelf.get(id)?.name || known.get(id) || id;
+  let fresh = false;                                                   // just opened: the ticks of another tab are looked at
+  let shelf = new Map();                                               // the mods that wait in 🌐 Repozitorij
+  const at = (id) => rows.get(id) || shelf.get(id);
   const known = new Map();                                             // names of mods that are not installed, from a file
   const all = () => listOf(base, sets), seen = () => all().filter((s) => !s.hidden);
   const mods = () => [...rows.values()].filter((r) => r.type === "extension" && !isSet(r));
@@ -38,12 +45,14 @@ export function createSets({ api, bus, t: lib, toMods }) {
   ui.undo = btn(t("undo"), () => { if (past.length) save(null); }, { disabled: true });
   ui.changes = btn("", () => changesDialog());
   ui.none = h("button", { type: "button", class: "se-none", "aria-pressed": "false", onclick: () => { alone = !alone; ui.none.setAttribute("aria-pressed", String(alone)); paint(); } }, t("none"));
+  ui.views = viewButtons({ t: lib, get: views.get, set: (v) => { views.set(v); paint(); } });
+  ui.legend = legend({ t: lib, get: states.get, set: (list) => { states.set(list); paint(); }, go() {} });
   const left = h("section", { class: "se-box se-left", style: "--c:#39414d" }, h("div", { class: "se-head" }, h("h3", {}, t("all")), ui.count, ui.none), ui.left);
   dropInto(left, null);
   const el = h("div", { class: "se-root", hidden: true },
+    h("div", { class: "se-bar" }, search, ui.undo, btn(t("new"), () => nameDialog(null)), btn(t("from_file"), () => file.click(), { title: t("from_file_title") }), ui.changes, file, ui.views.el),
     h("p", { class: "muted small" }, t("how")),
-    h("div", { class: "se-bar" }, search, ui.undo, btn(t("new"), () => nameDialog(null)), btn(t("from_file"), () => file.click(), { title: t("from_file_title") }), ui.changes, file),
-    ui.msg,
+    ui.legend.el, ui.msg,
     h("div", { class: "se-main" }, left, h("div", {}, h("h3", { class: "se-title" }, t("sets")), ui.sets, ui.gone, h("h3", { class: "se-title" }, t("single")), ui.rest)),
     ui.foot);
   const say = (s, bad = false) => { ui.msg.textContent = s; ui.msg.classList.toggle("err", bad); };
@@ -53,7 +62,9 @@ export function createSets({ api, bus, t: lib, toMods }) {
     try {
       const [m, s] = await Promise.all([api.get("/api/workshop/mods?local=1"), api.get(URL_SETS)]);
       if (no !== reading) return;
-      rows = new Map([...m.items, ...(m.extensions || [])].map((r) => [r.id, r]));
+      pics.clear();
+      rows = new Map([...m.items, ...(m.extensions || [])].map((r) => [r.id, { ...r, local: true }]));
+      shelf = new Map((m.shelf || []).filter((r) => !rows.has(r.id)).map((r) => [r.id, r]));
       base = s.base; stored = s.sets; old = false;
       for (const p of [...picks]) if (!rows.has(p.slice(p.indexOf("|") + 1))) picks.delete(p);
       redraw();
@@ -105,10 +116,20 @@ export function createSets({ api, bus, t: lib, toMods }) {
   }
 
   // ------------------------------------------------------------------ the picture
+  // the pictures of the mods are drawn once and moved into the next drawing (a mod stands in more places): a letter in the search or a pick draws hundreds of chips anew
+  const pics = new Map(), used = new Map();                             // id -> [pictures]; id -> how many of them stand in this drawing
+  function picture(id) {
+    const have = pics.get(id) || pics.set(id, []).get(id), n = used.get(id) || 0;
+    used.set(id, n + 1);
+    return have[n] ||= h("span", { class: "framed" }, frame(at(id) || { id, type: "extension" }, 44));
+  }
   function chip(id, from, own = false) {
-    const key = `${from}|${id}`, r = rows.get(id);
+    const key = `${from}|${id}`, r = at(id);
     const x = h("button", { type: "button", class: `se-chip${own ? " moved" : ""}${r ? "" : " missing"}`, "aria-pressed": String(picks.has(key)), draggable: "true", dataset: { pick: key },
-      title: r ? firstLine(r) : t("missing"), onclick: () => { picks.has(key) ? picks.delete(key) : picks.add(key); paint(); } }, r?.icon ? `${r.icon} ` : "", nameOf(id));
+      title: r ? firstLine(r) : t("missing"), onclick: () => { picks.has(key) ? picks.delete(key) : picks.add(key); paint(); } },
+      r ? placeSign(place(r), lib) : views.get() === "cards" ? h("span", {}) : null,
+      ...(views.get() === "list" ? [r?.icon ? `${r.icon} ` : "", nameOf(id)]
+        : [picture(id), h("span", { class: "se-name" }, nameOf(id), views.get() === "cards" && r ? h("small", {}, firstLine(r)) : null)]));
     x.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", key); e.dataTransfer.effectAllowed = "copyMove"; });
     return x;
   }
@@ -125,7 +146,7 @@ export function createSets({ api, bus, t: lib, toMods }) {
 
   function setBox(s, colour, hit) {
     const row = rows.get(s.id), list = [...s.members].sort(byName).filter(hit), b = base[s.id];
-    if (query && !list.length && !plain(s.name).includes(query)) return null;
+    if (!list.length && (query ? !plain(s.name).includes(query) : states.get().size && s.members.length)) return null;      // (an empty collection stays: it waits for its first mod)
     const tick = h("input", { type: "checkbox", class: "modi-tick", checked: row && row.enabled !== false || null, disabled: !row || null, "aria-label": `${s.name}: ${text("modi.show_all")}`, title: text("modi.show_all"), onchange: () => switchRow(row, tick) });
     const act_ = picks.size ? h("button", { type: "button", class: "se-here", "aria-label": t("add_to", { name: s.name }), onclick: () => act([...picks], s.id, false) }, t("add"))
       : h("button", { type: "button", "aria-label": `${t("edit")}: ${s.name}`, onclick: () => nameDialog(s) }, t("edit"));
@@ -135,12 +156,20 @@ export function createSets({ api, bus, t: lib, toMods }) {
 
   function paint() {
     if (!shown) return;
-    const sets_ = seen(), hidden = all().filter((s) => s.hidden), hit = (id) => !query || plain(`${nameOf(id)} ${rows.get(id)?.description || ""}`).includes(query);
+    ui.views.paint();
+    used.clear();
+    el.dataset.view = views.get();
+    const sets_ = seen(), hidden = all().filter((s) => s.hidden), named = (id) => !query || plain(`${nameOf(id)} ${at(id)?.description || ""}`).includes(query);
+    const only = ["none", "off", "on"].filter((v) => states.get().has(v)), hit = (id) => named(id) && (!only.length || (at(id) && only.includes(placeOf(at(id)))));
     const inSets = new Map();
     for (const s of sets_) for (const m of s.members) inSets.set(m, (inSets.get(m) || 0) + 1);
     const focus = document.activeElement?.dataset?.pick, y = ui.left.scrollTop;
     const list = mods().sort(byName);
     const l = list.filter((r) => hit(r.id) && (!alone || !inSets.has(r.id)));
+    const n = new Map();
+    for (const r of [...list, ...[...shelf.values()].filter((x) => inSets.has(x.id))]) if (named(r.id) && (!alone || !inSets.has(r.id))) { const p = placeOf(r); n.set(p, (n.get(p) || 0) + 1); }
+    if (fresh && !old) { fresh = false; const on = [...states.get()], left = on.filter((v) => n.has(v)); if (left.length < on.length) { states.set(left); paint(); return; } }      // as in the other tabs: a tick that nothing here has would hide everything
+    ui.legend.paint(n);
     ui.count.textContent = String(l.length);
     clear(ui.left).append(...(l.length ? l.map((r) => {
       const n = inSets.get(r.id) || 0, x = chip(r.id, "");
@@ -250,5 +279,5 @@ export function createSets({ api, bus, t: lib, toMods }) {
     if (await add({ name: p.name, icon: p.icon, members: p.members.map((m) => m.id) }).done) say(t(none.length ? "file_read_missing" : "file_read", { name: p.name, n: p.members.length, list: none.map((m) => m.name).join(", ") }));
   }
 
-  return { el, show() { shown = true; el.hidden = false; paint(); if (old) read(); }, hide() { shown = false; el.hidden = true; }, stale() { old = true; if (shown && el.offsetParent) read(); } };
+  return { el, show() { shown = fresh = true; el.hidden = false; paint(); if (old) read(); }, hide() { shown = false; el.hidden = true; }, stale() { old = true; if (shown && el.offsetParent) read(); } };
 }

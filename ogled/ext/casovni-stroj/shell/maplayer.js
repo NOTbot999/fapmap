@@ -14,6 +14,7 @@
 import { h } from "/shell/dom.js";
 import { wgs84ToD96, d96ToWgs84 } from "/shared/coords.js";
 import { bgSlot } from "/shared/net.js";
+import { host } from "../map/hook.js";
 import { sharedKeep } from "../shared/keep.js";
 import { yearsFrom, FALLBACK } from "../shared/years.js";
 import { createPanel, prefsOf } from "../shared/panel.js";
@@ -132,17 +133,19 @@ export function mapLayer(ctx, { api, state, layerId, t: tt }) {
 
   // ------------------------------------------------------------------ clicks on the map
   function pick(done) {
-    const el = map.getContainer();
+    // through the row of the mods, so that a click for another mod is not taken here and this one's click is not taken by the map (feature info)
+    const el = map.getContainer(), mine = host.ctx, view = mine?.view, on = mine?.map || map;
     let over = false;
+    view?.panels?.get("draw")?.cancel?.();                     // one tool at a time
     const onClick = (e) => finish(toEN(e.latlng));
-    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); finish(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !e.cancelBubble && (view?.myTurn?.() ?? true)) { e.stopPropagation(); finish(null); } };
     function stop() {
-      map.off("click", onClick);
+      on.off("click", onClick); view?.setTool(false);
       window.removeEventListener("keydown", onKey, true);
       el.classList.remove("cts-picking");
     }
     function finish(p) { if (over) return; over = true; stop(); done(p); }
-    map.on("click", onClick);
+    view?.setTool(true); on.on("click", onClick);
     window.addEventListener("keydown", onKey, true);
     el.classList.add("cts-picking");
     return () => { if (!over) { over = true; stop(); } };
@@ -189,6 +192,7 @@ export function mapLayer(ctx, { api, state, layerId, t: tt }) {
           apply, showChange, steps: ctx.steps, toast: (msg) => ctx.toast?.(msg),
           close: () => state.setLayers({ overlays: state.get("overlays").filter((o) => o.id !== layerId) }),
         });
+        panel.el.addEventListener("click", () => host.ctx?.view.raiseTool?.("casovni-stroj"), true);      // a click in its window: its turn again
         L.DomEvent.disableClickPropagation(panel.el);
         L.DomEvent.disableScrollPropagation(panel.el);
         box.append(panel.el);

@@ -10,7 +10,8 @@ html.phone body:not(.pill-float) #topbar { padding: 0 8px; justify-content: flex
 html.phone .view-pill { max-width: 100%; }
 html.phone .view-btn { min-height: 40px; padding: 6px 12px; }
 html.phone .info-btn { width: 40px; height: 40px; }
-html.phone body.pill-float:not(.pill-off) { --pill-space: 60px; }
+html.phone body.pill-float:not(.pill-off) { --pill-own: 60px; }
+html.phone body.cam-top { --cam-space: 54px; }
 
 /* the buttons: a column at the edge, nothing to drag */
 html.phone .fab-col { top: 8px; right: 6px; }
@@ -47,6 +48,7 @@ html.phone .shared-menu .menu-item { min-height: 40px; display: flex; flex-wrap:
 html.phone .shared-menu .menu-item small { flex-basis: 100%; }
 html.phone .shared-menu :is(summary, .menu-small, .menu-clear, .menu-seg button, .menu-search), html.phone .shown-off, html.phone .fw-win :is(.ui-btn, .modi-edit) { min-height: 40px; }
 html.phone .shared-menu summary { line-height: 30px; }
+html.phone .shared-menu .menu-star { min-width: 40px; height: 40px; font-size: 26px; line-height: 38px; }
 html.phone .shown-off { width: 40px; }
 html.phone .fw-win :is(input[type=checkbox], input[type=radio]):not(.modi-tick) { width: 20px; height: 20px; }
 html.phone .fw-bar button.fw-tab { height: 36px; padding: 0 14px; }
@@ -54,5 +56,6 @@ html.phone .fw-bar button.fw-more { width: 44px; }
 html.phone .t3-view .t3-pin .x { min-width: 40px; min-height: 40px; }
 html.phone .t3-toast { top: calc(66px + var(--pill-space, 0px)); width: max-content; max-width: calc(100vw - var(--fab-size, 48px) - 40px); left: 10px; transform: none; box-sizing: border-box; }
 html.phone .t3-cambar { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
+html.phone .t3-cambar.top { left: 8px; transform: none; max-width: calc(100vw - var(--fab-size, 48px) - 30px); }
 html.phone .t3-cambar button { min-height: 40px; flex: none; padding: 5px 9px !important; }
 @media (max-width: 370px) { html.phone .t3-cambar button { padding: 5px 6px !important; font-size: 12px; } }
