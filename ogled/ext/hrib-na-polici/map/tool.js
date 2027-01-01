@@ -63,15 +63,16 @@ export function make(M) {
   }
   async function cutWay() {
     let pts;
-    if (from.value) pts = cleanTrack(await api.get(`/api/store/tracks/${from.value}`).catch(() => null), from.value)?.pts.map((p) => [p.lat, p.lon]);
+    if (from.value) pts = cleanTrack(await api.get(`/api/store/tracks/${from.value}`).catch(() => null), from.value)?.pts.filter((p) => !p.loose).map((p) => [p.lat, p.lon, p.gap === true]);
     else { const r = view.panels.get("route")?.result; pts = r?.alts?.[r.sel]?.pts?.map((p) => [p[0], p[1]]); }
     if (!pts?.length || !sq.st.grid) { M.say(T("no_way"), true); return; }
     st.way = pts;
     M.say(cells().length ? T("way_in") : T("way_out"), !cells().length); paint();
   }
   function cells() {                                         // the cells of the grid under the way
-    const { e, n, size } = sq.st, c = sq.st.grid.count, out = new Map(), k0 = sq.st.grid.step, p = st.way.map((x) => { const d = wgs84ToD96(...x); return [(d.e - e + size / 2) / k0 + 0.5, (n + size / 2 - d.n) / k0 + 0.5]; });
+    const { e, n, size } = sq.st, c = sq.st.grid.count, out = new Map(), k0 = sq.st.grid.step, p = st.way.map((x) => { const d = wgs84ToD96(x[0], x[1]); return [(d.e - e + size / 2) / k0 + 0.5, (n + size / 2 - d.n) / k0 + 0.5]; });
     for (let i = 1; i < p.length; i++) {
+      if (st.way[i][2]) continue;                          // nothing was recorded here: no line on the hill
       const k = Math.max(1, Math.ceil(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) * 2));
       if (k > 100000) continue;
       for (let j = 0; j <= k; j++) { const x = Math.floor(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * j / k), y = Math.floor(p[i - 1][1] + (p[i][1] - p[i - 1][1]) * j / k); if (x >= 0 && y >= 0 && x < c && y < c) out.set(y * c + x, [x, y]); }

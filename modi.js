@@ -1,11 +1,11 @@
 // The library of mods: a click shows the whole mod. ?skupina=, ?del=, ?vrsta=, ?mod= and ?isci= can be linked to.
 import { IME } from "./vrste.js?v=7cd2097e5f";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=aa7b1f1adb";
+import { $, make, picture, places, things, load, browse } from "./seznam.js?v=9c973e9096";
 const size = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(".", ",")} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), wanted = new URLSearchParams(location.search).get("mod");
 let by = new Map(), list = null, all = { groups: [] };
 
 function card(m) {
-  const b = make("button", { type: "button" }, picture(m, true), make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }));
+  const b = make("button", { type: "button" }, picture(m, true), make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }), places(m));
   b.onclick = () => open(m);
   return make("li", {}, b);
 }
@@ -17,10 +17,11 @@ function open(m) {
   const parts = inside.length ? inside.map((x) => make("li", {}, link(x))) : m.includes.map((t) => make("li", { textContent: t }));
   const close = make("button", { type: "button", className: "gumb tih", textContent: "Zapri" });
   close.onclick = () => $("okno").close();
-  $("okno").replaceChildren(picture(m, true), make("h2", { id: "okno-ime", textContent: m.name }), make("p", { className: "drobno", textContent: rows }), make("p", { textContent: m.description }),
+  $("okno").replaceChildren(...[picture(m, true), make("h2", { id: "okno-ime", textContent: m.name }), make("p", { className: "drobno", textContent: rows }), places(m), make("p", { textContent: m.description }),
     ...(parts.length ? [make("h3", { textContent: inside.length ? "Modi v zbirki" : "Kaj je v njem" }), make("ul", {}, ...parts)] : []), ...things(m, link),
-    make("p", { textContent: m.in_app ? "V aplikaciji ga vklopiš ali dodaš v oknu 🧩 Modi." : m.file ? "V aplikaciji ga najdeš v oknu 🧩 Modi → Repozitorij. Lahko ga preneseš tudi tukaj in ga dodaš iz datoteke." : "Za prenos bo na voljo ob prvi objavi." }),
-    make("p", { className: "gumbi" }, m.file ? make("a", { className: "gumb", href: m.file, textContent: "Prenesi mod" }) : null, make("a", { className: "gumb tih", href: `vodic-modov.html?mod=${m.id}`, textContent: "Kako ga uporabiš" }), close));
+    m.online ? make("p", { textContent: "V brskalniku: odpri Online map in ga vklopi v oknu 🧩 Modi. Ni ti treba nič namestiti." }) : null,
+    make("p", { textContent: m.in_app ? "V aplikaciji ga vklopiš ali dodaš v oknu 🧩 Modi." : m.file ? "V aplikaciji ga najdeš v oknu 🧩 Modi → Repozitorij. Lahko ga preneseš tudi tukaj in ga dodaš iz datoteke." : m.online ? "V aplikacijo pride z naslednjo različico." : "Za prenos bo na voljo ob prvi objavi." }),
+    make("p", { className: "gumbi" }, m.file ? make("a", { className: "gumb", href: m.file, textContent: "Prenesi mod" }) : null, m.online ? make("a", { className: "gumb tih", href: "ogled/", textContent: "Odpri Online map" }) : null, make("a", { className: "gumb tih", href: `vodic-modov.html?mod=${m.id}`, textContent: "Kako ga uporabiš" }), close)].filter(Boolean));
   if (!$("okno").open) $("okno").showModal();
   $("okno").scrollTop = 0;
   list.remember(m.id);

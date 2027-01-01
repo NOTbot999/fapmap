@@ -1,0 +1,32 @@
+/* »Nad meglo« (mod nad-meglo): the panel in Slovenija 3D */
+.ng-in { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: rgba(206, 214, 222, 0.88); }
+.ng-in[hidden] { display: none; }
+.ng-panel { position: absolute; left: 12px; top: 64px; width: 350px; max-height: calc(100% - 90px); overflow: auto; z-index: 38; color: #eef4f8;
+  font-size: 13px; background: linear-gradient(180deg, rgba(38, 50, 64, 0.96), rgba(26, 35, 47, 0.96)); border: 1px solid rgba(214, 228, 240, 0.28);
+  border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.ng-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.ng-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; }
+.ng-row[hidden], .ng-box[hidden] { display: none; }
+.ng-btn { font: inherit; padding: 5px 10px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: inherit; }
+.ng-btn:hover { background: rgba(255, 255, 255, 0.17); }
+.ng-btn:disabled { opacity: 0.5; cursor: default; }
+.ng-btn.on { background: #276d9c; border-color: #9fd0ee; color: #fff; font-weight: 600; }
+.ng-x { padding: 2px 8px; }
+.ng-msg { margin: 6px 0; padding: 6px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); line-height: 1.4; }
+.ng-msg:empty { display: none; }
+.ng-msg.bad { background: rgba(226, 120, 70, 0.28); }
+.ng-item { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; margin: 3px 0; padding: 5px 8px;
+  border: 0; border-left: 4px solid #8fa3b5; border-radius: 5px; background: rgba(255, 255, 255, 0.07); }
+.ng-item:hover { background: rgba(255, 255, 255, 0.16); }
+.ng-item.s3 { border-left-color: #6fd08c; }
+.ng-item.s2 { border-left-color: #f0c85a; }
+.ng-item b { display: flex; justify-content: space-between; gap: 8px; }
+.ng-small { font-size: 11.5px; opacity: 0.8; line-height: 1.35; }
+.ng-num { font: inherit; font-size: 18px; font-weight: 600; width: 84px; padding: 2px 8px; border-radius: 7px; color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.3); }
+.ng-slider { flex: 1; min-width: 150px; accent-color: #cfe0ee; }
+.ng-percent { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.ng-check { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; cursor: pointer; }
+.ng-sub { margin: 10px 0 2px; font-weight: 600; }
+.ng-help { opacity: 0.65; font-size: 11px; margin: 8px 0 0; line-height: 1.35; }

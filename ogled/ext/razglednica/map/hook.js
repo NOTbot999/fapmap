@@ -3,6 +3,6 @@ export async function attach(host) {
   try {
     const [K, { make }] = await Promise.all([import("/shared/modkit.js"), import("./tool.js")]);
     if (!document.getElementById("rz-css")) document.head.append(Object.assign(document.createElement("link"), { id: "rz-css", rel: "stylesheet", href: "/ext/razglednica/map/razglednica.css" }));
-    K.mapTool(host, { id: "razglednica", icon: "🌆", key: "razglednica", make });
+    K.mapTool(host, { id: "razglednica", icon: "🌆", key: "razglednica", make, beside: true });
   } catch (e) { console.error("razglednica", e); host.toast(host.t("razglednica.old_app")); }
 }

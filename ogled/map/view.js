@@ -359,7 +359,7 @@ export class MapView {
   // (one that lies in a core panel, docks.js, keeps that panel and opens it when it is closed)
   closeOthers(panel) {
     const host = this.docks.hostOf(panel);
-    for (const q of this.panels.values()) if (q !== panel && q !== host && q.exclusive && q.isOpen?.()) q.close();
+    for (const q of this.panels.values()) if (q !== panel && q !== host && q.exclusive && q.isOpen?.() && !(panel.beside && q.beside)) q.close();
     if (host && !host.isOpen()) host.open();
   }
 
