@@ -1,0 +1,6 @@
+{
+ "format": "fapmap-release",
+ "key": "d932f90042ae60be94b7ce177a7524abc701e3ee38a0f752561fdf9f8cfa0521",
+ "sig": "1e9a54ab8c406f1a2f39b4a5959b67e4f39bd3157936796476124d86cf24ff21cb1d489e3f8b68bf6ffc370a30c2d965ab4fc343ca8378fa6def10afc8bef50b",
+ "head": "{\"build\": \"public\", \"list\": {\"sha256\": \"4980b728682bdf1cbcc8d26fa2abaf5bb03e65497e24a663fc4d0e060a045c0a\", \"size\": 331056, \"url\": \"https://github.com/NOTbot999/fapmap/releases/download/v1.0.0-alpha5/seznam-1.0.0-alpha5.xz\"}, \"notes\": \"FAP MAP 1.0.0-alpha5\", \"number\": 1798887833, \"sizes\": {\"1.0.0-alpha4\": 17905008}, \"time\": \"2027-01-02T11:03:53Z\", \"version\": \"1.0.0-alpha5\"}"
+}
