@@ -16,7 +16,7 @@ a { color: var(--accent); }
 .glava, main, .noga { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
 .glava { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding-block: 16px; }
 .znak { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700; color: var(--fg); text-decoration: none; }
-.znak img { width: 45px; height: 56px; border-radius: 0; }
+.znak img { width: 46px; height: 56px; border-radius: 0; }
 .glava nav { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-left: auto; }
 .glava nav a { color: var(--fg); text-decoration: none; padding: 8px 11px; border-radius: 8px; }
 .glava nav a:hover { background: var(--card); } .glava nav a[aria-current] { color: var(--accent); font-weight: 600; }
@@ -83,6 +83,6 @@ dl { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 8px 16px; 
 @media (max-width: 760px) { .krogci[hidden] { display: flex !important; visibility: hidden; } }
 .telefon { display: none; }
 /* a phone: the menu in one row that slides, Online map first (the download is for Windows) */
-@media (max-width: 760px) { .glava { gap: 0 12px; padding-block: 8px 0; } .znak img { width: 35px; height: 44px; } .glava nav { flex: 1 0 100%; width: 0; flex-wrap: nowrap; margin-left: -11px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 24px; } .glava nav::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) { .glava { gap: 0 12px; padding-block: 8px 0; } .znak img { width: 36px; height: 44px; } .glava nav { flex: 1 0 100%; width: 0; flex-wrap: nowrap; margin-left: -11px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 24px; } .glava nav::-webkit-scrollbar { display: none; }
   .glava nav a { white-space: nowrap; padding-block: 10px; } .glava nav a[data-ogled] { order: -1; } .filtri button { padding-block: 9px; } }
 @media (max-width: 760px) and (pointer: coarse) { .telefon { display: inline-block; } .telefon ~ .gumb { background: transparent; color: var(--accent); } }
