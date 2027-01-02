@@ -299,6 +299,7 @@ export class MapView {
     const sync = () => { for (const [n, p] of this.panels) this.fab.setOn(n, !!p.isOpen?.()); };
     new MutationObserver(sync).observe(this.panelHost, { subtree: true, attributes: true, attributeFilter: ["hidden"], childList: true });
     new MutationObserver(sync).observe(this.wrap, { childList: true });
+    this._lit = new MutationObserver(sync);                                  // the search box stands over the map itself and closes by itself (Esc, a result): ensurePanel
   }
 
   async _menu(kind, stay = false) {
@@ -337,6 +338,7 @@ export class MapView {
       if (!p) { p = mod.createPanel(this.ctx); this.panels.set(name, p); }
     }
     if (p.el && !p.el.isConnected) (name === "search" ? this.el.querySelector(".m-wrap") : this.panelHost).append(p.el);
+    if (p.el && name === "search") this._lit?.observe(p.el, { attributes: true, attributeFilter: ["hidden"] });
     return p;
   }
 

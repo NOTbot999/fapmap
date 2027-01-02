@@ -11,6 +11,12 @@
     return u;
   };
   const Plain = window.Worker, open = window.open;
+  // the app for Android opens this page with ?android: there some words are others (tools/make_viewer.py IN_APP). Kept, for the guide too; its web view shares nothing with a browser.
+  try { if (new URLSearchParams(location.search).has("android")) localStorage.setItem("fapmap.aplikacija", "android"); } catch { /* nothing can be kept: the words of the page */ }
+  let app = false;
+  try { app = !!localStorage.getItem("fapmap.aplikacija"); } catch { /* as above */ }
+  const ask = window.fetch;
+  if (app) window.fetch = (what, ...more) => ask.call(window, what === "/shared/sl.json" ? "/shared/sl-aplikacija.json" : what, ...more);
   window.Worker = class extends Plain { constructor(url, opts) { super(here(url), opts); } };
   window.open = (url, ...more) => open.call(window, url ? here(url).href : url, ...more);
   document.addEventListener("click", (e) => { const a = e.target.closest?.("a[href^='/']"); if (a) a.href = here(a.href).href; }, true);

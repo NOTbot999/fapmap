@@ -30,7 +30,7 @@ import { showLine, start as startModUpdates } from "../library/autoupdate.js";
 import { startAccount } from "../shared/racun.js";
 import { startPacks } from "../shared/terrainpacks.js";
 import { openInfo } from "./info.js";
-import { fitPhone, seedFirst, settleFirst, guideWaits } from "./firststate.js";
+import { fitPhone, phoneRoad, seedFirst, settleFirst, guideWaits } from "./firststate.js";
 import { startPhone } from "./phone.js";
 import { openTour } from "./guide.js";
 import { startF11 } from "./f11.js";
@@ -306,6 +306,7 @@ export async function start() {
     document.body.textContent = "FAP MAP 3.0: " + err;
     return;
   }
+  await phoneRoad(api);                                  // may switch on a mod: before they are read
   try { addViews(await extensionViews()); } catch (err) { console.error("extension views", err); }
   if (extensionsError()) modsBar();
   await attachHooks("shell", { bus, api, state });       // e.g. the mod Jame's marker source and search (sources.js)

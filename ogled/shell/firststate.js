@@ -7,6 +7,7 @@
 //   seedFirst(state, api) -> Promise<bool>   true: this is a new user and the first look was set (saved with the next save of the state)
 //   showBasic(state)                the basic buttons in the usual column on the right, in the usual size, and the row of views
 //   fitPhone(state)                 on a phone the untouched first look gives way to the basic buttons at the edge (three big ones in the middle cover its map)
+//   phoneRoad(api) -> Promise          before the mods are read: on a phone 👣 Sledi GPX with »Način za pot« is switched on once (before the mods are read); what the user switches off stays off
 //   settleFirst(state)              the three big ones in the middle become the usual column as soon as the user switches on another button: more of them would cover the windows
 //   bareBefore(column, viewId) -> bool   a saved column of alpha 2 that is still as the first look put it (Aa was no button of the list then, and not in sight)
 //   guideWaits(state)               the guide was not finished or skipped yet
@@ -17,7 +18,7 @@ import { isPhone } from "./phone.js";
 export const MAP_BASIC = ["textsize", "layers", "poi", "legend", "search", "draw", "locate", "mods", "zoomin", "zoomout"];
 export const BASIC_3D = ["textsize", "search", "layers", "poi", "legend", "panel", "mods", "overview"];
 const FIRST_POS = { x: 0.5408, y: 0.3627 };
-const VIEW = "/api/store/map/view";
+const VIEW = "/api/store/map/view", ROAD = "/api/store/phone/road";
 
 // 🧭 Navigacija, 👣 Sledi GPX, the lidar tools and 👥 Skupno delo are mods (web/map/toolmod.js): not hidden here, or the button would not come when the user switches the mod on
 export const FIRST = {
@@ -73,6 +74,17 @@ export function fitPhone(state) {
   state.setSetting("fab", fab);
   const ui = state.get("settings").ui, { btnOpacity, panelOpacity } = LOOK_DEFAULTS;
   state.setSetting("ui", { ...ui, look: { ...ui.look, btnOpacity, panelOpacity } });      // small buttons on a bright map are not read through
+}
+
+// »Način za pot« is seen on a phone without looking for its mod (user 1. 1. 2027: »Da, takoj viden«). Only the button: the place is asked for and a track begins with a press in it.
+// Somebody with saved tracks has had the mod before: when it is off, they switched it off themselves.
+export async function phoneRoad(api) {
+  if (!isPhone()) return;
+  try {
+    if (await api.get(`${ROAD}?missing=null`)) return;
+    if (!(await api.get("/api/store/tracks")).keys.length) await api.put("/api/workshop/installed/sledi-gpx", { enabled: true });
+    await api.put(ROAD, { asked: true });
+  } catch (e) { console.warn("Sledi GPX not switched on", e); }        // asked again at the next start
 }
 
 export function settleFirst(state) {

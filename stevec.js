@@ -17,6 +17,7 @@ if (line) visits().catch((e) => console.info("obiski:", e.message));       // no
 const never = [navigator.doNotTrack, window.doNotTrack].some((v) => v === "1" || v === "yes");       // as Umami's script reads it
 const say = () => { b.textContent = never ? "Tvojih obiskov ne štejemo, ker tvoj brskalnik tako želi." : has(OFF) ? "Tvoji obiski se ne štejejo. Spet jih štej."
   : has(MINE) ? "Tvoji obiski se štejejo posebej, kot lastnikovi. Nehaj." : "Ne štej mojih obiskov."; };
+if (has("fapmap.aplikacija")) b.parentElement.textContent = "V aplikaciji za Android se obiski ne štejejo.";      // its shell lets no counter through (site/ogled/zagon.js)
 b.addEventListener("click", () => { if (has(OFF)) localStorage.removeItem(OFF); else if (has(MINE)) localStorage.removeItem(MINE); else localStorage.setItem(OFF, "1"); say(); });
 b.disabled = never;
 say();                                                                 // a browser that lets nothing be kept ends here: the button stays hidden

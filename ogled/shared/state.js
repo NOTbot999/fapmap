@@ -26,7 +26,7 @@ import { api as defaultApi } from "./api.js";
 import { sendLeaving } from "./leaving.js";
 
 const DEFAULTS = { view: "map", base: "gurs_dof", overlays: [], poi: [], settings: {} };
-const STORE_PATH = "/api/store/ui/state";
+const STORE_PATH = "/api/store/ui/state", STORED = `${STORE_PATH}?missing=null`;        // null, no red 404 in the console, when nothing was saved yet
 
 // A saved state of a wrong shape (null, text instead of a list …) must never keep the map or the page from opening
 // (break test 22. 12. 2026): such parts are left out, the rest is kept.
@@ -81,7 +81,7 @@ export function createState({ bus = defaultBus, api = defaultApi, persist = true
 
   async function readLate() {
     let old = {};
-    try { old = cleanState(await api.get(STORE_PATH)); } catch (e) { if (e.status !== 404) throw e; }
+    try { old = cleanState(await api.get(STORED)); } catch (e) { if (e.status !== 404) throw e; }
     if (!unread) return;                      // another save has read it meanwhile
     unread = false;
     for (const [k, v] of Object.entries(old.settings || {})) setSetting(k, v);
@@ -111,7 +111,7 @@ export function createState({ bus = defaultBus, api = defaultApi, persist = true
   async function writeOnce() {
     let doc = {}, rev = "";
     try {
-      const stored = await api.get(STORE_PATH);
+      const stored = await api.get(STORED);
       doc = cleanState(stored);
       if (typeof stored?.rev === "string") rev = stored.rev;
     } catch (e) { if (e.status !== 404) throw e; }
@@ -151,9 +151,10 @@ export function createState({ bus = defaultBus, api = defaultApi, persist = true
   async function load() {
     for (let k = 1; ; k++) {
       try {
-        const doc = cleanState(await api.get(STORE_PATH));
+        const stored = await api.get(STORED), doc = cleanState(stored);
         Object.assign(data, doc);
         ready = true;
+        fresh = stored === null;
         return;
       } catch (e) {
         if (e.status === 404) { ready = fresh = true; return; }

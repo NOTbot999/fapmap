@@ -39,6 +39,8 @@ export function createSearch3d(view, t) {
       p.el.classList.add("t3-search");
       view.el.append(p.el);
       panel = p;
+      // it closes by itself too (Esc, a result was chosen): the rail button goes off
+      new MutationObserver(() => view.fab?.setOn("search", p.isOpen())).observe(p.el, { attributes: true, attributeFilter: ["hidden"] });
       return p;
     })();
     return loading;
@@ -56,7 +58,5 @@ export function createSearch3d(view, t) {
     e.preventDefault();
     api.open();
   });
-  // a result was chosen (the box closes itself): the rail button goes off
-  view.el.addEventListener("click", () => { if (panel && !panel.isOpen()) view.fab?.setOn("search", false); });
   return api;
 }
