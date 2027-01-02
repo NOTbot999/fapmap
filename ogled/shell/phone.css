@@ -5,12 +5,23 @@
 html.phone :is(.m-wrap, .t3-view, #topbar) { touch-action: pan-x pan-y; }
 
 /* the row of views on the left, beside the column of buttons */
-html.phone body.pill-float #topbar { top: calc(8px + var(--updatebar-h, 0px)); left: 8px; transform: none; max-width: calc(100vw - var(--fab-size, 48px) - 30px); }
+html.phone body.pill-float #topbar { top: calc(8px + var(--updatebar-h, 0px) + var(--safe-top)); left: 8px; transform: none; max-width: calc(100vw - var(--fab-size, 48px) - 30px); }
+html.phone body.pill-float.pill-float #topbar { left: 8px; right: auto; margin: 0; }       /* larger text (shell.css html.ui-sized centres it, so the class twice): beside the button column, not over it */
 html.phone body:not(.pill-float) #topbar { padding: 0 8px; justify-content: flex-start; }
 html.phone .view-pill { max-width: 100%; }
 html.phone .view-btn { min-height: 40px; padding: 6px 12px; }
 html.phone .info-btn { width: 40px; height: 40px; }
-html.phone body.pill-float:not(.pill-off) { --pill-own: 60px; }
+html.phone body { --top-row: 0px; --safe-top: env(safe-area-inset-top, 0px); --pill-own: var(--top-row); box-sizing: border-box; padding-top: var(--safe-top); }      /* the clock and the camera of the phone */
+html.phone body.pill-float:not(.pill-off) { --pill-own: calc(max(60px, var(--pill-h, 60px)) + var(--top-row)); }      /* --pill-h: measured (uisize.js), larger text has two lines of views */
+/* the buttons of mods at the top edge (⬆ Posodobi, 📝) have a row of their own under the views, never over them; what stands below moves down by it */
+html.phone body:has(> [data-top-button]) { --top-row: 46px; }
+html.phone body:not(.pill-float):has(> [data-top-button]) #topbar { height: auto; padding-top: 4px; padding-bottom: 48px; }
+html.phone [data-top-button] { top: calc(max(60px, var(--pill-h, 60px)) + var(--updatebar-h, 0px) + var(--safe-top)); left: 8px; right: auto; height: 40px; min-width: 40px; }
+html.phone body:not(.pill-float) > [data-top-button] { top: calc(max(58px, var(--pill-h, 112px) - 54px) + var(--safe-top)); }       /* in the strip itself; the update bar stands under it */
+html.phone body.pill-float.pill-off > [data-top-button] { top: calc(8px + var(--updatebar-h, 0px) + var(--safe-top)); }
+html.phone .psd-btn ~ .zap-btn, html.phone body:has(> .psd-btn) > .zap-btn { left: 126px; }
+html.phone :is(.psd-box, .zap-box) { left: 8px; right: 8px; width: auto; top: calc(8px + var(--updatebar-h, 0px) + var(--safe-top)); max-height: calc(100% - 16px - var(--safe-top)); }
+html.phone .f11-btn { display: none; }       /* no such key, and it lay under the button column */
 html.phone body.cam-top { --cam-space: 54px; }
 
 /* the buttons: a column at the edge, nothing to drag */
@@ -51,6 +62,7 @@ html.phone .shared-menu summary { line-height: 30px; }
 html.phone .shared-menu .menu-star { min-width: 40px; height: 40px; font-size: 26px; line-height: 38px; }
 html.phone .shown-off { width: 40px; }
 html.phone .fw-win :is(input[type=checkbox], input[type=radio]):not(.modi-tick) { width: 20px; height: 20px; }
+html.phone [data-saved-places] button { min-height: 40px; }
 html.phone .fw-bar button.fw-tab { height: 36px; padding: 0 14px; }
 html.phone .fw-bar button.fw-more { width: 44px; }
 html.phone .t3-view .t3-pin .x { min-width: 40px; min-height: 40px; }

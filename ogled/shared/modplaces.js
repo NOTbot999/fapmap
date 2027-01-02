@@ -17,7 +17,7 @@ import { icon } from "../shell/icons.js";
 import { plainLabel } from "../shell/fab.js";
 
 const PLACES = {
-  map: { navigacija: "column", "sledi-gpx": "column", "skupno-delo": "column", "lidar-orodja": "column",      // tools with a button of their own (web/map/toolmod.js)
+  map: { navigacija: "column", "sledi-gpx": "column", "skupno-delo": "column", "lidar-orodja": "lidar3d",      // tools with a button of their own (web/map/toolmod.js)
     "moji-kraji": "poi", parcela: "layers", "voda-gasilci": "poi",
     // the mods with a fold (addPanelTool says it too; here for 🧩 Modi, which tells it also of a mod that is switched off; tests/test_docks.py)
     "baterija-do-vrha": "route", drevesa: "lidar", "gradnja-cest": "draw", "karta-splet": "draw", "na-sanke": "route", pregledano: "tracks", prerez: "draw",

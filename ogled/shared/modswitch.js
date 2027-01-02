@@ -11,7 +11,7 @@
 //   howRemoved(row) -> "shelf" (it came with the app: back to 🌐 Repozitorij), "delete" (from the disk) or null (it cannot be, or a collection still runs it)
 //   await takeAway(api, state, row, {rows, how, goes?, members?}) -> {rec, done} or null (the person kept unsaved work)   the removal itself, after the owner has asked. goes: the ids that stop;
 //        members: a collection with its mods. What the person has saved in a mod stays (user\store)
-//   await allModsOff(api) -> how many, or null (the person kept unsaved work)    »Izklopi vse mode« of 📋 Vklopljeno (shell/legend.js); they stay installed
+//   await allModsOff(api) -> {n: how many, kept: [names of those that stay on]}, or null (the person kept unsaved work)    »Izklopi vse mode« of 📋 Vklopljeno (shell/legend.js); they stay installed
 
 import { forget } from "./modhistory.js";
 import { loadExtensions, modsChanged, syncMods, unsavedBy } from "./extensions.js";
@@ -75,5 +75,5 @@ export async function allModsOff(api) {
   if (!sure) return null;
   const r = await api.post("/api/workshop/all", { enabled: false });
   await follow(r.switched.map((m) => ({ id: m.id, version: m.version, enabled: m.enabled, type: m.type })), sure);
-  return r.switched.length;
+  return { n: r.switched.length, kept: r.kept || [] };
 }

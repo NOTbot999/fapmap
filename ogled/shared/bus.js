@@ -23,8 +23,8 @@ export const EVENTS = Object.freeze([
   "library:find",       // {id, name} open 🧩 Modi at that mod (web/shared/modlink.js: the ✓ / ✗ link of a needed mod)
   // cave:focus {id}, cave:saved {id}, cave:placed {id, placement} and plan:overlay {key, plan, e, n, overlay} belong to
   // the mod Jame (mods/jame/mod.json "events", added with bus.register when the mod is there)
-  "lidar:changed",      // {shown: ["u:<id>", "o:<id>"]} lidar search results shown on the map and in 3D
   "lidar:uploads",      // {version} the terrain changed (own lidar files, or the terrain of a mod: terrainpacks.js): the 3D reloads those tiles
+  "lidar:open",         // {} open the window »Lidar« on the map: own files and the download of 0.5 m (from Slovenija 3D)
   "lidar:points",       // {id, name, center: {e, n}, on} show (or hide) an own lidar file's points in Slovenija 3D
   "pick:request",       // {id, title, at?: {e, n}|{lat, lon}, time} ask Slovenija 3D for one click on the terrain
   "pick:result",        // {id, e, n, h, lat, lon} the clicked spot, or {id, cancelled: true}

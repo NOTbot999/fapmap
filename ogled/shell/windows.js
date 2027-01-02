@@ -49,6 +49,7 @@
 //   pixels(fr, room, size), otherSize(rec, now, room), groupOf(all, id), joined(all, from, to, place), without(all, id),
 //   withTree(all, g, tree)
 
+import { keepScroll } from "./keepplace.js";
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
 import { arrange, release } from "./flow.js";
@@ -356,7 +357,9 @@ export function startWindows({ root, state, t }) {
   }).observe(root, { attributes: true, attributeFilter: ["hidden"], subtree: true });
 
   // ---- place, size, tabs
-  function sync() {
+  // while it gets its place a window is for a moment as high as all that is in it: what is scrolled in the windows stays as it was
+  const sync = () => keepScroll(root, look);
+  function look() {
     const gone = new Set();
     for (const w of [...wins.values()]) if (!w.el.isConnected || w.el.dataset.noWindow !== undefined) { if (w.wasOpen && !w.el.isConnected) gone.add(w.id); forget(w); }
     const now = [...wins.values()].filter((w) => open(w) && !w.wasOpen), fresh = now.filter((w) => !gone.has(w.id));      // gone: its owner put a new element in its place
@@ -410,7 +413,8 @@ export function startWindows({ root, state, t }) {
       w: Math.round(have.w || r.width), ...(have.h ? { h: have.h } : {}) };
   }
 
-  function apply(w) {
+  const apply = (w) => keepScroll(w.el, () => put(w));
+  function put(w) {
     const { el } = w, r = rec(w), shown = open(w), every = mates(w), seen = shown ? shape(w, every) : null;
     const box = seen && splitBox(w, seen), parts = seen && layout(seen, box), pane = seen && paneIn(parts, w);
     const group = pane ? every.filter((o) => pane.ids.includes(o.id)) : every, first = frontOf(group);

@@ -111,7 +111,7 @@ export function joinColumn({ records, save, openIn, frontOf, keyOf, groupKey, fr
   function edgeBox(view, side) {
     const { el, size } = fabs.get(view), room = viewRoom(el), z = zoomOf(el), foot = el.closest(".view")?.querySelector(".m-bar"), low = foot?.offsetHeight ? Math.min(room.bottom, boxOf(foot, z).top) : room.bottom;
     const s = size(lies(side), Math.round(room.width)), width = lies(side) ? Math.round(room.width) : s.w, left = side === "right" ? room.right - width : room.left;
-    const over = [...document.querySelectorAll(".pill-float .view-pill, .f11-btn, .psd-btn, .zap-btn")].map((o) => boxOf(o, z)).filter((b) => b.width && b.left < left + width && b.right > left && b.top < room.top + room.height / 4);
+    const over = [...document.querySelectorAll(".pill-float .view-pill, .f11-btn, [data-top-button]")].map((o) => boxOf(o, z)).filter((b) => b.width && b.left < left + width && b.right > left && b.top < room.top + room.height / 4);
     const first = Math.ceil(Math.max(room.top, ...over.map((b) => b.bottom + 4)));
     if (!lies(side)) return { left, top: first, width, height: Math.floor(low - first) };
     const height = Math.min(s.h, Math.round(room.height * SHARE));

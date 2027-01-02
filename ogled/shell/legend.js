@@ -67,7 +67,7 @@ export function createLegend({ api, bus, state, host, filter3d = false, onToggle
 
   async function modsOff() {
     if (!window.confirm(t("shown.mods_confirm", { n: running }))) return;
-    try { const n = await allModsOff(api); if (n !== null) note = t("shown.mods_done", { n }); } catch (e) { note = String(e?.message || e); }
+    try { const r = await allModsOff(api); if (r) note = t("shown.mods_done", { n: r.n }) + (r.kept.length ? ` ${t("shown.mods_kept", { list: r.kept.join(", ") })}` : ""); } catch (e) { note = String(e?.message || e); }
     changed(true);
   }
 
@@ -156,7 +156,7 @@ export function createLegend({ api, bus, state, host, filter3d = false, onToggle
     close() { el?.remove(); el = null; note = ""; drawn = ""; onToggle(false); },
     toggle() { if (el) api_.close(); else api_.open(); },
   };
-  for (const ev of ["layers:changed", "poi:changed", "lidar:changed"]) bus.on(ev, () => changed(true));
+  for (const ev of ["layers:changed", "poi:changed"]) bus.on(ev, () => changed(true));
   bus.on("workshop:installed", () => { doc = poi = null; changed(); });     // a mod's layer came or went
   changed();
   return api_;

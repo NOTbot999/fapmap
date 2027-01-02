@@ -53,6 +53,7 @@
 //   an older mod may be left; a restart only for a new version whose older Python code already ran.
 //   The author's tabs stay: ⬆ Oddaj (at least 3 pictures), ✍ Moje oddaje, 🕘 Zgodovina, 🛡 Pregled (moderators).
 
+import { updateCard } from "../shell/update.js";
 import { modLink, openMod } from "../shared/modlink.js";
 import { h, clear } from "../shell/dom.js";
 import { isPhone } from "../shell/phone.js";
@@ -72,7 +73,8 @@ import { t as text, loadPartTexts } from "../shared/texts.js";
 import { framed, KIND_COLOUR, kindOf } from "../shared/modframe.js";
 import { arrows, drawItem, legend, listItem, placePill, viewButtons, viewOf } from "./listviews.js";
 import { createKeep } from "../shared/keep.js";
-import { GROUPS, byName, packsOf, placeOf, prune, search as deepSearch, waits as unasked, SORT_DIR, SORT_KEYS, sortRows } from "./facets.js";
+import { isNew, news } from "../shared/novo.js";
+import { GROUPS, byName, matches, packsOf, placeOf, prune, search as deepSearch, waits as unasked, SORT_DIR, SORT_KEYS, sortRows } from "./facets.js";
 import { modPage } from "./page.js";
 import { REVIEW_MAX, TYPES, TYPE_ICON, cardPicture, cleanReview, collectionPlan, connMessage,
   fitSize, historyLine, managerSummary, modFile, modLayerIds,
@@ -284,6 +286,7 @@ function paintTabs() {
   const listed = found || ["history", "mine"].includes(S.tab);
   ui.find.hidden = !listed;                                  // 🕘 and ✍ have only the three views there
   ui.search.hidden = !found;
+  if (!found) ui.fresh.hidden = true;
   ui.views.paint();
   paintBars();
   ui.more.hidden = !onMine(); ui.edit.hidden = S.tab !== "browse"; ui.groups.hidden = !onMine();
@@ -345,7 +348,7 @@ function placeFor(it) {
     note: why ? h("span", { class: "l-tag why" }, t(`mgr.state.${why}`, { winner: S.known.get(it.resting)?.name || it.resting || "" })) : null };
 }
 // a row of the mod server or of 🕘 with what is known here (through which collection it runs, whether it only came with the app)
-const withKnown = (it) => { const k = S.known.get(it.id); return !k || k.remote ? it : { ...it, source: it.source ?? k.source, via: k.via, guest: k.guest, ships: k.ships, taken: k.taken, enabled: it.enabled ?? k.enabled, error: k.error, resting: k.resting, restart: k.restart }; };
+const withKnown = (it) => { const k = S.known.get(it.id); return !k || k.remote ? it : { ...it, source: it.source ?? k.source, first: it.first ?? k.first, via: k.via, guest: k.guest, ships: k.ships, taken: k.taken, enabled: it.enabled ?? k.enabled, error: k.error, resting: k.resting, restart: k.restart }; };
 
 // ➕ Dodaj of a mod that waits on the shelf, the switch of one that is here; small: in the list of a modpack's mods
 function pageActs(it, small = false) {
@@ -617,7 +620,7 @@ const hiddenWhy = (it) => (it.hide_note ? t("hidden_why", { note: it.hide_note }
 
 // ------------------------------------------------------------------ the search: one box, groups of ticks with the number of hits, a sort
 const MORE = 6;                                             // so many values of a group are seen at once
-const picked = () => GROUPS.some((g) => S.picks[g]?.size), limited = () => !!S.q || picked();
+const picked = () => !!S.picks.new || GROUPS.some((g) => S.picks[g]?.size), limited = () => !!S.q || picked();
 
 // the rows after the search, sorted; draws the ticks and the line above the list
 function found(rows, known = S.items) {                    // known: the modpacks are looked for in all of them
@@ -625,7 +628,18 @@ function found(rows, known = S.items) {                    // known: the modpack
   const c = { packs: of, names, modNames: new Map(known.map((r) => [r.id, r.name || r.id])), now: Date.now() / 1000,
     kindNames: Object.fromEntries(Object.keys(KIND_COLOUR).map((k) => [k, t(`kinds.${k}`)])) };
   if (S.fresh) { S.fresh = false; prune(S.picks, rows, c); }   // another tab: a tick that nothing here has would only hide everything
-  const got = deepSearch(rows, { q: S.q, picks: S.picks, ctx: c });
+  // »Novo (n)«: as many as its list shows
+  const fresh = rows.filter((r) => isNew(r, c.now)), of7 = (picks) => news(deepSearch(fresh, { q: S.q, picks, ctx: c }).rows, (r) => (isSet(r) ? membersOf(r) : []), c.now, (r) => !!S.q && matches(r, S.q, c) > 1), now = of7(S.picks);
+  if (!fresh.length) S.picks.new = false;
+  ui.fresh.hidden = !now.length && !S.picks.new;
+  ui.fresh.textContent = t("new.chip", { n: now.length });
+  ui.fresh.classList.toggle("on", !!S.picks.new);
+  ui.fresh.setAttribute("aria-pressed", String(!!S.picks.new));
+  const got = deepSearch(S.picks.new ? fresh : rows, { q: S.q, picks: S.picks, ctx: c });
+  if (S.picks.new) {
+    got.rows = now;
+    for (const g of GROUPS) for (const v of got.counts[g].keys()) got.counts[g].set(v, of7({ ...S.picks, [g]: new Set([v]) }).length);      // what a tick would show here
+  }
   paintSide(got.counts, names);
   ui.legend.paint(got.counts.state, elsewhere(c));
   ui.count.textContent = !rows.length ? "" : limited() ? t("find.count_of", { n: got.rows.length, all: rows.length }) : t("count", { n: rows.length });
@@ -969,7 +983,7 @@ async function switchAll(on) {
   if (!r) return;
   const done = await follow(r.switched.map((m) => ({ id: m.id, version: m.version, enabled: m.enabled, type: m.type })), sure);
   const lacks = on && !r.restart && await lacking(r.switched);
-  say(t(on ? "mgr.all_done_on" : "mgr.all_done_off", { n: r.switched.length }) + codeNote(done, r) +
+  say(t(on ? "mgr.all_done_on" : "mgr.all_done_off", { n: r.switched.length }) + (r.kept?.length ? ` ${t("mgr.all_kept", { list: r.kept.join(", ") })}` : "") + codeNote(done, r) +
     (r.safe ? ` ${t("mgr.safe_switch")}` : ""), "ok");
   if (lacks) sayReload();
   await refresh({ quiet: true });
@@ -1938,12 +1952,13 @@ export async function mount(el, context) {
     hid.setAttribute("aria-pressed", String(S.hidden));
     hid.textContent = `${t("hidden_chip")}${S.hiddenCount == null ? "" : ` (${S.hiddenCount})`}`;
   };
+  ui.fresh = h("button", { type: "button", class: "l-chip", id: "l-new", title: t("new.chip_title"), hidden: true, onclick: () => { S.picks = { ...S.picks, new: !S.picks.new }; paintBars(); paintList(); } });
   ui.views = viewButtons({ t, get: view, set: setView });
   ui.more = h("button", { type: "button", class: "b-btn", id: "l-more", "aria-expanded": "false", title: t("mgr.more_title"), onclick: () => { S.filters = !S.filters; paintTabs(); paintList(); } }, t("mgr.more"));
   ui.edit = h("button", { type: "button", class: "b-btn", id: "l-edit-sets", onclick: () => openTab("edit") }, t("tabs.edit"));
   ui.groups = h("div", { class: "l-groups", id: "l-groups", role: "group", "aria-label": t("mgr.groups") });
   ui.search = search; ui.sort = h("span", { class: "l-msort" }, sort, dir);
-  ui.find = h("div", { class: "l-find", id: "l-find" }, search, ui.sort, hid, ui.edit, ui.views.el, ui.more);
+  ui.find = h("div", { class: "l-find", id: "l-find" }, search, ui.sort, ui.fresh, hid, ui.edit, ui.views.el, ui.more);
   ui.side = h("aside", { class: "l-side", id: "l-side", "aria-label": t("find.title") });
   const every = [true, false].map((on) => h("button", { type: "button", class: "b-btn", id: on ? "l-all-on" : "l-all-off", onclick: () => switchAll(on) }, t(on ? "mgr.all_on" : "mgr.all_off")));
   ui.tools = h("div", { class: "l-tools", id: "l-tools", hidden: true },
@@ -1968,11 +1983,11 @@ export async function mount(el, context) {
   // ✎ Uredi zbirke: the picked mod in 📦 Moji modi (or, a collection, in 🌐 Repozitorij), found by its name
   ui.sets = createSets({ api: ctx.api, bus: ctx.bus, t, frame: frameOf, views: { get: view, set: setView }, states, place: placeFor, toMods: (r) => { modLink.pending = { id: r.id, name: r.name || r.id }; takeModLink(); } });
   ui.body = h("div", { class: "l-body", id: "l-body" }, ui.pane, ui.card, ui.sets.el);
-  const root = h("div", { class: "l-root", id: "l-root" },
+  const root = h("div", { class: "l-root", id: "l-root" }, updateCard("top"),
     h("header", { class: "l-top b-card" },
       h("div", { class: "l-top-title" }, h("h2", { id: "l-mods-title" }, t("title")), h("p", { class: "muted small" }, t("intro"))),
       ui.conn, h("details", { class: "l-acct", id: "l-acct" }, h("summary", { id: "l-acct-sum" }, "👤"), ui.account)),
-    ui.safe, ui.tabs, ui.msg, ui.body);
+    ui.safe, ui.tabs, ui.msg, ui.body, updateCard("foot"));
   el.append(root);
   dropZone(root);
   root.addEventListener("pointerdown", (e) => { if (!e.target.closest("li[data-id]")) S.focus = null; }, true);      // pressed elsewhere: the item is left

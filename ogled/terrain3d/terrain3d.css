@@ -225,7 +225,9 @@
 .t3-help { margin-top: var(--dock-top, 0px); }
 .t3-cambar { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 4; display: flex; gap: 2px; padding: 3px;
   border-radius: 18px; background: var(--t3-panel); border: 1px solid var(--t3-line); }
-.t3-cambar[hidden], .t3-cambar button[hidden] { display: none; }
+.t3-cambar[hidden], .t3-cambar button[hidden], .t3-hud[hidden] { display: none; }
+.t3-view:has(> .t3-hud[hidden]) .t3-cambar:not(.top) { bottom: 10px; }      /* the line with the coordinates is switched off */
+.t3-hud.short { right: auto; max-width: calc(100% - 120px); padding: 2px 8px; font-size: 11px; }
 /* right under the row of views (Nastavitve → Kamera); --cam-space moves the rest down (shell.css) */
 .t3-cambar.top { top: calc(10px + var(--pill-own, 0px)); bottom: auto; margin: var(--dock-top, 0px) 0 0; }
 .t3-cambar button { border: 0 !important; background: none !important; border-radius: 14px !important; padding: 5px 11px !important;

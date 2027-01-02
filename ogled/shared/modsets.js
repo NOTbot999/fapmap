@@ -14,6 +14,7 @@
 //   whereOf(row, t) -> "⛰ 3D teren → Okolje · ▤ Sloji": where a mod's tool stands (modplaces.js)
 
 import { placeOf } from "./modplaces.js";
+import { hasPart } from "../map/lidarpart.js";
 
 export const isSet = (row) => row?.type === "collection" || !!row?.set || (row?.members || []).length > 0;      // set: also one the person emptied
 export const membersOf = (row) => (row?.members || []).map((m) => m?.id || m);
@@ -34,7 +35,7 @@ export const firstLine = (row) => {
 export function placesOf(row, t) {
   const hooks = row.hooks || [], adds = row.adds || [], out = [];
   if (row.kind === "game") return [{ view: "", at: "modi", text: t("modi.at.modi") }];
-  if (hooks.includes("map")) { const at = placeOf("map", row.id, row.place?.map); out.push({ view: "map", at, text: t(`modi.at.${at}`) }); }
+  if (hooks.includes("map")) { const want = placeOf("map", row.id, row.place?.map), at = want === "lidar" && !hasPart() ? "draw" : want; out.push({ view: "map", at, text: t(`modi.at.${at}`) }); }
   if (hooks.includes("terrain3d")) {
     const tab = placeOf("3d", row.id, row.place?.["3d"]);
     out.push({ view: "3d", at: tab || "", text: tab ? `${t("modi.at.3d")} → ${t(`modi.tab.${tab}`)}` : t("modi.at.3d") });

@@ -30,6 +30,7 @@ import { needsBox, openMod } from "../shared/modlink.js";
 import { hit, loadPacks, matchPacks, packOn } from "../shared/packs.js";
 import { modBadge as badge, modEntry } from "../shared/modplaces.js";
 import { bus } from "../shared/bus.js";
+import { zoomOf } from "./uisize.js";
 import { layerInfo } from "../shared/sources.js";
 
 const open = new Map();                               // kind -> {el, at: the view it stands in, reload, follow}; both kinds may be open (tabs, windows.js)
@@ -52,7 +53,28 @@ export async function openMenu(kind, opts) {
   // what the menu itself changes it draws itself (mine): a slider that is being moved stays the same element
   const mine = (set) => (x) => { ui.mine = true; try { set(x); } finally { ui.mine = false; } };
   const own = { ...opts, state: { ...opts.state, setLayers: mine((x) => opts.state.setLayers(x)), setPoi: mine((x) => opts.state.setPoi(x)) } };
-  const render = () => (kind === "layers" ? layers(doc, ui, own, render) : pois(doc, ui, own, render));
+  const paint = () => (kind === "layers" ? layers(doc, ui, own, render) : pois(doc, ui, own, render));
+  // After a click it stays where the person was: the thing that was clicked (data-at says which it is, also when rows came above it) keeps its place on the screen and the
+  // focus, and a fold that was open stays open. Another search or another look (list, pictures) begins at the top.
+  const look = () => own.state.get("settings")?.layers?.view || "list";
+  const render = () => {
+    const list = el.querySelector?.(".menu-list"), now = document.activeElement, same = !!list && ui.drawn === `${ui.q}|${look()}`;
+    const key = same && el.contains(now) && (now.dataset?.at || now.id), find = () => [...el.querySelectorAll("[data-at], [id]")].find((e) => (e.dataset.at || e.id) === key);
+    const top = same ? list.scrollTop : 0, y = key ? now.getBoundingClientRect().top : 0;
+    const folds = new Set(same && !ui.q ? [...el.querySelectorAll("details[data-fold][open]")].map((d) => d.dataset.fold) : []);
+    const high = new Map(list ? [...el.querySelectorAll(".menu-act[data-id]")].map((r) => [r.dataset.id, r.querySelector(".menu-legend")?.offsetHeight || 0]) : []);
+    paint();
+    ui.drawn = `${ui.q}|${look()}`;
+    if (!same) return;
+    for (const d of el.querySelectorAll("details[data-fold]")) if (folds.has(d.dataset.fold)) d.open = true;
+    for (const r of el.querySelectorAll(".menu-act[data-id]")) { const g = r.querySelector(".menu-legend"); if (g && !g.hidden && high.get(r.dataset.id)) g.style.minHeight = `${high.get(r.dataset.id)}px`; }      // its picture comes a moment later
+    const box = el.querySelector(".menu-list"), it = key && find();
+    box.scrollTop = top;
+    if (!it) return;
+    if (it !== document.activeElement) it.focus({ preventScroll: true });
+    box.scrollTop += (it.getBoundingClientRect().top - y) / zoomOf(box);
+  };
+
   // changed elsewhere: drawn again a moment later (once for many changes), where the person was in it; while a slider is held, when it is let go
   const follow = () => {
     if (ui.mine || !doc) return;
@@ -120,6 +142,7 @@ function searchBox(ui, placeholder, count, total, render) {
     const again = ui.el.querySelector(".menu-search");
     again.focus();
     again.setSelectionRange(pos, pos);
+    again.closest?.(".menu-searchrow")?.scrollIntoView?.({ block: "nearest" });
   });
   return h("div", { class: "menu-searchrow" }, input,
     ui.q ? h("span", { class: "menu-count", id: "menu-count" }, `${count} / ${total}`) : null,
@@ -410,7 +433,7 @@ function layers(doc, ui, opts, render) {
   }
 
   // active layers: top of the list = drawn on top
-  const info = (id, slot) => legend(api, versionOf(id)?.of || id, slot, true, filter3d ? "3d" : "map").then(() => { if (map) versionsInfo(opts, id, slot, render); });
+  const info = (id, slot) => legend(api, versionOf(id)?.of || id, slot, true, filter3d ? "3d" : "map").then(() => { slot.style.minHeight = ""; if (map) versionsInfo(opts, id, slot, render); });
   const active = [...overlays].reverse().filter((o) => byId.has(o.id) && (filter3d ? drapable(byId.get(o.id)) : byId.get(o.id).in2d !== false));
   const act = h("div", { class: "menu-active", id: "menu-active" });
   for (const o of active) {
@@ -418,17 +441,17 @@ function layers(doc, ui, opts, render) {
     const row = h("div", { class: "menu-act", draggable: "true", dataset: { id: o.id } },
       h("div", { class: "menu-act-row" },
         h("span", { class: "grip", title: "Povleci za vrstni red" }, "⋮⋮"),
-        h("button", { type: "button", class: `menu-eye ${o.visible === false ? "" : "on"}`, title: "Pokaži / skrij", onclick: () => {
+        h("button", { type: "button", class: `menu-eye ${o.visible === false ? "" : "on"}`, dataset: { at: `eye:${o.id}` }, title: "Pokaži / skrij", onclick: () => {
           setOverlays(state.get("overlays").map((x) => (x.id === o.id ? { ...x, visible: x.visible === false } : x))); render();
         } }, o.visible === false ? "◌" : "◉"),
         h("span", { class: "menu-act-name", title: l.description }, modBadge(l), nameOf(l)),
-        h("button", { type: "button", title: map ? "Legenda in različice" : "Legenda", onclick: () => {
+        h("button", { type: "button", title: map ? "Legenda in različice" : "Legenda", dataset: { at: `info:${o.id}` }, onclick: () => {
           slot.hidden = !slot.hidden;
           ui.openInfo[slot.hidden ? "delete" : "add"](o.id);
           if (!slot.hidden) info(o.id, slot);
         } }, "ⓘ"),
-        h("button", { type: "button", title: "Odstrani", onclick: () => toggle(l, false) }, "×")),
-      l.double ? doubleRow(o, l) : h("label", { class: "menu-op" }, h("input", { type: "range", min: 0, max: 1, step: 0.05, value: o.opacity ?? 1,
+        h("button", { type: "button", title: "Odstrani", dataset: { at: `off:${o.id}` }, onclick: () => toggle(l, false) }, "×")),
+      l.double ? doubleRow(o, l) : h("label", { class: "menu-op" }, h("input", { type: "range", dataset: { at: `op:${o.id}` }, min: 0, max: 1, step: 0.05, value: o.opacity ?? 1,
         oninput: (e) => { setOverlays(state.get("overlays").map((x) => (x.id === o.id ? { ...x, opacity: +e.target.value } : x))); e.target.nextSibling.textContent = `${Math.round(e.target.value * 100)} %`; } }),
       h("span", {}, `${Math.round((o.opacity ?? 1) * 100)} %`)), memberPick(o, l), filter3d ? picker3d(o.id) : null, slot);
     slot.hidden = !ui.openInfo.has(o.id);              // legends of all layers: the 📋 Legenda button (legend.js)
@@ -458,19 +481,19 @@ function layers(doc, ui, opts, render) {
   active.length ? act : h("small", { class: "muted" }, "Ni vklopljenih slojev. Izberi jih spodaj; vrstni red spremeniš z vlečenjem.")));
 
   // favourites and all layers
-  const rowOf = (l) => {
+  const rowOf = (l, sec) => {
     // a group's row stands for all its members: on while one of them is, the first (newest / all) when switched on
     const g = groupOf(l), ms = g ? membersOf(g) : [l];
     const isOn = ms.some((m) => on.has(m.id)), name = g ? g.name : l.name, what = g ? g.description : l.description;
     const desc = g && !g.multi ? [what, `${ms.length} ${g.id === "ortofoto_leta" ? "let" : "izbir"}: ${ms.map((m) => m.group_label).join(", ")}`].filter(Boolean).join("\n") : what;
     // a "multi" group (ARSO postaje): the row switches all off / the first on, and each member has its own box
-    const box = h("input", { type: "checkbox", checked: isOn, onchange: (e) => {
+    const box = h("input", { type: "checkbox", dataset: { at: `${sec}:${l.id}` }, checked: isOn, onchange: (e) => {
       if (g?.multi && !e.target.checked) { const ids = new Set(ms.map((m) => m.id)); setOverlays(state.get("overlays").filter((o) => !ids.has(o.id))); render(); return; }
       toggle(ms[0], e.target.checked);
     } });
     const parts = g?.multi && !thumbs ? h("div", { class: "menu-group-parts" }, ms.map((m) => h("label", { class: "menu-small-check", dataset: { member: m.id } },
-      h("input", { type: "checkbox", checked: on.has(m.id), onchange: (e) => toggle(m, e.target.checked) }), " ", m.group_label))) : null;
-    const star = h("button", { type: "button", class: `menu-star ${L.favourites.includes(l.id) ? "on" : ""}`, title: "Priljubljen", onclick: () => {
+      h("input", { type: "checkbox", dataset: { at: `${sec}:${l.id}:${m.id}` }, checked: on.has(m.id), onchange: (e) => toggle(m, e.target.checked) }), " ", m.group_label))) : null;
+    const star = h("button", { type: "button", class: `menu-star ${L.favourites.includes(l.id) ? "on" : ""}`, title: "Priljubljen", dataset: { at: `${sec}:star:${l.id}` }, onclick: () => {
       saveL({ favourites: L.favourites.includes(l.id) ? L.favourites.filter((x) => x !== l.id) : [...L.favourites, l.id] }); setTimeout(render);
     } }, "★");
     if (thumbs) {
@@ -480,12 +503,12 @@ function layers(doc, ui, opts, render) {
     }
     return h("div", { class: "menu-item-row", dataset: g ? { group: g.id } : {} }, h("label", { class: "menu-item", title: desc }, box, " ", modBadge(l), name), star, parts);
   };
-  const wrap = (ls) => (thumbs ? h("div", { class: "menu-grid" }, ls.map(rowOf)) : ls.map(rowOf));
+  const wrap = (ls, sec) => (thumbs ? h("div", { class: "menu-grid" }, ls.map((l) => rowOf(l, sec))) : ls.map((l) => rowOf(l, sec)));
   // one row per group (its first member stands for it)
   const firstOf = (l) => { const g = groupOf(l); return g ? membersOf(g)[0] : l; };
   const once = (ls) => [...new Set(ls.map(firstOf))];
   const favs = once(L.favourites.map((id) => byId.get(id)).filter((l) => l && asOverlay(l) && usable.includes(l)));
-  if (favs.length && !ui.q) body.append(h("div", { class: "menu-section" }, h("div", { class: "menu-title" }, "Priljubljeni"), wrap(favs)));
+  if (favs.length && !ui.q) body.append(h("div", { class: "menu-section" }, h("div", { class: "menu-title" }, "Priljubljeni"), wrap(favs, "fav")));
   const overlaysAll = once(usable.filter(asOverlay));
   const matches = overlaysAll.filter((l) => {
     const g = groupOf(l);
@@ -505,7 +528,7 @@ function layers(doc, ui, opts, render) {
     const ls = matches.filter((l) => catOf(l) === c.id), other = modElse.filter((l) => catOf(l) === c.id);
     if (!ls.length && !other.length) continue;
     const n = ls.filter((l) => (groupOf(l) ? membersOf(groupOf(l)) : [l]).some((m) => on.has(m.id))).length;
-    body.append(h("details", { open: ui.q || n ? true : null }, h("summary", {}, c.name, " ", h("small", {}, n ? `${n}/${ls.length}` : String(ls.length + other.length))), wrap(ls), ...other.map(elseRow)));
+    body.append(h("details", { open: ui.q || n ? true : null, dataset: { fold: c.id } }, h("summary", { dataset: { at: `fold:${c.id}` } }, c.name, " ", h("small", {}, n ? `${n}/${ls.length}` : String(ls.length + other.length))), wrap(ls, "all"), ...other.map(elseRow)));
   }
   const more = packsBox(ui, opts, "layers", (l) => (filter3d ? drapable(l) : l.in2d !== false), render);
   if (more) body.append(more);
@@ -531,11 +554,11 @@ function pois(doc, ui, opts, render) {
     const cs = matches.filter((c) => c.group === g.id);
     if (!cs.length) continue;
     const n = cs.filter((c) => on.has(c.id)).length;
-    body.append(h("details", { open: ui.q || n ? true : null }, h("summary", {}, g.name, " ", h("small", {}, n ? `${n}/${cs.length}` : String(cs.length))),
+    body.append(h("details", { open: ui.q || n ? true : null, dataset: { fold: g.id } }, h("summary", { dataset: { at: `fold:${g.id}` } }, g.name, " ", h("small", {}, n ? `${n}/${cs.length}` : String(cs.length))),
       h("div", { class: "menu-group-btns" },
-        h("button", { type: "button", class: "menu-small", onclick: () => set(new Set([...state.get("poi"), ...cs.map((c) => c.id)])) }, "Vklopi vse"),
-        h("button", { type: "button", class: "menu-small", onclick: () => set(state.get("poi").filter((id) => !cs.some((c) => c.id === id))) }, "Izklopi vse")),
-      cs.map((c) => h("label", { class: "menu-item", id: `menu-poi-${c.id}`, title: c.description || null }, h("input", { type: "checkbox", checked: on.has(c.id), onchange: (e) => {
+        h("button", { type: "button", class: "menu-small", dataset: { at: `all:${g.id}` }, onclick: () => set(new Set([...state.get("poi"), ...cs.map((c) => c.id)])) }, "Vklopi vse"),
+        h("button", { type: "button", class: "menu-small", dataset: { at: `none:${g.id}` }, onclick: () => set(state.get("poi").filter((id) => !cs.some((c) => c.id === id))) }, "Izklopi vse")),
+      cs.map((c) => h("label", { class: "menu-item", id: `menu-poi-${c.id}`, title: c.description || null }, h("input", { type: "checkbox", dataset: { at: `poi:${c.id}` }, checked: on.has(c.id), onchange: (e) => {
         const next = new Set(state.get("poi"));
         if (e.target.checked) next.add(c.id); else next.delete(c.id);
         set(next);

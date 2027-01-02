@@ -1,5 +1,6 @@
 // »📥 Prenesi lidar za ta del« inside another panel: which 1 km sheets are missing, how big they are, the download with its progress and stop.
-// The download itself is the one of the section »📥 Lidar 0,5 m (CLSS)« (clss.js). Used by the mod Drevesa.
+// The download is the one of the section »📥 Lidar 0,5 m (CLSS)« (clss.js) when its mod is on; without that mod (»Lidar: svoj in podrobni«:
+// off or removed) it is asked for and followed here. Used by the mod Drevesa.
 //
 // Contract: createLidarGet(ctx, {id, name, isOpen(), onLidar()}) -> {el, absent, offer(want | null), resume(), stop()}
 //   el: put it in the panel (buttons #<id>-plan, -start, -no, -stop); name: how the downloaded area is called in the lidar panel
@@ -15,7 +16,7 @@ import { pickSheets, sizeText } from "./clssarea.js";
 export function createLidarGet(ctx, { id, name, isOpen, onLidar }) {
   const { t, api, bus, view } = ctx, T = (k, v) => t(`map.lidar.get_${k}`, v);
   const el = h("div", { id: `${id}-get` }), absent = new Set();
-  let asked = 0, running = null, poll = null, open = "";          // open: what the plan on the screen is for
+  let asked = 0, running = null, poll = null, own = false, open = "";          // open: what the plan on the screen is for
   const btn = (k, label, fn, tip, more = "") => h("button", { type: "button", class: `m-btn ${more}`, id: `${id}-${k}`, title: tip, onclick: fn }, label);
   const warn = (text) => h("div", { class: "m-clss-warn" }, text), note = (text) => h("div", { class: "muted" }, text);
 
@@ -48,21 +49,29 @@ export function createLidarGet(ctx, { id, name, isOpen, onLidar }) {
   }
   async function download(area) {
     open = "";
-    const core = await view.ensurePanel("lidar");
-    if (await core.clss.download(area, { name, ndmp: true })) watch(); else onLidar();          // it says itself why not
+    const core = view.panels.get("lidar");
+    if (core?.clss) { if (await core.clss.download(area, { name, ndmp: true })) watch(); else onLidar(); return; }          // it says itself why not
+    try { running = (await api.post("/api/lidar/clss/download", { area, ndmp: true, name })).job; } catch (e) {
+      await onLidar();
+      if (isOpen()) el.prepend(warn(T("failed", { error: e.message })));
+      return;
+    }
+    own = true;
+    watch();
   }
   async function watch() {
     clearTimeout(poll);
     const j = (await api.get("/api/lidar/clss/download").catch(() => ({ job: running }))).job;
     running = j?.running ? j : null;
     if (running) {
-      if (!isOpen()) return;
+      if (!isOpen() && !own) return;                       // nobody else would say that the terrain has changed
       clear(el).append(h("progress", { max: 1, style: "width:100%", value: j.bytes_total ? Math.min(1, j.bytes / j.bytes_total) : 0 }), note(T("loading", { mb: sizeText(j.bytes / 1048576), of: sizeText(j.bytes_total / 1048576) })),
         btn("stop", T("stop"), () => api.post("/api/lidar/clss/download/cancel", {}).catch(failed(ctx)), T("stop")));
       poll = setTimeout(watch, 1000);
       return;
     }
     clear(el);
+    if (own) { own = false; bus?.emit("lidar:uploads", { version: Date.now() }); }          // Slovenija 3D reads the new sheets
     await onLidar();
     if (j?.error && isOpen()) el.prepend(warn(T("failed", { error: j.error })));
   }

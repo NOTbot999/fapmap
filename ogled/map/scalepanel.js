@@ -3,6 +3,7 @@
 //
 // Contract: createPanel(ctx) -> panel;  scaleSettings(ctx) -> {el, draw()}
 
+import { keepPlace } from "../shell/keepplace.js";
 import { h, clear } from "../shell/dom.js";
 import { icon } from "../shell/icons.js";
 import { makePanel } from "./panel.js";
@@ -28,7 +29,8 @@ export function scaleSettings({ t, state, view }) {
   const colour = (key) => h("label", { class: "ui-srow" }, h("span", { class: "ui-label" }, T(`colour_${key}`)),
     h("input", { type: "color", value: S()[key] || COLOURS[key], dataset: { scale: key }, oninput: (e) => set({ [key]: e.target.value }) }));
 
-  function draw() {
+  const draw = () => keepPlace(el, paint);
+  function paint() {
     const step = h("input", { type: "number", min: LIMITS.step[0], max: LIMITS.step[1], step: "any", inputmode: "decimal", value: S().step || "", placeholder: T("step_auto"), dataset: { scale: "step" },
       oninput: (e) => { if (!e.target.validity.badInput) set({ step: e.target.value === "" ? 0 : Math.max(0, +e.target.value) }); }, onchange: (e) => { e.target.value = S().step || ""; } });
     clear(el).append(...slider("size", " %"), ...slider("fields", ""), note,

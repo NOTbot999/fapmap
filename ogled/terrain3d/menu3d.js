@@ -26,7 +26,7 @@ import { FAR_BG, FAR_BG_MAX } from "./farforest.js";
 export const RANGES = [{ buildings: 1500, lod: 1.6 }, { buildings: 2500, lod: 1.9 }, { buildings: 3500, lod: 2.2 },
   { buildings: 5000, lod: 2.7 }, { buildings: 7000, lod: 3.2 }];
 
-export function buildMenu3d({ S, set, t, onOpen = null, inline = false, mods = null }) {
+export function buildMenu3d({ S, set, t, onOpen = null, inline = false, mods = null, onLidar = null }) {
   const M = (k) => t(`terrain3d.menu3d.${k}`), names = t.list("terrain3d.menu3d.ranges");
   const val = h("b", {}, names[S.range] || "");
   const range = h("input", { type: "range", min: 0, max: RANGES.length - 1, step: 1, value: S.range });
@@ -36,6 +36,7 @@ export function buildMenu3d({ S, set, t, onOpen = null, inline = false, mods = n
   const clss = check({ label: ["📡 ", M("clss"), " ", h("small", {}, M("clss_sub"))], value: S.clss !== false,
     onChange: (v) => set("clss", v) });
   clss.classList.add("t3-clss");
+  const lidarBtn = onLidar ? h("button", { type: "button", id: "t3-lidar", title: M("lidar_tip"), onclick: () => onLidar() }, M("lidar_open")) : null;
   const katNote = h("small", { class: "note t3-kataster-note" }, "");
   const kat = check({ label: ["🏢 ", M("kataster"), " ", h("small", {}, M("kataster_sub"))], value: S.kataster !== false,
     onChange: (v) => set("kataster", v) });
@@ -73,7 +74,7 @@ export function buildMenu3d({ S, set, t, onOpen = null, inline = false, mods = n
     box("trees", ["🌲 ", M("trees")], M("trees_sub")),
     mods,
     fold({ title: M("data"), open: sectionOpen(S.sections, "m3d_data"), onToggle: (v) => set("sections.m3d_data", v) },
-      clss, clssNote, kat, katNote, katLic),
+      clss, clssNote, lidarBtn, kat, katNote, katLic),
     h("div", { class: "t" }, M("range"), " ", val), range, h("small", { class: "note" }, M("range_note")),
     qual, qNote, sug, farForest, h("small", { class: "note" }, M("far_forest_note")));
   const btn = h("button", { type: "button", class: "t3-3dbtn", "aria-expanded": "false",

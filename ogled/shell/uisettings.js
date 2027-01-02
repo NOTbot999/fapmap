@@ -6,7 +6,8 @@
 //
 // Contract:
 //   (Pogledi and Kamera: which rows of buttons and which of their buttons are shown, viewbars.js)
-//   renderUiSettings(el, {fab, state, t}) -> draws into el (again on every switch); sliders save while dragged
+//   renderUiSettings(el, {fab, state, t, foot = true}) -> draws into el (again on every switch); sliders save while dragged. foot: false where more settings
+//                         follow it: the line of update.js stands at the very end, the panel puts it there
 //   redrawUiSettings()    the drawn ones once more, after something else changed the settings (guide.js)
 //   openSettingsPanel({host, fab, state, t, id}) -> a floating dark panel on the left of host with the shared part;
 //                                                   a second call closes it (returns null then)
@@ -26,6 +27,9 @@ import { boxOf, pointOf, scrollBack, sizeControls } from "./uisize.js";
 import { VIEWS } from "./views.js";
 import { CAMS, barState, camTop, flipBar, flipButton } from "./viewbars.js";
 import { openTour } from "./guide.js";
+import { iconPart } from "./appicon.js";
+import { updateCard } from "./update.js";
+import { keepPlace } from "./keepplace.js";
 import { has } from "../shared/texts.js";
 import { modBadge } from "../shared/modplaces.js";
 
@@ -65,12 +69,12 @@ export function redrawUiSettings() {
 
 joins.stretched = redrawUiSettings;
 
-export function renderUiSettings(el, { fab, state, t }) {
+export function renderUiSettings(el, { fab, state, t, foot = true }) {
   const T = (k, v) => t(`ui.${k}`, v);
   const S = () => state.get("settings");
   const UI = () => ({ hiddenViews: [], ...(S().ui || {}) });
   const setUi = (patch) => state.setSetting("ui", { ...UI(), ...patch });
-  const again = () => renderUiSettings(el, { fab, state, t });
+  const again = () => renderUiSettings(el, { fab, state, t, foot });
   for (const x of [...drawn.keys()]) if (!x.isConnected) drawn.delete(x);
   drawn.set(el, again);
   const ui = UI(), look = cleanLook(ui.look);
@@ -123,6 +127,15 @@ export function renderUiSettings(el, { fab, state, t }) {
       more: [h("div", { class: `ui-row${camTop(ui) ? "" : " off"}` }, icon("side_top"), h("span", { class: "grow" }, T("cam_top")),
         sw(camTop(ui), { id: "ui-cam-top", "aria-label": T("cam_top"), onclick: () => { setUi({ camTop: !camTop(UI()) }); again(); } }))] }),
   ];
+
+  // ---- Na zaslonu: the button F11 (f11.js; also on a phone over the whole screen) and the line with the coordinates (map, Slovenija 3D); body.no-f11, body.no-coords (shell.js)
+  const shownRow = (key, id, name, help) => [
+    h("div", { class: `ui-row${ui[key] ? " off" : ""}` }, h("span", { class: "grow" }, name),
+      sw(!ui[key], { id, "aria-label": name, onclick: () => { setUi({ [key]: !UI()[key] }); again(); } })),
+    h("div", { class: "ui-help" }, help)];
+  const screen = [h("div", { class: "ui-div" }), h("div", { class: "ui-slabel" }, T("screen_title")),
+    ...shownRow("f11Hidden", "ui-f11-show", T("screen_f11"), T("screen_f11_help")),
+    ...shownRow("coordsHidden", "ui-coords-show", T("screen_coords"), T("screen_coords_help"))];
 
   // ---- Gumbi na zaslonu
   let buttons = [];
@@ -217,7 +230,8 @@ export function renderUiSettings(el, { fab, state, t }) {
         icon("rotateCcw"), " ", t("windows.reset_all"))),
   ] : [];
 
-  clear(el).append(h("div", { class: "ui-set" }, ...size, ...guide, ...views, ...buttons, ...scale, ...windowsPart, ...lookPart));
+  const draw = () => clear(el).append(h("div", { class: "ui-set" }, updateCard("top"), ...size, ...guide, ...views, ...screen, ...buttons, ...scale, ...windowsPart, ...lookPart, iconPart({ T, sw }), foot ? updateCard("foot") : ""));
+  keepPlace(el, draw);
 }
 
 // Pointer-based drag to reorder (works with touch, as in 2.0)

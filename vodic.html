@@ -43,7 +43,7 @@
 <div class="wrap">
 <p><a href="index.html">← Nazaj na stran</a></p>
 <h1>FAP MAP 3.0 – vodič</h1>
-<p class="muted">Kako aplikacijo zaženeš, kaj je na zemljevidu in v Slovenija 3D, kako dodajaš mode in kje so tvoji podatki. Izberi poglavje v vsebini ali išči po strani s Ctrl+F. Zadnja posodobitev: 1. 1. 2027.</p>
+<p class="muted">Kako aplikacijo zaženeš, kaj je na zemljevidu in v Slovenija 3D, kako dodajaš mode in kje so tvoji podatki. Izberi poglavje v vsebini ali išči po strani s Ctrl+F. Zadnja posodobitev: 2. 1. 2027.</p>
 
 <nav class="toc" aria-label="Vsebina">
 <strong>Vsebina</strong>
@@ -124,6 +124,8 @@ v 🧩 Modi in graditelju jam je Aa v vrstici pogledov; kot vsak gumb se v Nasta
   <li><strong>Navodila</strong> – gumb <em>Odpri navodila</em> odpre ta vodič v svojem oknu, takoj pri pogledu, v katerem si
       (na Zemljevidu pri Zemljevidu, v Slovenija 3D pri Slovenija 3D …).</li>
   <li><strong>Pogledi</strong> – kateri pogledi so v vrstici pogledov in ali je vrstica vidna.</li>
+  <li><strong>Na zaslonu</strong> – stikali za gumb F11 in za spodnjo vrstico s koordinatami. Tipka F11 dela vedno, viri podatkov ostanejo vidni.</li>
+  <li><strong>Ikona aplikacije</strong> – ikona okna in bližnjice na namizju se menja ob vsakem zagonu ali pa ostane tista, ki jo klikneš.</li>
   <li><strong>Gumbi na zaslonu</strong> – povleci vrstico za vrstni red, stikalo gumb pokaže ali skrije;
       <em>Ponastavi položaj</em> vrne stolpec na desni rob.</li>
   <li><strong>Velikost gumbov</strong> – 50–300 %.</li>
@@ -156,8 +158,6 @@ oznako <strong>🧩 MOD</strong>. Če želiš orodje moda tudi kot gumb v stolpc
   <tr><td>〰 <kbd>T</kbd></td><td>Sledi: uvoz GPX, snemanje poti (na napravi z GPS).</td></tr>
   <tr><td>◐ <kbd>C</kbd></td><td>Primerjava dveh slojev z drsno črto (npr. stari ortofoto ali shranjena različica sloja).</td></tr>
   <tr><td>⤓ <kbd>O</kbd></td><td>Brez povezave: prenos območja za delo brez interneta (OSM tega ne dovoli).</td></tr>
-  <tr><td>🕳 <kbd>V</kbd></td><td>Lidar: iskanje vrtač in majhnih strmih jam (možnih vhodov) ali umetnih struktur (kopišča,
-      gomile, temelji …) v izbranem območju; lastni lidar (LAS/LAZ/GeoTIFF/ASC) in prenos lidarja 0,5 m (CLSS) (glej spodaj).</td></tr>
   <tr><td>Merilo</td><td>Klik na merilo na karti (ali Nastavitve → Merilo): velikost, 1 do 10 polj, dolžina polja, višina, barvi, napisi,
       enota in položaj. Dolžina vedno ustreza razdalji na karti.</td></tr>
   <tr><td>👥</td><td>Skupno delo: gostiš sejo v lokalnem omrežju (koda s 6 znaki), drugi se pridružijo; deljenje točk, risb,
@@ -206,37 +206,23 @@ slojev</strong> (privzeto 2 GB, 0 = izklopi); ko je poln, se najprej izbrišejo 
 <code>user\cache\versions</code>. V <strong>Slovenija 3D</strong> izbereš različico v ▤ pri podlagi ali sloju na terenu (<strong>🕘 Različica</strong>);
 spodaj sta <strong>⇄ Zdaj / ⇄ Prejšnja</strong> (hiter preklop) in <strong>◐ Primerjaj</strong> (levo zdaj, desno stara,
 premična črta), <strong>×</strong> vrne trenutno stanje.</p>
-<h3 id="lidar">Vrtače in vhodi iz lidarja</h3>
-<p>Gumb <strong>🕳</strong> (<kbd>V</kbd>) poišče v lidarskem reliefu (1 m) vrtače in majhne strme jame, ki so lahko vhodi v jame.
-Izberi <strong>Vidno območje</strong> ali <strong>Nariši pravokotnik</strong> (največ 3 × 3 km), vpiši ime in klikni
-<strong>Išči</strong>; iskanje traja nekaj sekund in ga lahko ustaviš. Na karti so rdeče pike možni vhodi, modre vrtače, vijolične
-strukture iz stare aplikacije; klik na piko pokaže globino, površino, naklon sten in gumb
-<strong>3D teren tukaj</strong>. Iskanja se shranijo; pri vsakem so kljukica (pokaži/skrij), ⌖ (pokaži območje), izvoz
-<strong>CSV</strong> in <strong>KML</strong> (Google Earth, telefon) in 🗑 (gre v <code>user\lidar\izbrisane</code>). Polna
-različica pokaže tudi rezultate stare aplikacije (samo za branje). Jame, manjše od približno 1 m², pri 1 m niso vidne.</p>
-<p><strong>Umetne strukture</strong>: v istem oknu izberi »Umetne strukture (kopišča, gomile, temelji …)«. Iskanje najde
-oblike, ki jih narava redko naredi: kopišča (okrogla ploščad v pobočju), ploščadi v strmem pobočju, gomile, pravokotnike
-(temelji, ruševina, klet) in obrise nizkih zidov. Na karti so <span style="color:#7c3aed">vijolični ▦</span>; klik pokaže
-vrsto, velikost, višino, naklon roba, pokrovnost, hrapavost in oceno. Ceste, poti, železnice, potoke, daljnovode, okolico
-stavb in naselja izloči po podatkih OpenStreetMap (prvič do 2,5 min, nato iz shrambe 14 dni); brez interneta uporabi
-lokalno pokrovnost in stavbe, pri iskanju pa piše ⚠ z opombo, kaj manjka. Približno 5 s na km². V nastavitvah je
-največja hrapavost tal (privzeto 0,22; manj = manj najdb na skalnatih tleh). Majhne gomile pri 1 m pogosto izginejo.</p>
-<p><strong>Lastni lidar</strong> (spodaj v oknu 🕳): naložiš svojo datoteko LAS ali LAZ (oblak točk), GeoTIFF ali ASC (višinski
+<h3 id="lidar">Lidar</h3>
+<p>Okno <strong>Lidar</strong> (mod »Lidar: svoj in podrobni«) odpreš v Slovenija 3D: ⛰ 3D teren → 🏗 Prikaz → Natančne višine → <strong>📥 Prenesi lidar 0,5 m ali naloži svojega</strong>. Odpre se na Zemljevidu, ker tam izbereš območje.</p>
+<p><strong>Lastni lidar</strong> (v oknu Lidar): naložiš svojo datoteko LAS ali LAZ (oblak točk), GeoTIFF ali ASC (višinski
 model), do 400 MB in 2 × 2 km, v Sloveniji. <strong>Koordinatni sistem</strong>: »Samodejno« ga prebere iz datoteke (sicer
 D96/TM), lahko pa izbereš D96/TM ali D48/GK (starejši lidar ARSO). <strong>Naloži datoteko</strong> pokaže napredek pošiljanja
 in obdelave. Iz oblaka točk se uporabijo točke tal (razred 2); če jih datoteka nima, so vzete najnižje točke in pri
 datoteki piše ⚠ opomba (drevesa in strehe lahko ostanejo). Pri vsaki datoteki so: kljukica (vključena datoteka ima
-prednost pred običajnim terenom – v 3D, pri višinah in iskanjih; izklop vrne običajni teren), ⌖ (pokaži
-območje), ☁ (oblak točk v Slovenija 3D, še en klik ga skrije), 🗑 (premakne v <code>user\lidar\izbrisane</code>) in <strong>Išči vrtače tukaj
-(0,5 m)</strong> – iskanje vrtač in jam pri 0,5 m, ki najde tudi manjše vhode. Izvirna datoteka se po obdelavi izbriše:
+prednost pred običajnim terenom – v 3D, pri višinah; izklop vrne običajni teren), ⌖ (pokaži
+območje), ☁ (oblak točk v Slovenija 3D, še en klik ga skrije), 🗑 (premakne v <code>user\lidar\izbrisane</code>). Izvirna datoteka se po obdelavi izbriše:
 če je bil koordinatni sistem napačen, datoteko izbriši in naloži znova. Višine iz D48/GK niso popravljene na D96 (nekaj
 dm), na robu datoteke ni prehoda v običajni teren.</p>
-<p id="clss"><strong>📥 Lidar 0,5 m (CLSS)</strong> (v oknu 🕳 pod »Lastni lidar«): uradni lidar Slovenije (GURS) preneseš za
+<p id="clss"><strong>📥 Lidar 0,5 m (CLSS)</strong> (v oknu Lidar pod »Lastni lidar«): uradni lidar Slovenije (GURS) preneseš za
 izbrano območje. <strong>Prenesi za ta pogled</strong> vzame srednjih 25 km² pogleda, <strong>Prenesi za rdeči okvir</strong>
 označeno območje (naenkrat največ 25 km², samo v Sloveniji). Najprej se pokaže načrt (listi po 1 km², MB za prenos in na
 disku, kaj je že shranjeno, prostor, datumi snemanja), nato <strong>Začni prenos</strong>; prenos lahko ustaviš
 (<strong>Ustavi prenos</strong>). Preneseni listi so na karti zeleni kvadrati. Pri vsakem območju so ⌖, ⟳ (prenese znova
-manjkajoče), <strong>Išči vrtače tukaj (0,5 m)</strong> in 🗑. Kljukica <strong>Tudi višine dreves in stavb (nDMP)</strong>
+manjkajoče) in 🗑. Kljukica <strong>Tudi višine dreves in stavb (nDMP)</strong>
 (privzeto vklopljena) prenese še višine dreves in stavb (približno 20 MB na km² namesto 4 MB). <strong>Teren CLSS
 vključen</strong> uporabi preneseni teren (lastni lidar ima prednost); teren ni ostrejši, ker je vgrajeni teren 1 m narejen iz
 istega lidarja. Prostor nastaviš v polju <strong>Omejitev (GB)</strong> (privzeto 5 GB, približno 700 km²); ko je poln, se
@@ -348,8 +334,6 @@ kataster)</strong> sta <strong>📡 Lidar 0,5 m (CLSS)</strong> in <strong>🏢 
       datoteka GLB za Blender in druge programe (stavbe imajo v njej ravne strehe). Zadnjih 5 izvozov je v
       <code>user\exports\prizor</code>.</li>
 </ul>
-<p>Rezultati iskanja vrtač z Zemljevida (<a href="#lidar">🕳</a>) so v 3D oznake na terenu: 🕳 J… možni vhodi, ◌ V… vrtače; klik
-na oznako pokaže globino in površino. Umetne strukture so vijolične oznake ▦ (klik pokaže vrsto in velikost).</p>
 <p class="note">Teren, stavbe in pokrovnost tal so veliki podatki (27 GB). Polna različica jih bere iz mape stare aplikacije
 FAP MAP 2.0. V javni različici so v paketu stavbe, pokrovnost tal in teren s točko na 8 m. Podroben teren (točka na 4 m, 1,7 GB,
 ali na 1 m, 20 GB, tudi po delih Slovenije) je mod: dodaš ga v 🧩 Modi → 🌐 Repozitorij, ko je tam na voljo.</p>
@@ -368,6 +352,7 @@ in <strong>✓ Vklopljeno</strong> (zeleno). Črtkan zelen znak pomeni, da mod t
 še en klik spet vse; puščica → pomeni, da te odpre na zavihku, kjer so. Moder znak ✓ na sliki ni stanje: pove, da je mod podpisal avtor aplikacije.</p>
 <figure><img src="vodic/modi_repo.webp" alt="Repozitorij: kartice modov s kategorijami" width="1350" height="781" loading="lazy"><figcaption><strong>🌐 Repozitorij</strong>: kartice modov (slika, ime, avtor, ocena, prenosi, velikost), kategorije, iskanje in razvrstitev.</figcaption></figure>
 <ul>
+  <li>Mod, ki je bil prvič objavljen v zadnjih 7 dneh, ima ob imenu napis <strong>NOVO</strong>. Gumb <strong>Novo (število)</strong> pokaže samo te mode. Nov paket je v tem seznamu enkrat, njegovi deli so v njem. Popravek starega moda ni nov mod.</li>
   <li><strong>🌐 Repozitorij</strong>: mreža kartic s sliko, imenom, avtorjem, ★ oceno, ⬇ številom prenosov in velikostjo.
       Kategorije: Vse, Sloji, Oznake, Videz, 3D predmeti, Zbirke, Razširitve.
       Razvrstiš po priljubljenosti, novosti, oceni, posodobitvi ali imenu. Klik na kartico odpre <strong>stran moda</strong>:
@@ -451,9 +436,13 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
 
 <h2 id="posodobitve">8. Posodobitve in nova različica</h2>
 <ul>
-  <li>Aplikacija vsakih 30 minut na spletu pogleda, ali je izšla nova različica. Če je, se pokaže obvestilo »Na voljo je nova različica« z gumbom <strong>Prenesi</strong>, ki odpre
-      stran za prenos. Sama ničesar ne prenese in ne zažene.</li>
-  <li><strong>Namestitev nove različice:</strong> razširi novi zip v <em>novo</em> mapo, zapri staro aplikacijo in vanjo
+  <li>Aplikacija vsakih 30 minut na spletu pogleda, ali je izšla nova različica. Če je, se zgoraj pokaže zelena vrstica. Brez tvojega klika ničesar ne
+      prenese in ne zažene.</li>
+  <li><strong>Posodobi</strong> (javna različica): aplikacija prenese samo spremenjene dele, preveri podpis, se zapre, zamenja in
+      spet odpre. Mapa <code>user</code> s tvojimi podatki, modi in nastavitve ostanejo. Prejšnja različica se shrani, da se
+      lahko vrneš; če se nova ne zažene, se stara vrne sama. Če se aplikacija ne odpre, zaženi <code>Zasilna vrnitev.bat</code> v
+      njeni mapi.</li>
+  <li><strong>Namestitev na roke:</strong> razširi novi zip v <em>novo</em> mapo, zapri staro aplikacijo in vanjo
       prekopiraj mapo <code>user</code> iz stare mape. Ko vse dela, staro mapo lahko izbrišeš.</li>
   <li>Preveri, da zip ni poškodovan: v PowerShellu <code>Get-FileHash .\ime.zip -Algorithm SHA256</code>; številka mora biti
       enaka tisti v <code>Preberi_me.txt</code> ob zipu.</li>
@@ -485,7 +474,7 @@ v javno različico. <strong>Sistemske zahteve</strong> kažejo minimalni in prip
       nedosegljivi.</li>
   <li><strong>Napako sporoči</strong> s posnetkom zaslona in kratkim opisom, kaj si kliknil; priloži <code>logs\app.log</code>.</li>
 </ul>
-<p>Stran ne uporablja piškotkov. Obiske šteje <a href="https://umami.is/privacy">Umami</a>: katera stran je odprta in kako dolgo, s katere strani prihajaš, približen kraj, jezik, brskalnik, naprava in velikost zaslona. Šteje tudi, kaj odpreš: ime moda na strani Modi, klik na prenos aplikacije, ime sloja, točk, moda ali okna in 3D v Online map, koliko časa je okno odprto (do 10 sekund, do 1 minute, do 5 minut ali več), ter začetek in konec igre s težavnostjo. Iskanj, mest na zemljevidu, risb in točk v igri ne dobi. Naslov IP uporabi, da loči obiskovalce, v statistiko ga ne zapiše. Skupne številke so javne. <button type="button" id="stetje" class="povezava" hidden></button><script type="module" src="stevec.js?v=4858609fdd"></script></p>
+<p>Stran ne uporablja piškotkov. Obiske šteje <a href="https://umami.is/privacy">Umami</a>: katera stran je odprta in kako dolgo, s katere strani prihajaš, približen kraj, jezik, brskalnik, naprava in velikost zaslona. Šteje tudi, kaj odpreš: ime moda na strani Modi, klik na prenos aplikacije, ime sloja, točk, moda ali okna in 3D v Online map, koliko časa je okno odprto (do 10 sekund, do 1 minute, do 5 minut ali več), ter začetek in konec igre s težavnostjo. Iskanj, mest na zemljevidu, risb in točk v igri ne dobi. Naslov IP uporabi, da loči obiskovalce, v statistiko ga ne zapiše. Skupne številke so javne. <button type="button" id="stetje" class="povezava" hidden></button><script type="module" src="stevec.js?v=7d19e31641"></script></p>
 </div>
 
 </body>

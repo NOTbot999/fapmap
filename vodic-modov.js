@@ -1,6 +1,6 @@
 // The guide to the mods, from the same list as the library (modi.json, "guide" by tools/mod_guide.py). ?mod= opens a mod, ?vrsta= and ?isci= as in the library.
-import { IME } from "./vrste.js?v=4858609fdd";
-import { $, make, picture, things, load, browse } from "./seznam.js?v=4858609fdd";
+import { IME } from "./vrste.js?v=7d19e31641";
+import { $, make, picture, things, load, browse, fresh } from "./seznam.js?v=7d19e31641";
 const wanted = new URLSearchParams(location.search).get("mod"), open = new Set();
 let by = new Map(), sets = new Map(), list = null;
 
@@ -19,7 +19,7 @@ function lesson(m) {
   return m.things ? make("div", {}, lekcija, ...things(m, link)) : lekcija;
 }
 function item(m) {
-  const box = make("details", { id: `mod-${m.id}`, open: open.has(m.id) }, make("summary", {}, make("b", { textContent: m.name }), make("small", { textContent: IME[m.kind] }), make("span", { textContent: m.guide.what })));
+  const box = make("details", { id: `mod-${m.id}`, open: open.has(m.id) }, make("summary", {}, make("b", {}, fresh(m), m.name), make("small", { textContent: IME[m.kind] }), make("span", { textContent: m.guide.what })));
   const fill = () => { if (box.open && box.children.length === 1) box.append(lesson(m)); };
   fill();
   box.addEventListener("toggle", () => {

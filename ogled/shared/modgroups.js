@@ -40,7 +40,7 @@ export const GROUPS = [
     predmet-kmecka-hisa predmet-kontejner predmet-kosarka predmet-kozolec predmet-lesena-koca predmet-mlin predmet-moderna-hisa predmet-nogometni-gol predmet-oddajnik predmet-ograja
     predmet-ostrnica predmet-pastirski-stan predmet-piknik-miza predmet-planinska-koca predmet-rastlinjak predmet-razgledni-stolp predmet-senik predmet-silos predmet-smerokaz
     predmet-soncna-elektrarna predmet-spomenik predmet-stevilke predmet-svetilnik predmet-telegrafski-drog predmet-toplar predmet-trafo-postaja predmet-vikend predmet-visoka-preza
-    predmet-vodni-stolp predmet-vodnjak predmet-vrtna-uta predmet-zicnica-steber predmet-zidanica predmet-znaki realisticna-slovenija gladke-ceste gradnja-cest geoloski-rentgen kamera
+    predmet-vodni-stolp predmet-vodnjak predmet-vrtna-uta predmet-zicnica-steber predmet-zidanica predmet-znaki realisticna-slovenija ceste gladke-ceste gradnja-cest geoloski-rentgen kamera
     nalaganje-slojev hitrost strip-s-terena teren-1m teren-1m-dolenjska teren-1m-goriska teren-1m-julijske teren-1m-koroska teren-1m-ljubljana teren-1m-obala teren-1m-pomurje teren-1m-posavje
     teren-1m-savinjska teren-4m teren-8m` },
   { id: "igre", icon: "🎲", ids: `
@@ -52,7 +52,7 @@ export const GROUPS = [
     sloj-mk-arheo sloj-zvkds-rkd-obmocja imena-govorijo dvojcek-kraja od-kod-je-slika kako-recete-pri-vas merilo-cudes naredi-goro osoncje-doma potres-v-pocasnem stevilke-kot-gore
     zemlja-je-okrogla zrak-se-redci druga-prestolnica drugacna-teznost ledena-doba obrnjena-slovenija podnebni-dvojcek slovenija-brez-ljudi ugasni-luci vsi-na-kup oci-drugega` },
   { id: "karte", icon: "🗺", ids: `
-    risalnik tisk karta-splet prerez razlika-terenov lidar-orodja opravila-meritve mapa-projekta skupno-delo franc abeceda-iz-zraka hrib-na-polici knjiga-ki-se-odpre kocka-na-kocko papirna-vas
+    risalnik tisk karta-splet prerez razlika-terenov lidar-orodja  opravila-meritve mapa-projekta skupno-delo franc abeceda-iz-zraka hrib-na-polici knjiga-ki-se-odpre kocka-na-kocko papirna-vas
     pesem-grebena plakat-mojega-kraja razglednica vezenina sloj-dof-2022-2024 sloj-gurs-orthophoto sloj-gurs-orthophoto-025 sloj-clss-hillshade sloj-lidar-2011-2015 sloj-arso-lidar-fishnet sloj-geohub-dtk25
     sloj-geohub-dtk25-color sloj-geohub-dtk25-sit sloj-gurs-dtk25 sloj-gurs-dtk50 sloj-arso-topo-overlay sloj-ol-topo sloj-grid-d96-1km sloj-gurs-geodetske-tocke-gps sloj-ol-osm sloj-osm-fap
     sloj-humanitarian-osm sloj-satelit-2016 sloji-od-dalec arma-vizual zdravje  ` },

@@ -2,7 +2,7 @@
 // (Open-Meteo), what the nearest station measures, the nearest river gauge and the official warnings (ARSO). All read by web/shared/weather.js.
 // A source that does not answer is »ni podatka«, never »ni opozoril«. Asked only while the window is open.
 //
-// Kept: /api/store/moji-kraji/kraji {rev, places: [{id, name, lat, lon, river: "" (the nearest) | station id | "none"}]}
+// Kept: /api/store/moji-kraji/kraji {rev, places: [{id, name, lat, lon, river: "" (the nearest) | station id | "none", quiet?: true (taken over by the app: its forecast is asked for after a press)}]}
 // Contract: attach(ctx) -> {open(), close(), add(lat, lon)}; "fapmap:mod-command" {id: "moji-kraji", cmd: "open" | "close"}
 
 import { h, clear } from "/shell/dom.js";
@@ -33,9 +33,10 @@ export function attach(ctx) {
   const pickBtn = h("button", { type: "button", class: "m-btn primary", id: "mk-pick", onclick: () => (picking ? stopPick() : startPick()) }, T("pick"));
   const marksBtn = h("button", { type: "button", class: "m-btn", id: "mk-marks", onclick: showMarks }, T("marks"));
   const again = h("button", { type: "button", class: "m-btn", id: "mk-again", title: T("again"), "aria-label": T("again"), onclick: () => ask(true) }, "↻");
+  const offered = h("div", { class: "muted", id: "mk-offered", hidden: true }, T("offered")), names = h("datalist", { id: "mk-names" }, h("option", { value: "Dom" }), h("option", { value: "Služba" }));
   const marks = h("div", { id: "mk-marks-list" }), sum = h("div", { role: "status", id: "mk-sum" }), out = h("div", { id: "mk-out" });
   panel.body.dataset.noFlow = "";
-  panel.body.append(h("div", { class: "m-row" }, pickBtn, marksBtn, again), marks, sum, out, h("div", { class: "muted", style: { marginTop: "10px", fontSize: "12px" } }, T("source")));
+  panel.body.append(h("div", { class: "m-row" }, pickBtn, marksBtn, again), marks, offered, sum, out, h("div", { class: "muted", style: { marginTop: "10px", fontSize: "12px" } }, T("source")), names);
   view.panelHost.append(panel.el);
   view.panels.set("moji-kraji", panel);
   const miss = (text) => h("div", { class: "mk-miss" }, text), note = (text) => h("div", { class: "muted" }, text);
@@ -48,11 +49,17 @@ export function attach(ctx) {
 
   // ------------------------------------------------------------------ the places
   const clean = (d) => (Array.isArray(d?.places) ? d.places : []).filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).slice(0, MOST)
-    .map((p) => ({ id: String(p.id), name: String(p.name || ""), lat: p.lat, lon: p.lon, river: String(p.river || "") }));
+    .map((p) => ({ id: String(p.id), name: String(p.name || ""), lat: p.lat, lon: p.lon, river: String(p.river || ""), ...(p.quiet ? { quiet: true } : {}) }));
   let base = [], rev = "", waiting = [], saving = null;        // base = the list as it is stored, waiting = the changes not stored yet
   const read = async () => { const d = await api.get(`${STORE}?missing=null`); base = clean(d); rev = String(d?.rev || ""); };
+  // the app offers these places in all mods that ask for one (web/shared/places.js); the home chosen there before comes into the list first
+  const shared = () => import("/shared/places.js").then((P) => { offered.hidden = false; return P.adoptHome(api); }).catch(() => {});
+  window.addEventListener("fapmap:places", (e) => {
+    if (e.detail === "moji-kraji" || test || !ready || saving || waiting.length) return;
+    read().then(() => { places = base; if (panel.isOpen()) refresh(); }).catch(() => {});
+  }, { signal: ctx.signal });
   function load() {
-    loaded ||= (test ? Promise.resolve() : read()).then(() => { places = base; ready = true; failed = ""; steps?.into(panel.body); }, (e) => { loaded = null; failed = e.message; throw e; });
+    loaded ||= (test ? Promise.resolve() : shared().then(read)).then(() => { places = base; ready = true; failed = ""; steps?.into(panel.body); }, (e) => { loaded = null; failed = e.message; throw e; });
     return loaded;
   }
   // a change is a function list -> list, so that it can be made again on the list another window has stored meanwhile
@@ -73,6 +80,7 @@ export function attach(ctx) {
       }
       base = list; rev = next; waiting.splice(0, n);
     }
+    window.dispatchEvent(new CustomEvent("fapmap:places", { detail: "moji-kraji" }));
     if (other) { places = base; refresh(); }
   }
   const edit = (id, what) => change((l) => l.map((x) => (x.id === id ? { ...x, ...what } : x)));
@@ -125,7 +133,7 @@ export function attach(ctx) {
 
   // ------------------------------------------------------------------ the data: each source by itself, shown when it comes
   async function refresh(now = false) {
-    const mine = ++job, key = places.map((p) => `${p.lat},${p.lon}`).join(";");
+    const mine = ++job, sent = places.filter((p) => !p.quiet), key = sent.map((p) => `${p.lat},${p.lon}`).join(";");
     if (!places.length) { render(); return; }
     data = { ...(data?.key === key ? data : { ...data, forecast: undefined }), key };
     render();
@@ -138,7 +146,7 @@ export function attach(ctx) {
     const lost = () => { fresh = false; return null; };
     const texts = (urls, parse) => Promise.all(urls.map((u) => get(u, ttl).then((r) => ({ v: parse(r.text), saved: r.saved })).catch(lost)));
     await Promise.all([
-      get(W.forecastUrl(places), now ? 300 : 1800).then((r) => { const d = [JSON.parse(r.text)].flat(); if (mine === job) Object.assign(data, { saved: r.saved, seen: r.at }); put("forecast", d.length === places.length ? d : lost()); }).catch(() => put("forecast", lost())),
+      !sent.length ? null : get(W.forecastUrl(sent), now ? 300 : 1800).then((r) => { const d = [JSON.parse(r.text)].flat(); if (mine === job) Object.assign(data, { saved: r.saved, seen: r.at }); put("forecast", d.length === sent.length ? d : lost()); }).catch(() => put("forecast", lost())),
       texts(W.ARSO_URLS, W.parseArso).then((r) => put("stations", r.some((x) => x?.v.length) ? W.mergeStations(r[0]?.v || [], r[1]?.v || []) : lost())),
       texts([W.RIVERS_URL], W.parseRivers).then(([r]) => put("rivers", r?.v.length ? r.v : lost())),
       texts(W.WARNING_URLS, W.parseWarnings).then((r) => put("warnings", r.map((x) => (x?.v ? { ...x.v, saved: x.saved } : lost())))),
@@ -147,9 +155,11 @@ export function attach(ctx) {
   }
 
   // ------------------------------------------------------------------ the window
-  function weather(p, i) {
+  const nth = (p) => places.filter((x) => !x.quiet).indexOf(p);          // its place in the forecast
+  function weather(p) {
+    if (p.quiet) return [note(T("quiet")), h("button", { type: "button", class: "m-btn", onclick: () => { change((l) => l.map(({ quiet, ...x }) => (x.id === p.id || !quiet ? x : { ...x, quiet }))); refresh(); } }, T("quiet_ask"))];
     if (data?.forecast === undefined) return [note(T("loading"))];
-    const f = data.forecast && W.parseForecast(data.forecast, Date.now())[i];
+    const f = data.forecast && W.parseForecast(data.forecast, Date.now())[nth(p)];
     if (!f) return [miss(T("no_forecast"))];
     const s = sky(f.now.code), n = f.next, st = data.stations && W.nearest(data.stations, p.lat, p.lon).find((x) => x.t != null && x.at != null && Date.now() - x.at < FRESH);
     return [
@@ -197,15 +207,15 @@ export function attach(ctx) {
     if (late) { summary(); return; }
     if (!ready) { clear(out).append(failed ? miss(T("not_read", { error: failed })) : note(T("loading_places"))); sum.textContent = ""; return; }
     const held = out.contains(document.activeElement) ? [document.activeElement.closest("[data-id]")?.dataset.id, document.activeElement.getAttribute("aria-label")] : null;
-    clear(out).append(...(places.length ? places.map((p, i) => {
+    clear(out).append(...(places.length ? places.map((p) => {
       const a = alerts(p), worst = level(p);
-      const name = h("input", { type: "text", maxlength: "60", value: p.name, "aria-label": T("name"), onchange: (e) => { const v = e.target.value.trim() || p.name; e.target.value = v; edit(p.id, { name: v }); named(); } });
+      const name = h("input", { type: "text", maxlength: "60", list: "mk-names", value: p.name, "aria-label": T("name"), onchange: (e) => { const v = e.target.value.trim() || p.name; e.target.value = v; edit(p.id, { name: v }); named(); } });
       name.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") name.blur(); });
       return h("section", { class: `mk-card mk-l${worst}`, dataset: { id: p.id }, "aria-label": p.name },
         h("div", { class: "mk-head" }, name,
-          h("button", { type: "button", class: "m-btn", title: T("go"), "aria-label": T("go"), onclick: () => map.setView([p.lat, p.lon], Math.max(map.getZoom(), 14)) }, "📍"),
+          h("button", { type: "button", class: "m-btn", title: T("go"), "aria-label": T("go"), dataset: { savedPlaces: "1" }, onclick: () => map.setView([p.lat, p.lon], Math.max(map.getZoom(), 14)) }, "📍"),
           h("button", { type: "button", class: "m-btn", title: T("delete"), "aria-label": T("delete"), onclick: () => { if (!confirm(T("delete_q", { name: p.name }))) return; change((l) => l.filter((x) => x.id !== p.id)); refresh(); } }, "🗑")),
-        ...warnings(a), ...weather(p, i), h("div", { class: "mk-river" }, ...river(p)));
+        ...warnings(a), ...weather(p), h("div", { class: "mk-river" }, ...river(p)));
     }) : [note(T("empty"))]));
     if (held) [...out.querySelectorAll(`[data-id="${held[0]}"] [aria-label]`)].find((x) => x.getAttribute("aria-label") === held[1])?.focus({ preventScroll: true });
     summary();
@@ -224,8 +234,8 @@ export function attach(ctx) {
   }
   function drawMap() {
     onMap.clearLayers();
-    const f = data?.forecast && data.forecast.length === places.length ? W.parseForecast(data.forecast, Date.now()) : [];
-    places.forEach((p, i) => L.marker([p.lat, p.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: h("div", { class: "mk-pin" }, `${p.name}${f[i] ? ` ${sky(f[i].now.code)[2]} ${num(f[i].now.t)}°` : ""}`) }) }).addTo(onMap));
+    const sent = places.filter((p) => !p.quiet), f = data?.forecast && data.forecast.length === sent.length ? W.parseForecast(data.forecast, Date.now()) : [];
+    places.forEach((p, _n, _l, i = nth(p)) => L.marker([p.lat, p.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: h("div", { class: "mk-pin" }, `${p.name}${f[i] ? ` ${sky(f[i].now.code)[2]} ${num(f[i].now.t)}°` : ""}`) }) }).addTo(onMap));
   }
 
   // ------------------------------------------------------------------ open, close, commands

@@ -34,6 +34,8 @@ import { fitPhone, seedFirst, settleFirst, guideWaits } from "./firststate.js";
 import { startPhone } from "./phone.js";
 import { openTour } from "./guide.js";
 import { startF11 } from "./f11.js";
+import { onUpdate, openUpdate, startUpdates, updateNow, versionName } from "./update.js";
+import { fabs } from "./fab.js";
 import { startSelecting } from "./selecting.js";
 import { applyLook } from "./look.js";
 import { openWindows, startWindows } from "./windows.js";
@@ -86,6 +88,8 @@ function applyPill(viewId = wanted || current) {
   const floating = !soloMode && FLOAT_VIEWS.has(viewId);
   document.body.classList.toggle("pill-float", floating);
   document.body.classList.toggle("pill-off", floating && barState(ui, "views").off);
+  document.body.classList.toggle("no-f11", !!ui.f11Hidden);          // ⚙ Nastavitve → Na zaslonu (uisettings.js)
+  document.body.classList.toggle("no-coords", !!ui.coordsHidden);
   document.body.classList.toggle("cam-top", viewId === "3d" && camTop(ui) && camShown(ui));      // what stands under the views moves down
 }
 
@@ -169,7 +173,7 @@ function markActive() {
   }
 }
 
-// The green bar of /api/core/update (SPEC G: "A green bar announces a new version. Messages show once."): a version
+// The bar of /api/core/update (shell/update.js; SPEC G: "A green bar announces a new version. Messages show once."): a version
 // closed with ✕ stays closed until a newer one comes; each manifest message is shown once (its id is remembered in
 // /api/store/ui/updates = {closed: version, messages: [ids]}). Fixed after the code review of 2026-12-13 (messages were
 // never shown and the bar came back every 30 min).
@@ -177,38 +181,43 @@ const UPDATES_KEY = "/api/store/ui/updates";
 let updatesSeen = null;
 
 async function updateBar() {
-  let u;
-  try { u = await api.get("/api/core/update"); } catch { return; }
+  const u = updateNow();
   if (!u) return;
   if (!updatesSeen) {                          // not read: asked at the next check, never written over
     try { updatesSeen = (await api.get(`${UPDATES_KEY}?missing=null`)) || {}; } catch { return; }
   }
   const save = () => api.put(UPDATES_KEY, updatesSeen).catch(() => {});
-  const seen = new Set(updatesSeen.messages || []);
+  const seen = new Set(updatesSeen.messages || []), name = (x) => x.id || x.version;
   const messages = (u.messages || []).filter((m) => m && m.id && !seen.has(m.id));
-  const update = u.update && u.update.version !== updatesSeen.closed ? u.update : null;
-  if (!update && !messages.length) return;
+  const update = u.update && name(u.update) !== updatesSeen.closed ? u.update : null;
   const bar = document.getElementById("updatebar");
+  const room = (px) => document.documentElement.style.setProperty("--updatebar-h", px);   // the floating pill moves below
+  if (!update && !messages.length) {
+    if (bar.dataset.version) { bar.hidden = true; delete bar.dataset.version; room("0px"); }      // it is no longer waiting
+    return;
+  }
+  if (update && bar.dataset.version === name(update) && !messages.length) return;            // it stands there already
   clear(bar);
   if (update) {
-    bar.append(h("span", {}, t("update.available", { version: update.version })));
-    if (update.download) {
-      bar.append(h("a", { href: update.download, target: "_blank", rel: "noopener noreferrer" }, t("update.download")));
-    }
+    bar.dataset.version = name(update);
+    bar.append(h("span", {}, "⬆ ", h("b", {}, t("update.available", { version: versionName(update) }))));
+    if (update.made || update.download) bar.append(h("button", { type: "button", class: "up-go", onclick: openUpdate }, t(update.made || u.self?.ready ? "update.install" : "update.download")));
   }
   for (const m of messages) bar.append(h("span", { class: "update-msg" }, m.text));
   if (messages.length) {                       // shown = seen: it does not come back at the next check
     updatesSeen.messages = [...seen, ...messages.map((m) => m.id)].slice(-200);
     save();
   }
-  const room = (px) => document.documentElement.style.setProperty("--updatebar-h", px);   // the floating pill moves below
-  bar.append(h("button", { type: "button", onclick: () => {
+  bar.append(h("button", { type: "button", class: "up-close", onclick: () => {
     bar.hidden = true;
+    delete bar.dataset.version;
     room("0px");
-    if (update) { updatesSeen.closed = update.version; save(); }
+    for (const f of fabs.values()) f.place?.();
+    if (update) { updatesSeen.closed = name(update); save(); }
   } }, t("update.close")));
   bar.hidden = false;
   room(`${bar.offsetHeight}px`);
+  for (const f of fabs.values()) f.place?.();
 }
 
 // "Na voljo je nova različica": the code stamp of /api/core/status changes when the page files change or the app
@@ -348,6 +357,7 @@ export async function start() {
     applyLook(document.documentElement.style, state.get("settings").ui?.look);
     openWindows()?.recolour();
     topBar(solo, view); markActive(); applyPill();
+    for (const f of fabs.values()) f.place?.();                // the button F11 and the line with the coordinates have come or gone
   });
   // a view loaded in the background, kept hidden (Slovenija 3D's 🧭 needs the map's Navigacija to compute the ways)
   bus.on("view:prepare", ({ view: v }) => {
@@ -365,8 +375,8 @@ export async function start() {
   bus.emit("view:open", { view: view === "info" && !solo ? "map" : view });
   if (startInfo) openInfo(api, { tab: startInfo });
   else if (!solo && guideWaits(state)) openTour({ state, t });
-  updateBar();
-  setInterval(updateBar, 30 * 60 * 1000);
+  onUpdate(updateBar);
+  startUpdates({ api, bus, t, line: showLine });
   watchCode();
   document.body.dataset.ready = "1";
 }

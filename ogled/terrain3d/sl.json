@@ -171,7 +171,9 @@
     "clss": "Lidar 0,5 m (CLSS) za drevesa in stavbe",
     "clss_sub": "prava drevesa in višine stavb",
     "clss_some": "Prenesen lidar: {n} km². Tam so drevesa na pravih mestih in stavbe prave višine.",
-    "clss_none": "Prenesi lidar 0,5 m v 🕳 plošči na zemljevidu.",
+    "clss_none": "Lidar 0,5 m še ni prenesen.",
+    "lidar_open": "📥 Prenesi lidar 0,5 m ali naloži svojega",
+    "lidar_tip": "Odpre okno Lidar na Zemljevidu",
     "kataster": "Višine stavb iz katastra (GURS)",
     "kataster_sub": "prave višine vseh stavb, brez lidarja",
     "kataster_have": "Preneseno: {n} ploščic po 2 × 2 km ({mb} MB).",
@@ -215,11 +217,6 @@
     "height": "{h} m n.v."
   },
   "lidar": {
-    "info": "{kind} · globina {depth} m · površina {area} m² · {name}",
-    "kind_j": "strma kotanja",
-    "kind_v": "vrtača / kotanja",
-    "kind_s": "struktura",
-    "info_s": "{kind} · {size} · višina {height} m · {name}",
     "points_on": "Oblak točk: {name} ({n} točk)",
     "points_failed": "Oblaka točk ni bilo mogoče naložiti: {error}"
   },

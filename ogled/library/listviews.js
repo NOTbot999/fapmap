@@ -16,6 +16,7 @@
 //   listItem({cls, data, open}, ...children) -> <li> that a click and Enter open
 //   arrows(list) -> listens on the <ul>: the arrow keys go from item to item
 
+import { isNew } from "../shared/novo.js";
 import { h } from "../shell/dom.js";
 
 export const VIEWS = ["grid", "list", "cards"];
@@ -77,20 +78,23 @@ function small(b) {
   return b;
 }
 
+// before the name, in its line: it covers neither the picture nor the state
+const newSign = (e, t) => (isNew(e.it) ? [h("span", { class: "l-new", title: t("new.title") }, t("new.sign")), " "] : null);
+
 export function drawItem(e, view, { frame, t }) {
   const p = e.place, lit = p.key === "on" && !p.idle && p.cls !== "bad", acts = e.acts.filter(Boolean), at = { cls: "", data: { id: e.id, ...e.data }, open: e.open };
   if (view === "grid") {
     const keys = acts.filter((b) => !b.dataset.newer), notes = acts.filter((b) => b.dataset.newer).map((b) => b.textContent);      // "needs a newer app": words, no button
     return listItem({ ...at, cls: `l-mini${lit ? " lit" : ""}${e.cls ? ` ${e.cls}` : ""}`, title: [e.name, e.kind, whole(p, t), ...notes].filter(Boolean).join(" · ") },
       h("div", { class: "l-mini-pic framed", style: `--k:${e.colour}` }, frame(e.it), placeSign(p, t)),
-      h("div", { class: "l-mini-name" }, e.name),
+      h("div", { class: "l-mini-name" }, newSign(e, t), e.name),
       e.sw || keys.length ? still("l-mini-acts", e.sw, keys.map(small)) : null);
   }
   if (view === "cards") {
     return listItem({ ...at, cls: `l-tile${lit ? " have" : ""}${e.cls ? ` ${e.cls}` : ""}` },
       h("div", { class: "l-tile-top" }, h("span", { class: "l-tile-pic framed", style: `--k:${e.colour}` }, frame(e.it, null, .36)), placePill(p, t, "l-ribbon"), h("span", { class: "l-tile-type" }, e.kind)),
       h("div", { class: "l-tile-body" },
-        h("div", { class: "l-tile-name" }, e.name),
+        h("div", { class: "l-tile-name" }, newSign(e, t), e.name),
         e.author ? h("div", { class: "l-tile-author muted small" }, e.author) : null,
         e.desc ? h("div", { class: "l-tile-what small" }, e.desc) : null,
         e.meta, e.note, e.tags.flat().some(Boolean) ? h("div", { class: "l-tags" }, e.tags) : null, e.keep,
@@ -99,7 +103,7 @@ export function drawItem(e, view, { frame, t }) {
   return listItem({ ...at, cls: `l-item l-mrow${e.sw ? "" : " nosw"}${e.cls ? ` ${e.cls}` : ""}` },
     e.sw, h("span", { class: "l-thumb framed" }, frame(e.it, 46)),
     h("div", { class: "l-mrow-main" },
-      h("div", {}, h("span", { class: "l-name" }, e.name), " ", h("small", { class: "muted" }, e.sub)),
+      h("div", {}, newSign(e, t), h("span", { class: "l-name" }, e.name), " ", h("small", { class: "muted" }, e.sub)),
       h("div", { class: "l-tags" }, placePill(p, t), e.tags),
       e.desc ? h("div", { class: "small l-what" }, e.desc) : null,
       e.meta, e.note, e.more, e.keep),

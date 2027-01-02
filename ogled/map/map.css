@@ -1,6 +1,10 @@
 /* Zemljevid (web/map) */
 .m-wrap { position: absolute; inset: 0; overflow: hidden; --m-btn-scale: 1; }
-.m-map { position: absolute; inset: 0 0 28px 0; background: #dfe3e8; }
+/* --m-bar-h: the line with the coordinates; 0 when it is switched off (⚙ Nastavitve → Na zaslonu) */
+body { --m-bar-h: 28px; }
+body.no-coords { --m-bar-h: 0px; }
+body.no-coords .m-bar { display: none; }
+.m-map { position: absolute; inset: 0 0 var(--m-bar-h) 0; background: #dfe3e8; }
 /* the calm frame around Slovenia (frame.js) */
 .m-map.m-framed, .m-map.m-framed.leaflet-container { background: #131c29; }
 .m-frame { fill: #131c29; fill-opacity: 1; stroke: #7dd3b8; stroke-opacity: .75; stroke-width: 1.4px; }
@@ -24,7 +28,7 @@
   background: #18212f; color: #d1d5db; font-size: 12px; font-variant-numeric: tabular-nums; z-index: 700; white-space: nowrap; overflow: hidden; }
 
 /* "Brez povezave" is on (view.js _wireNetwork): a pill above the bottom bar, as the view pill */
-.m-net-off { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 880; display: flex; align-items: center; gap: 10px;
+.m-net-off { position: absolute; left: 50%; bottom: calc(20px + var(--m-bar-h)); transform: translateX(-50%); z-index: 880; display: flex; align-items: center; gap: 10px;
   padding: 5px 5px 5px 14px; border-radius: 999px; background: rgb(59 42 18 / .94); color: #ffe2bd; border: 1px solid #ff9d3c; font-size: 13px;
   box-shadow: 0 4px 14px rgba(0,0,0,.3); backdrop-filter: var(--pnl-blur); -webkit-backdrop-filter: var(--pnl-blur); white-space: nowrap; }
 .m-net-off[hidden] { display: none; }
@@ -36,7 +40,7 @@
   backdrop-filter: var(--pnl-blur); -webkit-backdrop-filter: var(--pnl-blur); }   /* as the 3D toast (.t3-toast) */
 
 /* a panel ends before the column of buttons, so that its × and fields are free in a narrow window too */
-.m-panels { position: absolute; left: 10px; top: 10px; bottom: 38px; display: flex; flex-direction: column; gap: 8px; z-index: 750;
+.m-panels { position: absolute; left: 10px; top: 10px; bottom: calc(10px + var(--m-bar-h)); display: flex; flex-direction: column; gap: 8px; z-index: 750;
   pointer-events: none; max-width: 360px; }
 .m-panel { pointer-events: auto; padding: 10px 12px; width: 340px; max-width: calc(100vw - 30px - var(--fab-size, 42px)); font-size: 13px; overflow-y: auto; max-height: 100%; }
 /* colours, border, radius, blur and underglow of .m-panel, .m-search, .m-ctx, .m-fa-legend, popups and tooltips: shell.css "look panels" */
@@ -117,7 +121,7 @@
 .m-vertex { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #1f2933; }
 /* the compare line is 4 px of white; what a hand grabs is 28 px wide, with a round grip (user 24. 12. 2026:
    »nemores premikati meje«: only the 4 px could be caught) */
-.m-compare-line { position: absolute; top: 0; bottom: 28px; width: 28px; margin-left: -14px; z-index: 745; cursor: ew-resize; touch-action: none; }
+.m-compare-line { position: absolute; top: 0; bottom: var(--m-bar-h); width: 28px; margin-left: -14px; z-index: 745; cursor: ew-resize; touch-action: none; }
 .m-compare-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 12px; width: 4px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6); }
 .m-compare-line::after { content: "⇔"; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
   background: #fff; color: #18212f; box-shadow: 0 1px 8px rgba(0,0,0,.6); font-size: 18px; line-height: 34px; text-align: center; }
@@ -149,7 +153,7 @@
 /* Leaflet's own popups, tooltips and controls in the 2.0 look (leaflet.css is loaded after this file: hence .m-map.leaflet-container) */
 .m-map.leaflet-container { font-family: inherit; }
 .m-map.leaflet-container .leaflet-bottom { z-index: 710; }       /* the scale and the sources lie on the map, not over the buttons and windows */
-.m-map.leaflet-container .leaflet-bottom { margin-bottom: calc(max(0px, var(--dock-bottom, 0px) - 28px) * var(--ui-k, 1)); }      /* above the task bar of buttons (shell/columnjoin.js) */
+.m-map.leaflet-container .leaflet-bottom { margin-bottom: calc(max(0px, var(--dock-bottom, 0px) - var(--m-bar-h)) * var(--ui-k, 1)); }      /* above the task bar of buttons (shell/columnjoin.js) */
 .m-map.leaflet-container .leaflet-right { margin-right: calc(var(--dock-right, 0px) * var(--ui-k, 1)); }
 .m-map.leaflet-container .leaflet-left { margin-left: calc(var(--dock-left, 0px) * var(--ui-k, 1)); }
 .m-map.leaflet-container .leaflet-popup-content-wrapper { padding: 1px; }

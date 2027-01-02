@@ -338,6 +338,7 @@
     "all_off": "Izklopi vse",
     "all_off_confirm": "Izklopim vse mode? Ostanejo nameščeni; vklopiš jih znova z »Vklopi vse« ali enega po enega.",
     "all_done_on": "Vklopljenih modov: {n}.",
+    "all_kept": "Vklopljen ostane: {list}.",
     "all_done_off": "Izklopljenih modov: {n}. Zemljevid, Slovenija 3D in videz so zdaj brez modov.",
     "update_all": "⟳ Posodobi vse ({n})",
     "check": "⟳ Preveri posodobitve",
@@ -486,6 +487,7 @@
     "file_read_missing": "Zbirka {name} je dodana, modov v njej: {n}. Teh modov nimaš: {list}. Klik na ime in »Več o modu« jih poišče.",
     "bad_file": "To ni datoteka z zbirko."
   },
+  "new": { "sign": "NOVO", "title": "Prvič objavljen v zadnjih 7 dneh", "chip": "Novo ({n})", "chip_title": "Pokaži samo mode, ki so prvič objavljeni v zadnjih 7 dneh" },
   "find": {
     "title": "Natančneje določi",
     "fold": "Skrči", "unfold": "Pokaži filtre", "chosen": "Izbranih filtrov: {n}",

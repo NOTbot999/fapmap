@@ -69,6 +69,7 @@ export class MapView {
     this.test = new URLSearchParams(location.search).get("test") === "1";
     if (this.test) globalThis.__fapMap = this;
     this.panels = new Map();
+    this.shownParts = new Map();        // id of a mod -> () => [{key, icon, name, where, off, on, open?}]: what it drew, one by one, for 📋 Vklopljeno (else it is one line)
     this.solo = createSolo();
     this.shown = true;
     this.shapeTools = [];               // what mods do with a drawn line or area (addShapeTool, draw.js)
@@ -144,7 +145,10 @@ export class MapView {
     if (at?.view === "map" && at.at) this.goTo(at.at);
     const pin = this.bus.last("pin");
     if (pin && pin.from !== "map") this.showPin(pin);
+    if (this.bus.last("lidar:open")) this._openLidar();
   }
+
+  _openLidar() { if (!this.panels.get("lidar")?.isOpen?.()) this.openPanel("lidar"); }          // asked for in Slovenija 3D (menu3d.js)
 
   // ---------------------------------------------------------------- helpers
   // an outside address through the app's cache; bg = a background refresh: it goes through the shared queue
@@ -305,8 +309,7 @@ export class MapView {
   _shownParts() {
     if (this.solo.on) return this._parts || [];              // first aid has the map for itself for a while
     const P = (name) => this.panels.get(name), go = (name) => () => { if (!P(name)?.isOpen?.()) this.openPanel(name); };
-    const out = (P("lidar")?.onMap() || []).map((x) => ({ key: `lidar:${x.key}`, icon: "🔎", name: x.name, where: t("shown.lidar"), open: go("lidar"),
-      off: () => P("lidar").toggle(x.key, false), on: () => P("lidar").toggle(x.key, true) }));
+    const out = [...(this.shownParts?.values() || [])].flatMap((list) => list());
     for (const [name, icon, where] of [["draw", "✏", t("shown.drawing")], ["tracks", "👣", t("shown.track")]]) {
       for (const x of P(name)?.onMap() || []) out.push({ key: `${name}:${x.key}`, icon, name: x.name, where, open: go(name), off: () => P(name).show(x.key, false), on: () => P(name).show(x.key, true) });
     }
@@ -317,7 +320,7 @@ export class MapView {
     if (pin && this.map.hasLayer(pin)) out.push({ key: "pin", icon: "📌", name: t("shown.pin"), off: () => pin.remove(), on: () => pin.addTo(this.map) });
     for (const { ext, scope } of runningNow()) {
       const d = scope.drawing;
-      if (Object.values(TOOL_MODS).includes(ext.id)) continue;       // told above, one by one
+      if (Object.values(TOOL_MODS).includes(ext.id) || this.shownParts?.has(ext.id)) continue;       // told above, one by one
       if (d?.on()) out.push({ key: `mod:${ext.id}`, icon: ext.icon || "🧩", name: ext.name || ext.id, where: t("shown.mod"), open: () => { if (!this.collections.open(ext.id)) this.collections.toggle(); }, off: () => d.hide(), on: () => d.show() });
     }
     return (this._parts = out);
@@ -594,10 +597,15 @@ export class MapView {
   _wireBus() {
     const b = this.bus;
     b.on("view:open", ({ view, at }) => { if (view === "map" && at) this.goTo(at); });
+    b.on("lidar:open", () => this._openLidar());
     b.on("layers:changed", ({ base, overlays }) => { if (this._soloWaits()) return; this.layers.sync(base, overlays); });
     b.on("poi:changed", ({ categories }) => { if (this._soloWaits()) return; this.markers.setActive(categories || []); });
     b.on("pin", (p) => { if (p.from !== "map") this.showPin(p); });
-    b.on("settings:changed", ({ key }) => { if (key === "map") this._applySettings(); });
+    b.on("settings:changed", ({ key }) => {
+      if (key === "map") this._applySettings();
+      // without the line with the coordinates the map is higher; a hidden map has no size and would come back moved by half of it: show() measures it then
+      if (key === "ui") setTimeout(() => { if (this.mapEl.offsetWidth) this.map.invalidateSize({ pan: false }); }, 0);
+    });
     b.on("workshop:installed", async () => {          // 🧩 Modi: a layer / marker mod came, went or was switched
       const read = await Promise.allSettled([this.layers.reload(), this.markers.reload(this.state.get("poi"))]);
       if (read.some((r) => r.status === "rejected")) this.toast(t("map.layers.not_read"), 9000);       // what was read before stays

@@ -3,8 +3,7 @@
 // the bus and the shared state (SPEC 1.4, 1.10).
 //
 // Bus: listens to view:open (at {e, n, h?} or {lat, lon}), layers:changed, poi:changed, pin,
-//      workshop:installed (workshop objects reload), lidar:changed (lidar search
-//      results shown as labels, lidar3d.js), lidar:uploads / lidar:points (own lidar files, lidarpoints.js; the
+//      workshop:installed (workshop objects reload), lidar:uploads / lidar:points (own lidar files, lidarpoints.js; the
 //      downloaded CLSS sheets: real trees and building heights, clss3d.js),
 //      pick:request (tools3d.js); sends pin, view:open (back to the map) and
 //      pick:result. Tools (tools3d.js): 📏 Merjenje (M), 📍 Izberi na terenu (P).
@@ -45,7 +44,6 @@ import { Controls } from "./controls.js";
 import { pickGround } from "./pick.js";
 import { Labels } from "./labels.js";
 import { Poi } from "./poi.js";
-import { Lidar3D } from "./lidar3d.js";
 import { Buildings } from "./buildings.js";
 import { Clss3D } from "./clss3d.js";
 import { Kataster3D, statusText as katasterText } from "./kataster3d.js";
@@ -149,6 +147,7 @@ export function hide() { net.pause("3d"); net.pause("around3d"); V?.pause(); }
 class View3D {
   constructor(el, { bus, state, api, S, saved = {} }) {
     Object.assign(this, { el, bus, state, api, S, saved });
+    this.shownParts = new Map();        // id of a mod -> () => [{key, icon, name, where, off, on}]: what it shows, one by one, for 📋 Vklopljeno
     // the stored document as this window last read or wrote it (with its "rev"), and one on its way: for _saveLeaving
     this._stored = saved;
     this._sent = null;
@@ -226,7 +225,6 @@ class View3D {
       const c = this.trees._classAt(E, N);
       return { c, wait: !!this.trees._wait };
     } });
-    this.lidar = new Lidar3D({ labels: this.labels, api: this.api, t, bus: this.bus, onChange: () => this.legend?.changed() });
     bind(this._interface());
     this.workshop = new Workshop3D({ terrain3d: this._interface(), engine: eng, test: this.test });
     // test mode: the speed probe (perfprobe.js, docs/PLAN_JEDRO_ENGINA.md step 0); __fap3d.stats() / resetStats()
@@ -262,7 +260,6 @@ class View3D {
     setTimeout(() => this.terrain.warmUp(eng.renderer, eng.camera, eng.scene), 3000);
     for (const fn of this.ext.loaded) { try { fn(); } catch (err) { console.error(err); } }
     this.workshop.load().then(() => this.mods3d.refresh());
-    this._lidarMod();
     const at = this.bus.last("view:open")?.at;
     if (at) this._goTo(at);
     // test mode: ?stats=1 collects from here on; ?flight=1 flies the fixed path of tools/perf_flight.py
@@ -294,14 +291,6 @@ class View3D {
 
   // one list of the server: ask() -> null when it did not answer, then it is asked again later, while the rest of 3D goes
   // on. Only the newest question about the same list counts
-  // what the lidar tools found, as labels: only with their mod (web/map/toolmod.js)
-  _lidarMod() {
-    const on = !!extensionNow("lidar-orodja");
-    if (on === !!this._lidarOn) return;
-    this._lidarOn = on;
-    this._ask("lidar", () => (on ? this.lidar.load() : this.lidar.setShown([])));
-  }
-
   async _ask(name, ask, tries = 0) {
     const mine = (this._asks ||= {})[name] = {};
     const got = await ask();
@@ -401,9 +390,15 @@ class View3D {
     const en = this.eng.frame.toEN(this.eng.camera.position), g = this.heightAt(en.E, en.N), s = this.terrain.stats;
     const rain = this.weather?.radarAt?.(), time = rain && { time: rain.at.toLocaleString("sl-SI", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) };
     const ground = g === null ? "" : en.z >= g ? t("terrain3d.hud_above", { d: (en.z - g).toFixed(0) }) : t("terrain3d.hud_below", { d: (g - en.z).toFixed(0) });
-    this.hud.textContent = (this._noHeights ? `⚠ ${t("terrain3d.errors.heights")} · ` : "") + (rain?.old ? `⚠ ${t("terrain3d.errors.radar_old", time)} · ` : "") + t("terrain3d.hud", { e: en.E.toFixed(0), n: en.N.toFixed(0), z: en.z.toFixed(0), ground,
+    const warn = (this._noHeights ? `⚠ ${t("terrain3d.errors.heights")} · ` : "") + (rain?.old ? `⚠ ${t("terrain3d.errors.radar_old", time)} · ` : ""), ui = this.state?.get("settings")?.ui;
+    const line = t("terrain3d.hud", { e: en.E.toFixed(0), n: en.N.toFixed(0), z: en.z.toFixed(0), ground,
       fps: this.eng.still ? t("terrain3d.hud_still") : t("terrain3d.hud_fps", { fps: this.eng.fps }), tris: (s.tris / 1e6).toFixed(2), patches: s.patches, tiles: s.tilesLoading, images: s.imagesLoading,
       speed: this.controls.speed.toFixed(0), noclip: this.controls.noclip ? " · NOCLIP" : "" }) + (this.around?.shown ? ` · ${t("terrain3d.hud_around")}` : "") + (rain && !rain.old ? ` · ${t("terrain3d.hud_radar", time)}` : "");
+    // ⚙ Nastavitve → Na zaslonu: without the line what is wrong and whose data are shown is said all the same
+    const text = ui?.coordsHidden ? (warn + (this.around?.shown ? t("terrain3d.hud_around") : "")).replace(/ · $/, "") : warn + line;
+    this.hud.textContent = text;
+    this.hud.hidden = !text;
+    this.hud.classList?.toggle("short", !!ui?.coordsHidden);
   }
 
   // ------------------------------------------------------------------ settings
@@ -976,7 +971,12 @@ class View3D {
       parts: () => this._shownParts() });
     // 🏗 Prikaz: the former 🧊 3D menu (buildings, trees, distance, Zmogljivost …) is a tab of the ⛰ 3D teren panel
     this.menu3d = buildMenu3d({ S: this.S, set: (k, v) => (k === "quality" ? this._setQuality(v) : this.set(k, v)), t,
-      inline: true, mods: this.mods3d.show });
+      inline: true, mods: this.mods3d.show,
+      onLidar: () => {                                       // own lidar and the download of 0.5 m: a window of the map, at the place the camera is over
+        const p = this.eng.frame.toEN(this.controls.cam.position);
+        this.bus.emit("view:open", { view: "map", ...(this.controls.cam.position.y < 8000 ? { at: { e: p.E, n: p.N, zoom: 14 } } : {}) });      // from high above (Celota) it is over another country
+        this.bus.emit("lidar:open", {});
+      } });
     this.panel.tab("show").append(this.menu3d);
     this.panel.tab("under").append(this.mods3d.under);
     this._suggestQuality();
@@ -1006,7 +1006,7 @@ class View3D {
   _shownParts() {
     const part = (kind, icon, where, P) => (P?.onMap() || []).map((x) => ({ key: `${kind}:${x.key}`, icon, name: x.name || where, where,
       off: () => P.show(x.key, false), on: () => P.show(x.key, true) }));
-    const out = [...part("lidar", "🔎", t("shown.lidar"), this.lidar), ...part("draw", "✏", t("shown.drawing"), this.drawings)], R = this.route, pin = this.pin?.at;
+    const out = [...[...(this.shownParts?.values() || [])].flatMap((list) => list()), ...part("draw", "✏", t("shown.drawing"), this.drawings)], R = this.route, pin = this.pin?.at;
     if (R?.shown()) out.push({ key: "route", icon: "🧭", name: t("shown.route_name"), where: t("shown.route"), open: () => { if (!R.isOpen()) R.toggle(); },
       off: () => R.show(false), on: () => R.show(true) });
     if (pin) out.push({ key: "pin", icon: "📌", name: t("shown.pin"), off: () => this.pin.hide(), on: () => this.pin.show(pin.E, pin.N, pin.title, pin.info) });
@@ -1055,14 +1055,12 @@ class View3D {
     this.off = [
       b.on("view:open", ({ view, at }) => { if (view === "3d" && at) this._goTo(at); }),
       b.on("layers:changed", () => { this._imagerySource(); this.mods3d?.sync(); }),
-      b.on("settings:changed", ({ key }) => { if (key === "map") this._imagerySource(); if (key === "ui") this._camBar(); }),
+      b.on("settings:changed", ({ key }) => { if (key === "map") this._imagerySource(); if (key === "ui") { this._camBar(); this._hud(); } }),
       b.on("poi:changed", ({ categories }) => { this.poi.setActive(categories || []); }),
       b.on("pin", (p) => { if (p.from !== "3d" && this.state.get("view") === "3d") this._goTo(p); }),
-      b.on("lidar:changed", ({ shown }) => this._ask("lidar", () => this.lidar.setShown(shown || []))),
       b.on("lidar:uploads", () => this._clssReload()),          // CLSS areas downloaded / deleted / cache limit
       b.on("workshop:installed", () => {     // 🧩 Modi: objects, and layer (drape) / marker mods, 3D looks
         this.workshop.load().then(() => this.mods3d?.refresh());
-        this._lidarMod();
         this._looks();
         this._readLayers();
         this._markers();

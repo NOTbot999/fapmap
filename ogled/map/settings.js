@@ -12,6 +12,8 @@ import { h, clear } from "../shell/dom.js";
 import { makePanel, failed } from "./panel.js";
 import { packHint } from "../shared/packs.js";
 import { renderUiSettings } from "../shell/uisettings.js";
+import { updateCard } from "../shell/update.js";
+import { keepPlace } from "../shell/keepplace.js";
 import { scaleSettings } from "./scalepanel.js";
 
 export function createPanel(ctx) {
@@ -23,7 +25,7 @@ export function createPanel(ctx) {
   const S = () => ({ coordFormat: "dec", buttonScale: 100, hiddenButtons: [], ...(state.get("settings").map || {}) });
   const setMap = (patch) => { state.setSetting("map", { ...S(), ...patch }); render(); };
   const shared = h("div", { class: "ui-dark-box", id: "m-set-ui" });
-  const scalePart = scaleSettings(ctx);
+  const scalePart = scaleSettings(ctx), updateFoot = updateCard("foot", { keep: true });
   const healthBox = h("div");                   // drawn by itself: the check goes on while the user types elsewhere
   // a click whose work fails says so
   const guard = (fn) => async (e) => { try { await fn(e); } catch (err) { failed(ctx)(err); } };
@@ -126,14 +128,14 @@ export function createPanel(ctx) {
       } }, T("versions_save"))));
   }
 
-  function render() {
-    if (panel.el.hidden) return;
+  const render = () => { if (!panel.el.hidden) keepPlace(panel.body, draw); };
+  function draw() {
     const s = S(), b = panel.body;
     // what is typed and not saved yet, the cursor and the open part with the codes stay
     const fields = () => [...b.querySelectorAll("input")].filter((i) => (i.id || i.dataset.code) && ["text", "password", "number"].includes(i.type));
     const name = (i) => i.id || i.dataset.code, before = fields(), at = before.find((i) => i === document.activeElement);
     const codesOpen = b.querySelector("#m-nap-codes")?.open;
-    renderUiSettings(shared, { fab: view.fab, state, t });
+    renderUiSettings(shared, { fab: view.fab, state, t, foot: false });
     renderHealth();
     clear(b).append(
       shared,
@@ -161,7 +163,7 @@ export function createPanel(ctx) {
         (await view.ensurePanel("draw")).reload();
         old = await api.get("/api/map/old").catch(() => null);
         render();
-      }) }, T("old_import"))));
+      }) }, T("old_import"))), updateFoot);
     const codes = b.querySelector("#m-nap-codes");
     if (codes && codesOpen) codes.open = true;
     for (const i of fields()) {

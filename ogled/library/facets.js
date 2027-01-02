@@ -28,7 +28,8 @@ const DAY = 86400, KB = 1024;
 export const plain = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
 const author = (r) => (typeof r.author === "object" ? r.author?.name : r.author) || "";
 const when = (r) => Number(r.updated ?? r.installed_at) || 0;
-const added = (r) => Number(r.added ?? r.created ?? r.installed_at ?? r.updated) || 0;
+// what waits in 🌐 Repozitorij was not put here by the person: there it is the day it came out (r.first)
+const added = (r) => Number(waits(r) ? r.first : r.added ?? r.created ?? r.installed_at ?? r.first ?? r.updated) || 0;
 const stars = (r) => (r.rating?.count ? Number(r.rating.average) || 0 : 0);
 
 export function packsOf(rows) {

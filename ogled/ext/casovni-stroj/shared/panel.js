@@ -108,7 +108,7 @@ export function createPanel(o) {
   const section = (title, ...kids) => h("details", { class: "cts-sec", open: true }, h("summary", {}, title), ...kids);
   els.root = h("div", { class: `cts-panel cts-${where}`, id: "cts-panel" },
     h("div", { class: "cts-head" }, h("b", {}, T("title")), btn("✕", () => o.close?.(), { cls: "cts-btn cts-x", title: T("close"), id: "cts-close" })),
-    h("div", { class: "cts-row cts-yearrow" }, h("span", { class: "cts-lab" }, T("year")), els.yearLabel),
+    h("div", { class: "m-panel-body" }, h("div", { class: "cts-row cts-yearrow" }, h("span", { class: "cts-lab" }, T("year")), els.yearLabel),
     els.slider, els.ticks, els.yearWarn,
     h("div", { class: "cts-franc", title: T("franc_title") }, T("franc_kataster", { years: FRANC.label })),
     h("div", { class: "cts-row" }, ...els.modes.map(([, b]) => b)),
@@ -131,7 +131,7 @@ export function createPanel(o) {
       els.form, els.list),
     h("details", { class: "cts-sec cts-sources" }, h("summary", {}, T("sources")),
       h("ul", {}, SOURCES.map((s) => h("li", {}, `${s.name} – ${s.licence}${s.by ? `, ${s.by}` : ""}`))),
-      h("p", { class: "cts-help" }, T("sources_note"))),
+      h("p", { class: "cts-help" }, T("sources_note")))),
   );
 
   // ------------------------------------------------------------------ picking a square

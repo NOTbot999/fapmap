@@ -33,6 +33,7 @@
 //   lessonHtml({title, parts, sources, words}) -> the text of a page for the teacher (pure, tested in node)
 
 import { h, clear } from "/shell/dom.js";
+import { placeRow, toSee, asksForThing } from "./places.js";
 import { createKeep } from "/shared/keep.js";
 import { real } from "/shared/modscope.js";
 
@@ -198,9 +199,9 @@ function tool(place, { id, icon, key, make }) {
         // a browser allows few 3D pictures at once: those of the old window go now, not when the garbage is collected
         for (const c of body.querySelectorAll("canvas[data-engine]")) c.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
       } };
-    place.extend(m);
+    place.extend(m, id);
     const pick = m.pick;
-    if (pick) m.pick = async (text) => { const p = live && !quiet ? await pick(text) : null; if (p && live) { touched = true; soon(); } return live ? p : null; };
+    if (pick) m.pick = async (text, how) => { const p = live && !quiet ? await pick(text, how) : null; if (p && live) { touched = true; soon(); } return live ? p : null; };
     win.body.append(msg, body);
     // the app's own keys (M, L, R …) do not start while the user types here
     for (const type of ["keydown", "keyup"]) body.addEventListener(type, (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.key !== "Escape") e.stopPropagation(); });
@@ -267,23 +268,28 @@ const mapWindow = (ctx, view) => ({ id, title, onClose }) => {
   };
 function mapPlace(ctx, all) {
   const { L, map, view } = ctx;
-  const extend = (M) => {
+  const extend = (M, id) => {
     M.layer = L.featureGroup();
     let stop = null;
     M.stopPick = () => stop?.(null);
     M.canvas = (o) => (M.shared.canvas ||= L.canvas(o));
     M.isPicking = () => !!all.pick;                              // a layer of the mod lets the click through to the map then
-    M.pick = (text) => new Promise((resolve) => {
+    // a saved place of the user may be pressed instead of the map (places.js)
+    M.pick = (text, { places = !asksForThing(id) } = {}) => new Promise((resolve) => {
       M.stopPick();
       all.pick?.cancel?.();                                   // another tool that is open beside this one still waited for its click
       if (view.toolActive()) view.panels.get("draw")?.cancel?.();
       M.say(text);
       view.setTool(true);
+      const saved = places ? placeRow(ctx, (p) => { toSee(map, p); stop?.([p.lat, p.lon]); }) : null;
+      const same = saved ? [...M.body.querySelectorAll("[data-saved-places]")].filter((x) => !x.hidden) : [];      // the row of the home (home.js): not two of them
+      for (const x of same) x.hidden = true;
+      if (saved) M.body.before(saved.el);
       const click = (e) => stop([e.latlng.lat, e.latlng.lng]);
       const key = (e) => { if (e.key === "Escape" && !e.cancelBubble && (view.myTurn?.() ?? true)) { e.stopPropagation(); stop(null); } };
       const mine = all.pick = { cancel: () => stop?.(null) };                              // one pick at a time on the map, whichever mod asked
       stop = (at) => {
-        stop = null; map.off("click", click); window.removeEventListener("keydown", key, true); M.say();
+        stop = null; saved?.end(); for (const x of same) x.hidden = false; map.off("click", click); window.removeEventListener("keydown", key, true); M.say();
         // cancelled or closed: at once, before another tool takes the map; after a click: when the map's own handlers of it are done
         const free = () => { if (all.pick === mine) { all.pick = null; view.setTool(false); } };
         if (at) setTimeout(free, 0); else free();

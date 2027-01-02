@@ -1,19 +1,19 @@
 // "📥 Lidar 0,5 m (CLSS)" in the lidar panel (phase 11 piece 10): the official Slovenian lidar (GURS, CC BY 4.0) for
 // the current view or the drawn rectangle (at most 25 km² at once). First the plan (sheets, MB to download, already
 // in the cache, room in the cache), then the download as a background job on the server with progress and stop.
-// Downloaded areas are listed (zoom, download again, 0,5 m sinkhole search, delete); the downloaded sheets are drawn
+// Downloaded areas are listed (zoom, download again, delete); the downloaded sheets are drawn
 // on the map while the panel is open; the cache size and its limit (GB) are shown and can be changed; the CLSS
 // terrain can be switched off. Every change of the terrain is sent as bus "lidar:uploads" (Slovenija 3D reloads).
 // Server: /api/lidar/clss/* (app/lidar/clss_api.py).
 //
 // Contract: createClss(ctx, host) -> { render(body), refresh(), show(on), download(area, opts) (tests) }
-//   host: { pickedArea() -> drawn/picked area or null, fit(area), search({id, name, area}) -> job, jobRunning(),
+//   host: { pickedArea() -> drawn/picked area or null, fit(area), half() -> what another mod does with an area (lidarpart.js) or null,
 //           overlayChanged(), rerender() }
 
 import { h, clear } from "../shell/dom.js";
 import { wgs84ToD96, d96ToWgs84 } from "../shared/coords.js";
 import { failed } from "./panel.js";
-import { fitArea, km2, searchArea, sizeText, MAX_KM2 } from "./clssarea.js";
+import { fitArea, km2, sizeText, MAX_KM2 } from "./clssarea.js";
 
 const num = (v, d = 1) => (v === undefined || v === null || v === "" ? "–" : Number(v).toLocaleString("sl-SI", { maximumFractionDigits: d }));
 
@@ -107,9 +107,6 @@ export function createClss(ctx, host) {
     host.overlayChanged();
     await refresh();
   }
-  function search(a) {
-    return host.search({ id: a.id, name: T("search_name", { name: a.name }), area: searchArea(a.area, host.pickedArea()) });
-  }
 
   // ------------------------------------------------------------ the downloaded sheets on the map
   function drawSheets() {
@@ -172,7 +169,7 @@ export function createClss(ctx, host) {
     }
     b.append(jobBox);
     renderJob();
-    const areas = st?.areas || [];
+    const areas = st?.areas || [], half = host.half();
     b.append(h("div", { class: "m-row" }, h("b", {}, T("areas"))));
     if (!areas.length) b.append(h("small", { class: "muted" }, T("none")));
     else b.append(h("ul", { class: "m-list", id: "m-clss-list" }, areas.map((a) => {
@@ -185,8 +182,8 @@ export function createClss(ctx, host) {
         full ? null : h("button", { type: "button", title: T("again"), disabled: job?.running,
           onclick: () => download(a.area, { name: a.name, id: a.id, ndmp: a.ndmp }) }, "⟳"),
         h("button", { type: "button", title: T("delete"), disabled: job?.running && job.area_id === a.id, onclick: () => remove(a) }, "🗑"),
-        a.cached ? h("div", { style: "width:100%" }, h("button", { type: "button", class: "m-btn m-clss-search",
-          disabled: host.jobRunning(), onclick: () => search(a) }, T("search"))) : null);
+        a.cached && half ? h("div", { style: "width:100%" }, h("button", { type: "button", class: "m-btn m-clss-search",
+          disabled: half.busy(), onclick: () => half.clss(a) }, half.label)) : null);
     })));
     b.append(
       h("div", { class: "m-row", id: "m-clss-usage" }, h("span", { style: "flex:1" },

@@ -24,6 +24,7 @@ import { parseCoords } from "./search.js";
 import { toGPX } from "./geoio.js";
 import { bestOrder, orderLength } from "./order.js";
 import { hours, lineHours } from "../shared/walk.js";
+import { placeRow, toSee } from "../shared/places.js";
 
 const STORE = "/api/store/map/route";
 const MOST_STOPS = 40;               // more points make an address the route server refuses
@@ -284,18 +285,21 @@ export function createPanel(ctx) {
     profileIn(host, t, () => (a.heights ??= lidarProfile(api, a.pts, 500).catch((e) => { a.heights = null; throw e; })));
   }
 
-  let pickFn = null;
+  let pickFn = null, saved = null;                           // saved: the places of the user, under the stop that waits for a click
   function startPick(i) {
     stopPick();
     const row = picking = rows[i];
     view.setTool(true);
-    pickFn = (e) => { const k = rows.indexOf(row); stopPick(); if (k < 0) { render(); return; } put(k, [e.latlng.lat, e.latlng.lng]); changed(); };
+    const take = (ll) => { const k = rows.indexOf(row); stopPick(); if (k < 0) { render(); return; } put(k, ll); changed(); };
+    pickFn = (e) => take([e.latlng.lat, e.latlng.lng]);
+    saved = placeRow({ api, t, toast: (m) => view.toast(m) }, (p) => { toSee(map, p); take([p.lat, p.lon]); }, { cls: "m" });
     map.on("click", pickFn);
     render();
   }
   function stopPick() {
     if (pickFn) map.off("click", pickFn);
     pickFn = null;
+    saved?.end(); saved = null;
     if (picking) { picking = null; view.setTool(false); }
   }
 
@@ -339,6 +343,7 @@ export function createPanel(ctx) {
       b.append(h("div", { class: "m-row" }, h("b", {}, label(i)), input,
         h("button", { type: "button", class: `m-btn${picking === row ? " on" : ""}`, title: T("pick"), onclick: () => startPick(rows.indexOf(row)) }, "⌖"),
         wps.length > 2 ? h("button", { type: "button", class: "m-btn", onclick: () => { if (picking === row) stopPick(); const k = rows.indexOf(row); wps.splice(k, 1); rows.splice(k, 1); changed(); } }, "×") : null));
+      if (picking === row && saved) b.append(saved.el);
     });
     b.append(h("div", { class: "m-row" },
       h("button", { type: "button", class: "m-btn", onclick: () => { wps.splice(wps.length - 1, 0, null); rows.splice(rows.length - 1, 0, {}); render(); } }, `+ ${T("stop")}`),

@@ -1,5 +1,5 @@
 // »Časovni stroj« on the 2D map (mod casovni-stroj): the layer »🕰 Časovni stroj« (▤ Sloji → Zgodovinski ortofoto,
-// offered by the mod's server part) is drawn here. While it is on, the panel (shared/panel.js) sits on the map and
+// offered by the mod's server part) is drawn here. While it is on, the panel (shared/panel.js) is a window of the map like all others (shell/windows.js: moved, sized, tabs) and
 // the old GURS orthophoto of the picked year lies over the map as it is (base and layers below):
 //   ▣ Cel pogled – the old photo over the whole map (where a year has no photo, the map shows through)
 //   ◧ Zavesa     – the old photo right of a line you drag
@@ -195,7 +195,9 @@ export function mapLayer(ctx, { api, state, layerId, t: tt }) {
         panel.el.addEventListener("click", () => host.ctx?.view.raiseTool?.("casovni-stroj"), true);      // a click in its window: its turn again
         L.DomEvent.disableClickPropagation(panel.el);
         L.DomEvent.disableScrollPropagation(panel.el);
-        box.append(panel.el);
+        const place = box.closest(".m-wrap")?.querySelector(".m-panels");      // inside the map itself the app does not look for windows
+        if (place) panel.el.classList.add("m-panel");
+        (place || box).append(panel.el);
         offStories = keep.onChange((what) => { if (what === "stories") paintStories(); });
         paintStories();
         if (new URLSearchParams(location.search).get("test") === "1") {
